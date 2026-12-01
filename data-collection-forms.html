@@ -1499,6 +1499,7 @@ const CATEGORIES = [
             { id: 'W.5', name: 'Water Intensity', desc: 'Water use per unit output/revenue, water efficiency metrics (Green Audit)' },
             { id: 'W.6', name: 'Water Use by End-Use & Metering', desc: 'Consumption breakdown by purpose — process, cooling, domestic, HVAC, irrigation; meter-based vs. estimated (GRI 303-5, GreenCo Water, CDP W6)' },
             { id: 'W.7', name: 'Water Balance & Accountability', desc: 'Mass-balance reconciliation: Total Inputs vs. (End-Uses + Discharge + ΔStorage). Gap % flags unaccounted losses for audit (GRI 303, CDP Water Security)' },
+            { id: 'W.8', name: 'Water Supply & Carbon (pilot)', desc: 'Your W.1 water account, source by source, with its carbon treatment: purchased water in Scope 3 Category 1, self-abstracted and recycled water volume only (energy in Scope 1/2), bottled water as an add-on. Year-on-year change split into volume, mix and factor. Saudi Arabia pilot.' },
         ]
     },
     {
@@ -5617,7 +5618,9 @@ const GRID_MACRO_REGIONS = {
                {val:'AU-TAS',label:'NEM — Tasmania · 0.090',ef:0.090},{val:'AU-WA',label:'SWIS — W. Australia · 0.660',ef:0.660},
                {val:'AU-NT',label:'Northern Territory · 0.610',ef:0.610}]},
     'Middle East / GCC': { note:'Country-level factors from Ember 2025 (data year 2024). These are national estimates, not published regulatory EFs. Label as Ember 2025 estimate in methodology note. Prefer utility/ministry source where available.',
-        zones:[{val:'AE',label:'UAE · 0.468 (Ember 2025 estimate)',ef:0.468,src:'Ember 2025',gas:'CO₂e'},
+        zones:[{val:'SA-DNA',label:'Saudi Arabia · 0.568 (DNA 2021 — official)',ef:0.568,src:'Saudi DNA 2021',gas:'CO₂'},
+               {val:'SA-IEA',label:'Saudi Arabia · 0.520 (IEA 2023, via ACWA Power report)',ef:0.520,src:'IEA 2023',gas:'CO₂e'},
+               {val:'AE',label:'UAE · 0.468 (Ember 2025 estimate)',ef:0.468,src:'Ember 2025',gas:'CO₂e'},
                {val:'SA',label:'Saudi Arabia · 0.692 (Ember 2025 estimate)',ef:0.692,src:'Ember 2025',gas:'CO₂e'},
                {val:'QA',label:'Qatar · 0.460 (Ember 2025 estimate)',ef:0.460,src:'Ember 2025',gas:'CO₂e'},
                {val:'KW',label:'Kuwait · 0.670 (Ember 2025 estimate)',ef:0.670,src:'Ember 2025',gas:'CO₂e'},
@@ -8204,6 +8207,854 @@ function wqPanel35() {
 (function() { var o = buildFormFields; buildFormFields = function(id) { o(id); if (id === '3.5') wqPanel35(); }; })();
 
 (function() { var st = document.createElement('style'); st.textContent = '.wq-region{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:.4rem 0 .6rem}.wq-regnote{font-size:12px;color:#4b5563;flex:1 1 260px}.wq-bin{border:1px solid #e5e7eb;border-left:5px solid var(--bin);border-radius:8px;margin:.55rem 0;background:#fff}.wq-bin>summary{display:flex;align-items:center;gap:8px;padding:.6rem .8rem;cursor:pointer;font-weight:600;list-style:none}.wq-bin>summary::-webkit-details-marker{display:none}.wq-bin>summary::before{content:"▸";color:#9ca3af;font-size:12px}.wq-bin[open]>summary::before{content:"▾"}.wq-binl{color:var(--bin)}.wq-binsum{margin-left:auto;font-weight:500;font-size:12px;color:#374151}.wq-binb{padding:0 .8rem .7rem}.wq-binh{font-size:12px;color:#6b7280;margin-bottom:.4rem}.wq-tbl td:first-child select{min-width:210px}.wq-tbl td[data-l="Where it went"] select{min-width:190px}.wq-binempty{font-size:12px;color:#9ca3af;padding:.3rem 0 .5rem}.wq-samplebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;margin:.5rem 0;border:1px dashed #a855f7;border-radius:8px;background:#faf5ff;font-size:13px}.wq-samplebar span{flex:1 1 240px;font-size:12px;color:#4b5563}.wq-samplechip{display:inline-block;font-size:10px;font-weight:700;color:#6b21a8;background:#f3e8ff;border:1px solid #d8b4fe;border-radius:4px;padding:0 4px;margin:0 0 2px}tr.wq-samplerow td{background:#fdfaff}'; document.head.appendChild(st); })();
+
+</script>
+<script>
+// ════════════════ W.8 Water Supply & Carbon (pilot) ════════════════
+// v4 (expert review 30 Nov 2026, second round): W.8 is a water-carbon reconciliation view built from W.1.
+// Every W.1 / W.3 source with a volume appears automatically with its carbon treatment; bottled water is an add-on
+// (not a withdrawal). The worked example runs in an isolated, read-only demo view. Review and locking sit in a
+// separate panel. Ordinary (conventionally treated) municipal water has its own factor path.
+// Earlier rounds: no silent default technology; one declared heat basis; factor snapshot per year; grid vintage;
+// reportable vs screening results; evidence pack.
+
+// ── 1. W.1 / W.3 keep their values per financial year (master record) ──
+var WC_LINKED = ['W.1', 'W.3'];
+var _wcDemo = null;   // { D, W } while the worked example is open — nothing in it is ever saved
+function wcFY() { var s = document.getElementById('selYear'); return s ? s.value : '2026'; }
+function wcFYLabel(fy) { var s = document.getElementById('selYear'); if (s) for (var i = 0; i < s.options.length; i++) if (s.options[i].value === String(fy)) return s.options[i].text; return 'FY ' + fy; }
+function wcWaterStore() { if (_wcDemo) return _wcDemo.W; try { return JSON.parse(localStorage.getItem('WATER_FORMS_V1') || '{}'); } catch (e) { return {}; } }
+function wcWaterSave(S) { if (_wcDemo) return; try { localStorage.setItem('WATER_FORMS_V1', JSON.stringify(S)); } catch (e) {} }
+function wcW(fy, sub, field) { var S = wcWaterStore(); var v = ((S[fy] || {})[sub] || {})[field]; var n = parseFloat(v); return isNaN(n) ? null : n; }
+function wcBindLinked(sub) {
+    var body = document.getElementById('formPanelBody'), fy = wcFY(), S = wcWaterStore(), rec = ((S[fy] || {})[sub]) || {};
+    body.querySelectorAll('.field-group').forEach(function(g) {
+        var lb = g.querySelector('.field-label'), inp = g.querySelector('input[type=number]'); if (!lb || !inp) return;
+        var name = lb.textContent.trim(); inp.dataset.wcField = name;
+        if (rec[name] != null && rec[name] !== '') inp.value = rec[name];
+        inp.addEventListener('input', function() {
+            var T = wcWaterStore(); T[fy] = T[fy] || {}; T[fy][sub] = T[fy][sub] || {}; T[fy][sub][name] = inp.value; wcWaterSave(T);
+        });
+    });
+    var note = document.createElement('div'); note.className = 'ws6-alert ok'; note.style.margin = '0 0 0.6rem';
+    note.innerHTML = '💾 Values are kept for <strong>' + wcFYLabel(fy) + '</strong>' + (sub === 'W.1' ? ' and are the master record for water volumes. <strong>W.8 Water Supply & Carbon</strong> lists every source that has a volume here and shows its carbon treatment.' : '. W.8 reads <em>Treated Water Reused</em> as recycled water (volume only).');
+    body.insertBefore(note, body.firstChild);
+}
+
+// ── 2. Factor library — every value carries its source. Grid factors come from the shared TerraCAP grid table (GRID_MACRO_REGIONS, also used by Scope 2) ──
+var WC_LIB = {
+    edition: 'WATER_SUPPLY 2026.1.3-draft',
+    grids: {
+        'SA-DNA': { ef: 0.568, vintage: 2021, label: 'Saudi DNA official grid factor (2021) — 0.568 kg CO₂/kWh', src: 'Saudi Arabia Designated National Authority (DNA), Kingdom\'s updated grid emission factor 2021, 0.568 t CO₂/MWh (CDM basis); cited in KFUPM GHG inventory 2024. Saudi GCOM methodologies require the latest DNA-published factor.' },
+        'SA-IEA': { ef: 0.520, vintage: 2023, label: 'IEA 2023 (secondary) — ~0.520 kg CO₂e/kWh', src: 'IEA (2023) ~520 kg CO₂e/MWh for Saudi Arabia, as quoted in ACWA Power Rabigh 3 IWP GHG assessment. Secondary source; IEA data is licensed.' }
+    },
+    tech: {
+        RO:  { label: 'Reverse osmosis (RO)', e: 3.0, th: 0, src: 'RO 2.5–3 kWh/m³ (IFRI 2022, Eyl-Mazzega & Cassignol); upper end used. Saudi best plant 2.27 kWh/m³ is a benchmark, not an average.' },
+        MSF: { label: 'Multi-stage flash (MSF, thermal)', e: 3.5, th: 38, src: 'World Nuclear Association, Nuclear Desalination: ~38 kWh/m³ thermal input + 3.5 kWh/m³ electrical (MSF). IAEA 2015 quotes up to 100 kWh_th/m³ — enter plant data where available.' },
+        MED: { label: 'Multi-effect distillation (MED-TVC, thermal)', e: 1.5, th: 38, src: 'World Nuclear Association, Nuclear Desalination: ~38 kWh/m³ thermal input + 1.5 kWh/m³ electrical (MED-TVC). IAEA 2015 quotes 50 kWh_th + 2.5 kWh_e for MED.' }
+    },
+    heatBases: [['', 'Select heat basis…'], ['direct', 'Direct fuel — plant burns fuel for heat'], ['steam', 'Purchased steam — supplier steam factor'], ['chp', 'Co-located CHP — documented allocation']],
+    heat: {   // IPCC 2006 Vol.2 Ch.2 default CO₂ factors, per kWh of fuel input
+        gas:   { label: 'Natural gas', ef: 56.1 / 277.78, src: 'IPCC 2006, 56.1 t CO₂/TJ' },
+        crude: { label: 'Crude oil', ef: 73.3 / 277.78, src: 'IPCC 2006, 73.3 t CO₂/TJ' },
+        hfo:   { label: 'Residual fuel oil (HFO)', ef: 77.4 / 277.78, src: 'IPCC 2006, 77.4 t CO₂/TJ' }
+    },
+    diesel: { ef: 2.68, unit: 'kg CO₂e/L', src: 'Diesel 2.68 kg CO₂e/L (as used in Saudi university GHG inventories, e.g. King Saud University 2024)' },
+    pet500: { resinEf: 2.46, resinRange: '2.19–2.733', massG: 18, massRange: '13.3–26', yield: 0.877, fab: 0.040, fabRange: '0.034–0.046', fill: 0.01,
+              src: 'NIH NEMS, Life Cycle Environmental Impact of PET Water Bottles: resin 2.19–2.733 kg CO₂e/kg; 0.877 kg bottles per kg resin; bottle mass 13.3–26 g; forming 0.034–0.046 kg CO₂e per 500 ml bottle; water treatment 0.01 kg CO₂e/L' },
+    jug19: { fill: 0.01, src: 'No published per-litre factor for 19 L returnable jugs: calculated from supplier data (jug mass, material factor, refills per jug). Filling/treatment 0.01 kg CO₂e/L (NIH NEMS).' },
+    method: 'Purchased water supply, factory gate plus delivery to the client; excludes use-phase chilling and end-of-life packaging (end-of-life is in the waste module, Scope 3 Category 5). Own-plant desalination and recycled water are volume-only; their energy is in Scope 1/2.'
+};
+
+WC_LIB.conv = { convey: { local: 0.029, long: 0.79, gravity: 0 }, treat: 0.198, dist: 0.14,
+    src: 'IFI TWG AHSA-004 v01.0 (Oct 2020), Default Energy Intensity Factors for Water Supply Systems (values from Cooley & Wilkinson 2012): pumped local conveyance 0.029, long-distance (≥200 km) 0.79, conventional treatment 0.198, pumped distribution 0.14 kWh/m³. To be used only when reliable local data are not available.' };
+WC_LIB.method = 'Purchased water supply, factory gate plus delivery to the client; excludes use-phase chilling and end-of-life packaging (end-of-life is in the waste module, Scope 3 Category 5). Own-plant desalination, groundwater, surface water, rainwater and recycled water are volume-only: their pumping and treatment energy is in Scope 1/2. Screening estimates are shown separately and are not in the reportable total.';
+var WC_SIZES = { single: [['0.2', '200 ml'], ['0.33', '330 ml'], ['0.5', '500 ml'], ['0.6', '600 ml'], ['1', '1 L'], ['1.5', '1.5 L'], ['5', '5 L']], jug: [['10', '10 L'], ['12', '12 L'], ['15', '15 L'], ['18.9', '18.9 L (5 US gal)'], ['19', '19 L'], ['20', '20 L']] };
+function wcSizeTxt(L) { var n = parseFloat(L); return isNaN(n) ? '' : (n < 1 ? Math.round(n * 1000) + ' ml' : wcF(n, 2) + ' L'); }
+var WC_UNKNOWN_TECH = 'Technology not specified. Select RO (reverse osmosis), MSF (multi-stage flash), MED (multi-effect distillation), or supplier-specific factor. A thermal default may materially overstate emissions for RO-supplied water.';
+var WC_STATUS = [['draft', 'Draft'], ['pending', 'Pending review'], ['approved', 'Approved'], ['query', 'Query raised'], ['excluded', 'Excluded (give reason)']];
+var WC_ENERGY_TXT = 'No purchased-water Scope 3 Category 1 factor; pumping and treatment energy is accounted for in Scope 2.';
+
+// source types. util = purchased from a utility (supply: desal / conv / mixed); sea = desalinated, not yet said whether bought or own
+var WC_SRC = {
+    util:     { label: 'Purchased water — utility', cat: 'Scope 3 Category 1' },
+    sea:      { label: 'Desalinated water', cat: 'Say: bought in or own plant' },
+    tanker:   { label: 'Tanker water', cat: 'Scope 3 Category 1 (delivery in Category 4 if billed separately)' },
+    self:     { label: 'Desalinated water — own plant', cat: 'Volume only — energy in Scope 1/2' },
+    nat:      { label: 'Self-abstracted water', cat: 'Volume only — energy in Scope 2' },
+    recycled: { label: 'Recycled / reused water', cat: 'Volume only — energy and chemicals in Scope 1/2' },
+    bottled:  { label: 'Bottled / packaged water', cat: 'Scope 3 Category 1 (to factory gate + delivery)' }
+};
+// every W.1 / W.3 field W.8 reads, its display name and default treatment
+var WC_FIELDS = [
+    ['W.1', 'Municipal/Third-party Supply', 'util', 'Municipal / third-party supply'],
+    ['W.1', 'Seawater / Desalinated', 'sea', 'Seawater / desalinated'],
+    ['W.1', 'Tanker Water Purchased', 'tanker', 'Tanker water'],
+    ['W.1', 'Groundwater Extraction', 'nat', 'Groundwater'],
+    ['W.1', 'Surface Water', 'nat', 'Surface water'],
+    ['W.1', 'Rainwater Harvested', 'nat', 'Rainwater harvested'],
+    ['W.3', 'Treated Water Reused', 'recycled', 'Recycled / reused water (W.3)']
+];
+function wcField(link) { return WC_FIELDS.filter(function(f) { return f[0] + '|' + f[1] === link; })[0]; }
+
+// ── 3. Store ──
+var _WC = null;
+function wcGet() {
+    if (_wcDemo) return _wcDemo.D;
+    if (_WC) return _WC;
+    try { _WC = JSON.parse(localStorage.getItem('WATER_CARBON_V1') || 'null'); } catch (e) {}
+    if (!_WC) _WC = { enabled: false, grid: 'auto', gridCustom: { ef: '', vintage: '', src: '' }, baseYear: '', bottledOn: false, years: {} };
+    if (!_WC.grid) _WC.grid = 'auto';
+    if (_WC.grid === 'dna2021') _WC.grid = 'SA-DNA';
+    if (_WC.grid === 'iea2023') _WC.grid = 'SA-IEA';
+    if (!_WC.gridCustom) _WC.gridCustom = { ef: '', vintage: '', src: '' };
+    // earlier builds put the worked example into company data — remove it
+    if (_WC.sampleW) {
+        var S = wcWaterStore();
+        Object.keys(_WC.sampleW).forEach(function(y) { Object.keys(_WC.sampleW[y]).forEach(function(f) { var sub = f === 'Treated Water Reused' ? 'W.3' : 'W.1'; if (S[y] && S[y][sub]) delete S[y][sub][f]; }); });
+        wcWaterSave(S); delete _WC.sampleW;
+    }
+    Object.keys(_WC.years).forEach(function(y) { var Y = _WC.years[y]; Y.rows = (Y.rows || []).filter(function(r) { return !r.sample; }); if (Y.snap && Y.snap.sample) delete Y.snap; });
+    return _WC;
+}
+function wcSave() { if (_wcDemo) return; try { localStorage.setItem('WATER_CARBON_V1', JSON.stringify(_WC)); } catch (e) {} }
+function wcYear(fy) {
+    var D = wcGet(); D.years[fy] = D.years[fy] || { rows: [] }; var Y = D.years[fy];
+    Y.rows.forEach(function(r) {   // rows saved by earlier pilot builds
+        if (r.tier === 'default') { r.tier = 'tech'; r.tech = r.tech || ''; }
+        if (r.coloc && !r.heatBasis) r.heatBasis = 'chp';
+        if (!r.status) r.status = 'draft';
+        if (r.pack === 'pet500') { r.pack = 'single'; r.sizeL = '0.5'; }
+        if (r.pack === 'jug19') { r.pack = 'jug'; r.sizeL = '19'; }
+        if (!r.v) {   // built before v4
+            if (r.src === 'util' && !r.supply) r.supply = 'desal';
+            if (r.link === 'W.1|Seawater / Desalinated' && !r.seaMode) r.seaMode = r.src === 'self' ? 'own' : (r.src === 'util' ? 'bought' : '');
+            r.v = 4;
+        }
+        if (r.src === 'bottled') D.bottledOn = D.bottledOn || !!r.qty;
+    });
+    return Y;
+}
+function wcNewRow(src, link) {
+    return { v: 4, id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), src: src, link: link || '', share: '', volOv: '', volReason: '', quality: '', supplier: '',
+             supply: '', seaMode: '', ctier: '', convey: 'local', ckwh: '', ckwhSrc: '', mixShare: '', mixAck: false, mixEv: '',
+             tier: 'tech', tech: '', roShare: '', thermal: 'MSF', e: '', th: '', heatBasis: '', heat: 'gas', steamEf: '', steamSrc: '', alloc: '', allocBasis: '', trans: '', transEv: '',
+             supEf: '', supRef: '', supYear: '', ov: { ef: '', src: '', date: '', reviewer: '', reason: '' },
+             prodFrom: 'util', origin: '', delMode: '', diesel: '', trips: '', km: '', lp100: '', billedSep: false, vehicle: '',
+             pack: 'single', sizeL: '', sizeCust: false, qty: '', qtyUnit: 'units', massG: '', resinEf: '', fab: '', capKg: '', labelKg: '', secKg: '', chillKwh: '',
+             jugMass: '', jugMatEf: '', refills: '', washLoc: '', washKwh: '', washKwhClient: '',
+             ownKwh: '', ownFuel: '', ownRenew: '', level: '', status: 'draft', reviewer: '', query: '', evRef: '', reviewedAt: '' };
+}
+// W.1 drives the list: every field with a volume gets a row; rows of fields with no volume are kept but not shown
+function wcSync(fy) {
+    var Y = wcYear(fy); if (Y.snap) return;
+    WC_FIELDS.forEach(function(f) { var key = f[0] + '|' + f[1], v = wcW(fy, f[0], f[1]); if (v && v > 0 && !Y.rows.some(function(r) { return r.link === key; })) Y.rows.push(wcNewRow(f[2], key)); });
+}
+function wcActive(fy) {
+    var Y = wcYear(fy), D = wcGet();
+    return Y.rows.filter(function(r) { if (r.src === 'bottled') return !!D.bottledOn; var p = (r.link || '').split('|'), v = p.length === 2 ? wcW(fy, p[0], p[1]) : null; return !!(v && v > 0); });
+}
+// prototype stand-in for the facility master: which grid zone each demo facility sits in
+var WC_FAC_GRID = { 'fac-hq': 'IN_AVG', 'fac-rnd': 'IN_AVG', 'fac-regional': 'IN_AVG', 'fac-sg': 'SG' };
+function wcZones() {
+    var out = []; if (typeof GRID_MACRO_REGIONS === 'undefined') return out;
+    Object.keys(GRID_MACRO_REGIONS).forEach(function(reg) { var P = GRID_MACRO_REGIONS[reg]; (P.zones || []).forEach(function(z) { out.push({ val: z.val, label: z.label, ef: z.ef, src: z.src || '', region: reg, note: P.note || '' }); }); });
+    return out;
+}
+function wcZone(v) { return wcZones().filter(function(z) { return z.val === v; })[0]; }
+function wcZoneVintage(z) { var m = String(z.src || '').match(/(19|20)\d\d/) || String(z.note || '').match(/(19|20)\d\d/); return m ? parseInt(m[0], 10) : null; }
+function wcFacZone() {
+    var f = (document.getElementById('selFacility') || {}).value || (document.getElementById('selFacilityEss') || {}).value || '';
+    var fn = ''; var el = document.getElementById('selFacility'); if (el && el.value) fn = el.options[el.selectedIndex].text; else { el = document.getElementById('selFacilityEss'); if (el && el.value) fn = el.options[el.selectedIndex].text; }
+    return f && WC_FAC_GRID[f] ? { zone: WC_FAC_GRID[f], facility: fn } : null;
+}
+function wcGrid() {
+    var D = wcGet();
+    if (D.grid === 'custom') { var ef = parseFloat(D.gridCustom.ef), vt = parseInt(D.gridCustom.vintage, 10); return { ef: isNaN(ef) ? 0 : ef, vintage: isNaN(vt) ? null : vt, src: D.gridCustom.src || '', label: 'Other grid factor', country: 'Custom grid factor', ok: !isNaN(ef) && !!D.gridCustom.src && !isNaN(vt) }; }
+    var code = D.grid, auto = null;
+    if (!code || code === 'auto') { auto = _wcDemo ? null : wcFacZone(); code = auto ? auto.zone : ''; }
+    var z = code ? wcZone(code) : null;
+    if (!z) return { ef: 0, vintage: null, src: '', label: '', country: '', ok: false, unset: true };
+    var X = WC_LIB.grids[code];
+    return { ef: z.ef, vintage: X ? X.vintage : wcZoneVintage(z), src: X ? X.src : (z.src ? z.src + ' — ' : '') + z.note, label: z.label, country: z.label.split(' · ')[0], region: z.region, code: code, auto: auto, ok: true };
+}
+// age of the grid factor against the start of the reporting period (FY '2026' = FY 2025–26 → starts 2025)
+function wcGridAge(fy) { var G = wcGrid(); return G.vintage ? (parseInt(fy, 10) - 1) - G.vintage : null; }
+function wcN(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+function wcF(n, d) { if (n == null || isNaN(n)) return '—'; return Number(n).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 3 : d, minimumFractionDigits: 0 }); }
+function wcEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+// ── 4. Calculation (one row) ──
+function wcSplit(r, rows) { return (rows || []).filter(function(x) { return x.link && x.link === r.link; }).length > 1; }
+function wcVolume(r, fy, rows) {
+    var out = { V: null, from: '', flags: [], base: null };
+    if (r.src === 'bottled') {
+        var q = wcN(r.qty); if (q == null) return out;
+        var sz = wcN(r.sizeL); if (sz == null || sz <= 0) { out.flags.push('Choose the ' + (r.pack === 'jug' ? 'jug' : 'bottle') + ' size'); return out; }
+        var L = r.qtyUnit === 'units' ? q * sz : q;
+        out.V = L / 1000; out.from = (r.qtyUnit === 'units' ? wcF(q, 0) + (r.pack === 'jug' ? ' jugs' : ' bottles') + ' × ' + wcSizeTxt(sz) + ' = ' : '') + wcF(L, 0) + ' L';
+        return out;
+    }
+    var p = (r.link || '').split('|'), base = p.length === 2 ? wcW(fy, p[0], p[1]) : null, split = wcSplit(r, rows), share = split ? wcN(r.share) : 100;
+    out.base = base;
+    if (r.volOv !== '' && r.volOv != null) {
+        if (!(r.volReason || '').trim()) out.flags.push('Volume override ignored: give an audit reason');
+        else { out.V = wcN(r.volOv); out.from = 'Override ' + wcF(out.V) + ' kL — reason: ' + r.volReason; out.override = true; return out; }
+    }
+    if (base == null) { out.flags.push('No ' + (p[1] || 'linked') + ' volume in ' + (p[0] || 'W.1') + ' for ' + wcFYLabel(fy)); return out; }
+    if (share == null) { out.flags.push('This source is split across rows: enter this row\'s %'); return out; }
+    out.V = base * share / 100; out.from = p[0] + ' ' + p[1] + ' ' + wcF(base) + ' kL' + (split ? ' × ' + wcF(share, 1) + '%' : '');
+    return out;
+}
+function wcDesalFactor(r, steps, flags, dq) {
+    var G = wcGrid(), t = r.tier || 'tech';
+    if (t === 'supplier') {
+        var v = wcN(r.supEf);
+        if (v != null && (r.supRef || '').trim()) { steps.push('Supplier-specific factor ' + wcF(v) + ' kg CO₂e/m³ — ' + r.supRef + (r.supYear ? ' (' + r.supYear + ')' : '')); return { F: v, tier: 1, tierLabel: 'Supplier-specific' }; }
+        flags.push('Not priced: a supplier factor needs a value and a declaration / document'); dq.push('Missing supplier data');
+        return { F: null };
+    }
+    if (t === 'override') {
+        var o = r.ov || {}, ov = wcN(o.ef), ok = ov != null && ['src', 'date', 'reviewer', 'reason'].every(function(k) { return (o[k] || '').trim(); });
+        if (ok) { steps.push('Approved override ' + wcF(ov) + ' kg CO₂e/m³ — source: ' + o.src + '; effective ' + o.date + '; approved by ' + o.reviewer + '; reason: ' + o.reason); return { F: ov, tier: 3, tierLabel: 'User override (approved)' }; }
+        flags.push('Not priced: an override needs value, source, effective date, reviewer and reason');
+        return { F: null };
+    }
+    // technology × grid — no default technology is ever assumed
+    if (!r.tech) { flags.push(WC_UNKNOWN_TECH); dq.push('Unknown technology'); return { F: null }; }
+    if (!G.ok) { flags.push('Not priced: enter the grid factor, its vintage and source'); return { F: null }; }
+    var one = function(code, share) {
+        var T = WC_LIB.tech[code], e = wcN(r.e), th = wcN(r.th);
+        var useE = code === r.tech && e != null ? e : T.e, useTh = code === r.tech && th != null ? th : T.th;
+        var Fe = useE * G.ef, Fth = 0, heatTxt = '';
+        if (useTh > 0) {
+            var b = r.heatBasis;
+            if (!b) { flags.push('Not priced: choose the heat basis for the thermal plant — direct fuel, purchased steam or co-located CHP allocation'); return null; }
+            if (b === 'direct') { var H = WC_LIB.heat[r.heat] || WC_LIB.heat.gas; Fth = useTh * H.ef; heatTxt = wcF(useTh, 1) + ' kWh_th × ' + wcF(H.ef, 4) + ' kg/kWh (' + H.label + ', ' + H.src + ')'; }
+            if (b === 'steam') {
+                var se = wcN(r.steamEf);
+                if (se == null || !(r.steamSrc || '').trim()) { flags.push('Not priced: purchased steam needs the supplier\'s steam factor (kg CO₂e/kWh_th) and its source'); dq.push('Missing supplier data'); return null; }
+                Fth = useTh * se; heatTxt = wcF(useTh, 1) + ' kWh_th × ' + wcF(se, 4) + ' kg/kWh steam (' + r.steamSrc + ')';
+            }
+            if (b === 'chp') {
+                var a = wcN(r.alloc), H2 = WC_LIB.heat[r.heat] || WC_LIB.heat.gas;
+                if (a == null || !(r.allocBasis || '').trim()) { flags.push('Not priced: a co-located CHP plant needs the share of fuel allocated to water and its documented basis'); return null; }
+                Fth = useTh * H2.ef * a / 100; heatTxt = wcF(useTh, 1) + ' kWh_th × ' + wcF(H2.ef, 4) + ' kg/kWh (' + H2.label + ') × ' + wcF(a, 1) + '% allocated (' + r.allocBasis + ')';
+            }
+        }
+        steps.push((share < 1 ? Math.round(share * 100) + '% ' : '') + T.label + ' — direct fuel/heat input basis; electricity and thermal energy reported separately: electricity ' + wcF(useE, 2) + ' kWh/m³ × ' + G.ef + ' kg/kWh (grid ' + G.vintage + ')' + (heatTxt ? ' + heat ' + heatTxt : '') + ' = ' + wcF(Fe + Fth) + ' kg CO₂e/m³');
+        return (Fe + Fth) * share;
+    };
+    var F;
+    if (r.tech === 'hybrid') {
+        var s = wcN(r.roShare); if (s == null) { flags.push('Not priced: enter the RO share of the hybrid supply'); return { F: null }; }
+        var a1 = one('RO', s / 100), a2 = one(r.thermal || 'MSF', 1 - s / 100); if (a1 == null || a2 == null) return { F: null }; F = a1 + a2;
+    } else { F = one(r.tech, 1); if (F == null) return { F: null }; }
+    var tr = wcN(r.trans);
+    if (tr != null) {
+        if ((r.transEv || '').trim()) { F += tr * G.ef; steps.push('Transmission ' + wcF(tr, 2) + ' kWh/m³ × ' + G.ef + ' (' + r.transEv + ')'); }
+        else { flags.push('Transmission energy entered without evidence — not applied'); dq.push('Missing transmission data'); }
+    } else { flags.push('Transmission pumping not included (enter kWh/m³ with evidence where known)'); dq.push('Missing transmission data'); }
+    return { F: F, tier: 2, tierLabel: 'Technology × grid' };
+}
+function wcDelivery(r, steps, flags) {
+    var d = wcN(r.diesel), kg = 0;
+    if (r.delMode === 'none') { flags.push('Delivery not included (not known)'); return 0; }
+    if (r.delMode === 'trips') d = null;
+    if (r.delMode === 'diesel' && d == null) { flags.push('Delivery not included: enter the diesel litres'); return 0; }
+    if (d != null) kg = d * WC_LIB.diesel.ef;
+    else {
+        var t = wcN(r.trips), km = wcN(r.km), l = wcN(r.lp100);
+        if (t != null && km != null && l != null) { d = t * km * l / 100; kg = d * WC_LIB.diesel.ef; }
+        else { flags.push('Delivery not included: choose how delivery is known and enter it'); return 0; }
+    }
+    steps.push('Delivery ' + wcF(d, 1) + ' L diesel × ' + WC_LIB.diesel.ef + ' = ' + wcF(kg, 1) + ' kg CO₂e');
+    return kg;
+}
+
+// conventionally treated municipal water (kg CO₂e/m³)
+function wcConvParts(r) { var C = WC_LIB.conv, cv = C.convey[r.convey || 'local']; return { kwh: cv + C.treat + C.dist, txt: 'conveyance ' + cv + ' (' + (r.convey || 'local') + ') + treatment ' + C.treat + ' + distribution ' + C.dist }; }
+function wcConvFactor(r, steps, flags, dq) {
+    var G = wcGrid(), t = r.ctier;
+    if (!t) { flags.push('Not priced: choose where the factor for conventionally treated water comes from'); return { F: null }; }
+    if (t === 'supplier') {
+        var v = wcN(r.supEf);
+        if (v != null && (r.supRef || '').trim()) { steps.push('Supplier carbon intensity ' + wcF(v) + ' kg CO₂e/m³ — ' + r.supRef + (r.supYear ? ' (' + r.supYear + ')' : '')); return { F: v, tier: 1, tierLabel: 'Supplier-specific' }; }
+        flags.push('Not priced: a supplier factor needs a value and a declaration / document'); dq.push('Missing supplier data'); return { F: null };
+    }
+    if (t === 'energy') {
+        var k = wcN(r.ckwh);
+        if (k == null || !(r.ckwhSrc || '').trim()) { flags.push('Not priced: enter the utility\'s energy use (kWh/m³) and where it is published'); dq.push('Missing supplier data'); return { F: null }; }
+        if (!G.ok) { flags.push('Not priced: enter the grid factor, its vintage and source'); return { F: null }; }
+        steps.push('Utility energy disclosure ' + wcF(k, 3) + ' kWh/m³ (' + r.ckwhSrc + ') × ' + G.ef + ' kg/kWh (grid ' + G.vintage + ') = ' + wcF(k * G.ef, 4) + ' kg CO₂e/m³');
+        return { F: k * G.ef, tier: 1, tierLabel: 'Supplier energy disclosure × grid' };
+    }
+    if (t === 'override') {
+        var o = r.ov || {}, ov = wcN(o.ef), ok = ov != null && ['src', 'date', 'reviewer', 'reason'].every(function(x) { return (o[x] || '').trim(); });
+        if (ok) { steps.push('Approved user factor ' + wcF(ov) + ' kg CO₂e/m³ — source: ' + o.src + '; effective ' + o.date + '; approved by ' + o.reviewer + '; reason: ' + o.reason); return { F: ov, tier: 3, tierLabel: 'User-defined (approved)' }; }
+        flags.push('Not priced: a user-defined factor needs value, source, effective date, reviewer and reason'); return { F: null };
+    }
+    if (!G.ok) { flags.push('Not priced: enter the grid factor, its vintage and source'); return { F: null }; }
+    var P = wcConvParts(r);   // screening
+    steps.push('Screening (IFI TWG defaults): ' + P.txt + ' = ' + wcF(P.kwh, 3) + ' kWh/m³ × ' + G.ef + ' kg/kWh (grid ' + G.vintage + ') = ' + wcF(P.kwh * G.ef, 4) + ' kg CO₂e/m³. ' + WC_LIB.conv.src);
+    dq.push('Screening factor');
+    return { F: P.kwh * G.ef, tier: null, tierLabel: 'Screening — regional defaults', screening: true };
+}
+// mixed / unknown municipal supply: desalinated share at its own factor + the rest at conventional screening
+function wcMixFactor(r, steps, flags, dq) {
+    var s = wcN(r.mixShare);
+    if (s == null || !r.mixAck || !(r.mixEv || '').trim()) { flags.push('Mixed / unknown supply: enter the desalinated share, record the evidence used and tick that the result is a screening estimate'); dq.push('Mixed / unknown supply'); return { F: null }; }
+    var st = [], fd = s > 0 ? wcDesalFactor(r, st, flags, dq) : { F: 0 };
+    if (fd.F == null) return { F: null };
+    var G = wcGrid(), P = wcConvParts(r), fc = P.kwh * G.ef;
+    st.forEach(function(x) { steps.push('Desalinated part: ' + x); });
+    steps.push('Mixed supply: ' + wcF(s, 1) + '% desalinated × ' + wcF(fd.F, 4) + ' + ' + wcF(100 - s, 1) + '% conventional × ' + wcF(fc, 4) + ' (screening: ' + P.txt + ' kWh/m³ × grid) = ' + wcF(s / 100 * fd.F + (1 - s / 100) * fc, 4) + ' kg CO₂e/m³. Evidence: ' + r.mixEv);
+    dq.push('Mixed / unknown supply');
+    return { F: s / 100 * fd.F + (1 - s / 100) * fc, tier: null, tierLabel: 'Screening — mixed / unknown supply', screening: true };
+}
+function wcSupplyFactor(r, steps, flags, dq) {
+    if (r.supply === 'desal') return wcDesalFactor(r, steps, flags, dq);
+    if (r.supply === 'conv') return wcConvFactor(r, steps, flags, dq);
+    if (r.supply === 'mixed') return wcMixFactor(r, steps, flags, dq);
+    flags.push('Not priced: say whether this supply is desalinated, conventionally treated, or mixed / unknown'); return { F: null };
+}
+function wcCalc(r, fy, rows) {
+    var res = { id: r.id, src: r.src, pack: r.pack, sizeL: r.sizeL, supply: r.supply, link: r.link, V: null, E1: 0, E4: 0, F: null, priced: false, reportable: false, volumeOnly: false, excluded: r.status === 'excluded' && !!(r.query || '').trim(),
+                steps: [], flags: [], dq: [], tier: null, tierLabel: '', status: r.status || 'draft', reviewer: r.reviewer || '', comment: r.query || '', evRef: r.evRef || '', reviewedAt: r.reviewedAt || '' };
+    var vol = wcVolume(r, fy, rows); res.V = vol.V; res.from = vol.from; res.base = vol.base; res.flags = res.flags.concat(vol.flags);
+    if (r.quality === 'estimated') res.dq.push('Estimated volume');
+    if (r.src === 'self' || r.src === 'recycled' || r.src === 'nat') {
+        res.steps.push(r.src === 'self' ? 'Own desalination plant: its electricity and fuel are already in Scope 2 / Scope 1 (Energy forms). No purchased-water factor is applied.' :
+            (r.src === 'nat' ? WC_ENERGY_TXT + (wcN(r.ownKwh) != null ? ' Recorded pumping/treatment electricity: ' + wcF(wcN(r.ownKwh), 0) + ' kWh (for reference — report it in 2.1).' : '') :
+            'Recycled / reused water: no purchase. Treatment energy and chemicals are in Scope 1/2. Recycling alone is not a carbon reduction.'));
+        res.tierLabel = r.src === 'nat' ? 'Not priced — energy in Scope 2' : 'Not priced — energy in Scope 1/2'; res.volumeOnly = true; return res;
+    }
+    if (r.src === 'sea') { res.flags.push('Say whether this desalinated water is bought in or produced in your own plant'); res.tierLabel = 'Choice needed'; return res; }
+    if (res.V == null) return res;
+    if (r.src === 'util') {
+        var f = wcSupplyFactor(r, res.steps, res.flags, res.dq);
+        if (f.F == null) { res.tierLabel = 'Factor required'; return res; }
+        res.F = f.F; res.tier = f.tier; res.tierLabel = f.tierLabel; res.E1 = res.V * f.F; res.priced = true; res.reportable = !f.screening;
+        if (f.screening) res.flags.push('Screening estimate: shown separately, not in the reportable Category 1 total');
+        res.steps.push(wcF(res.V) + ' m³ × ' + wcF(f.F) + ' = ' + wcF(res.E1, 1) + ' kg CO₂e (Category 1' + (f.screening ? ', screening' : '') + ')');
+    } else if (r.src === 'tanker') {
+        var Fp = null, tl = '', tierN = null, scr = false;
+        if (r.prodFrom === 'util') {
+            var u = (rows || []).filter(function(x) { return x.src === 'util'; })[0];
+            if (u) { var fu = wcSupplyFactor(u, [], [], []); if (fu.F != null) { Fp = fu.F; tl = fu.tierLabel; tierN = fu.tier; scr = !!fu.screening; res.steps.push('Production: same factor as the utility water row — ' + wcF(Fp) + ' kg CO₂e/m³'); } else res.flags.push('Not priced: the utility water row this tanker copies is not priced yet'); }
+            else res.flags.push('Not priced: no utility water row to copy the production factor from — set it for this tanker');
+        } else { var f2 = wcDesalFactor(r, res.steps, res.flags, res.dq); Fp = f2.F; tl = f2.tierLabel; tierN = f2.tier; }
+        if (Fp == null) { res.tierLabel = 'Factor required'; return res; }
+        var Ep = res.V * Fp, Ed = wcDelivery(r, res.steps, res.flags);
+        res.tierLabel = tl; res.tier = tierN; res.priced = true; res.reportable = !scr;
+        if (r.billedSep) { res.E1 = Ep; res.E4 = Ed; res.steps.push('Delivery invoiced separately → Category 4 (' + wcF(Ed, 1) + ' kg)'); }
+        else res.E1 = Ep + Ed;
+        res.F = res.E1 / res.V;
+        res.steps.push(wcF(res.V) + ' m³ × ' + wcF(Fp) + (r.billedSep ? '' : ' + delivery') + ' = ' + wcF(res.E1, 1) + ' kg CO₂e (Category 1)');
+    } else if (r.src === 'bottled') {
+        var L = res.V * 1000, P;
+        var sz = wcN(r.sizeL);
+        if (r.pack !== 'jug') {
+            P = WC_LIB.pet500;
+            var n = L / sz, is500 = Math.abs(sz - 0.5) < 1e-9, hasM = wcN(r.massG) != null;
+            if (!hasM && !is500) { res.flags.push('Not priced: enter the supplier\'s bottle weight — published default data exist only for 500 ml bottles'); res.dq.push('Missing supplier data'); res.tierLabel = 'Factor required'; return res; }
+            var m = hasM ? wcN(r.massG) : P.massG, ref = wcN(r.resinEf) != null ? wcN(r.resinEf) : P.resinEf;
+            var fab = wcN(r.fab) != null ? wcN(r.fab) : (is500 ? P.fab : P.fab * m / P.massG), fabTxt = wcN(r.fab) != null ? 'entered' : (is500 ? 'NIH 500 ml' : 'NIH 500 ml value scaled by bottle weight');
+            var extras = [], ex = 0;
+            [['capKg', 'caps'], ['labelKg', 'labels'], ['secKg', 'secondary packaging']].forEach(function(x) { var v = wcN(r[x[0]]); if (v != null) { ex += v; extras.push(x[1] + ' ' + wcF(v, 4)); } });
+            var ck = wcN(r.chillKwh); if (ck != null) { ex += ck * wcGrid().ef; extras.push('chilling ' + wcF(ck, 3) + ' kWh × ' + wcGrid().ef); }
+            var perB = (m / 1000) / P.yield * ref + fab + P.fill * sz + ex;
+            res.steps.push('Per ' + wcSizeTxt(sz) + ' bottle: plastic ' + wcF(m, 1) + ' g ÷ ' + P.yield + ' × ' + wcF(ref, 3) + ' kg/kg + forming ' + wcF(fab, 4) + ' (' + fabTxt + ') + treatment/filling ' + wcF(P.fill * sz, 4) + (extras.length ? ' + ' + extras.join(' + ') : '') + ' = ' + wcF(perB, 4) + ' kg CO₂e');
+            var Eb = n * perB, Ed2 = wcDelivery(r, res.steps, res.flags);
+            res.E1 = Eb + Ed2; res.priced = true; res.reportable = hasM;
+            res.tier = hasM ? 2 : null; res.tierLabel = hasM ? 'Pack-specific (supplier bottle weight)' : 'Screening — assumed bottle weight';
+            if (!hasM) { res.flags.push('Screening estimate only: enter the supplier\'s bottle weight for a reportable result (assumed ' + P.massG + ' g, range ' + P.massRange + ' g for 500 ml)'); res.dq.push('Assumed bottle mass'); }
+            res.steps.push(wcF(n, 0) + ' bottles × ' + wcF(perB, 4) + ' + delivery = ' + wcF(res.E1, 1) + ' kg CO₂e. Boundary: factory gate + delivery' + (extras.length ? '; includes ' + extras.map(function(x) { return x.split(' ')[0]; }).join(', ') : '; excludes caps, labels, secondary packaging, chilling') + '; end-of-life is in the waste module (Category 5).');
+        } else {
+            P = WC_LIB.jug19;
+            var refills = L / sz, mass = wcN(r.jugMass), mef = wcN(r.jugMatEf), trips = wcN(r.refills);
+            if (!(mass != null && mef != null && trips != null && trips > 0)) { res.flags.push('Not priced: a returnable jug needs the jug mass, material factor and refills per jug from the supplier'); res.dq.push('Missing supplier data'); res.tierLabel = 'Factor required'; return res; }
+            var pack = refills * mass * mef / trips; res.steps.push('Jug: ' + wcF(mass, 2) + ' kg × ' + wcF(mef, 2) + ' kg/kg ÷ ' + wcF(trips, 0) + ' refills = ' + wcF(mass * mef / trips, 4) + ' kg per refill');
+            var fill = L * P.fill, wash = 0, wk = wcN(r.washKwh);
+            if (!r.washLoc) res.flags.push('Say where the jugs are washed (supplier, client or both)');
+            if ((r.washLoc === 'supplier' || r.washLoc === 'both') && wk != null) { wash = refills * wk * wcGrid().ef; res.steps.push('Washing at supplier ' + wcF(wk, 2) + ' kWh/refill × ' + wcGrid().ef); }
+            if (r.washLoc === 'client' || r.washLoc === 'both') res.steps.push('Washing at your site uses your own electricity — it is already in your Scope 2' + (wcN(r.washKwhClient) != null ? ' (' + wcF(wcN(r.washKwhClient), 2) + ' kWh/refill)' : '') + '.');
+            var Ed3 = wcDelivery(r, res.steps, res.flags);
+            res.E1 = pack + fill + wash + Ed3; res.priced = res.reportable = true; res.tier = 2; res.tierLabel = 'Pack-specific (supplier data)';
+            res.steps.push(wcF(refills, 0) + ' refills: jug ' + wcF(pack, 1) + ' + filling ' + wcF(fill, 1) + ' + washing ' + wcF(wash, 1) + ' + delivery ' + wcF(Ed3, 1) + ' = ' + wcF(res.E1, 1) + ' kg CO₂e. End-of-life of jugs stays in the waste module.');
+        }
+        res.F = res.E1 / res.V;
+    }
+    return res;
+}
+// a calculation status the user can read at a glance
+function wcState(c) {
+    if (c.excluded) return ['Excluded', 'x'];
+    if (c.volumeOnly) return [c.src === 'nat' ? 'Not priced — energy in Scope 2' : 'Not priced — energy in Scope 1/2', 'v'];
+    if (c.src === 'sea') return ['Choice needed', 'n'];
+    if (c.V == null) return ['No volume yet', 'n'];
+    if (!c.priced) return ['Factor required', 'n'];
+    return c.reportable ? ['Calculated', 'ok'] : ['Screening estimate', 's'];
+}
+// split sources: shares must be given and add up to 100 %
+function wcLinkFlags(rows, fy) {
+    var fl = [], by = {}, unalloc = 0;
+    rows.forEach(function(r) { if (!r.link || r.src === 'bottled' || (r.volOv !== '' && r.volOv != null)) return; (by[r.link] = by[r.link] || []).push(r); });
+    Object.keys(by).forEach(function(k) {
+        var rs = by[k], nm = (wcField(k) || [, k.split('|')[1]])[1], p = k.split('|'), base = wcW(fy, p[0], p[1]) || 0;
+        if (rs.length < 2) return;
+        if (rs.some(function(r) { return wcN(r.share) == null; })) {
+            var buy = rs.some(function(r) { return r.src === 'util' || r.src === 'tanker'; }), own = rs.some(function(r) { return r.src === 'self'; });
+            fl.push(nm + ' is split across ' + rs.length + ' rows' + (buy && own ? ' (purchased and own-plant)' : '') + ': enter an explicit % for each'); return;
+        }
+        var t = rs.reduce(function(a, r) { return a + wcN(r.share); }, 0);
+        if (t > 100.0001) fl.push('Double counting: ' + nm + ' is allocated ' + wcF(t, 1) + '% across rows');
+        else if (t < 99.9999) { unalloc += base * (100 - t) / 100; fl.push(wcF(base * (100 - t) / 100) + ' kL of ' + nm + ' is not allocated (' + wcF(t, 1) + '% given)'); }
+    });
+    return { flags: fl, unalloc: unalloc };
+}
+// one reporting year — live, or from its locked factor snapshot
+function wcYearCalc(fy, live) {
+    var Y = wcYear(fy);
+    if (Y.snap && !live) {
+        var S = Y.snap, o = { rows: [], E1: 0, E1s: 0, E4: 0, V: 0, Vs: 0, Vvol: 0, Vno: 0, bySrc: {}, flags: [], dq: {}, unpriced: 0, screening: 0, excluded: 0, unalloc: S.unalloc || 0, locked: S };
+        Object.keys(S.rows).forEach(function(id) { o.rows.push(S.rows[id]); });
+        wcAgg(o); return o;
+    }
+    var rows = wcActive(fy), L = wcLinkFlags(rows, fy), out = { rows: [], E1: 0, E1s: 0, E4: 0, V: 0, Vs: 0, Vvol: 0, Vno: 0, bySrc: {}, flags: L.flags, dq: {}, unpriced: 0, screening: 0, excluded: 0, unalloc: L.unalloc };
+    rows.forEach(function(r) { out.rows.push(wcCalc(r, fy, rows)); });
+    var age = wcGridAge(fy); if (age != null && age > 2) out.flags.push('Grid factor vintage ' + wcGrid().vintage + ' is ' + age + ' years older than the start of this reporting period — review whether a newer official factor applies');
+    wcAgg(out); return out;
+}
+function wcKey(c) { return c.src === 'bottled' ? 'bottled:' + c.pack + ':' + c.sizeL : (c.src === 'util' ? 'util:' + (c.supply || '') : c.src); }
+function wcAgg(o) {
+    o.rows.forEach(function(c) {
+        if (c.excluded) { o.excluded++; return; }
+        (c.dq || []).forEach(function(q) { o.dq[q] = (o.dq[q] || 0) + 1; });
+        if (c.V == null) { if (!c.volumeOnly) o.unpriced++; return; }
+        if (!c.volumeOnly && !c.priced) { o.unpriced++; o.Vno += c.V; return; }
+        if (c.priced && !c.reportable) { o.screening++; o.E1s += c.E1; o.Vs += c.V; return; }
+        if (c.volumeOnly) o.Vvol += c.V;
+        var k = wcKey(c);
+        o.bySrc[k] = o.bySrc[k] || { V: 0, E: 0 }; o.bySrc[k].V += c.V; o.bySrc[k].E += c.E1;
+        o.V += c.V; o.E1 += c.E1; o.E4 += c.E4;
+    });
+}
+function wcDecompose(fyB, fyC) {
+    var B = wcYearCalc(fyB), C = wcYearCalc(fyC);
+    var Vb = B.V, Vc = C.V, Eb = B.E1, Ec = C.E1;
+    if (!Vb || !Vc) return null;
+    var Fb = Eb / Vb, Fc = Ec / Vc, Fcb = 0;
+    Object.keys(C.bySrc).forEach(function(k) {
+        var c = C.bySrc[k], b = B.bySrc[k], fi;
+        if (b && b.V > 0) fi = b.E / b.V; else fi = c.V > 0 ? c.E / c.V : 0;   // a new source keeps its own factor
+        Fcb += (c.V / Vc) * fi;
+    });
+    var vol = (Vc - Vb) * Fb, mix = Vc * (Fcb - Fb), fac = Vc * (Fc - Fcb);
+    var own = function(Y) { return ((Y.bySrc.self || {}).V || 0) + ((Y.bySrc.recycled || {}).V || 0); };
+    return { Vb: Vb, Vc: Vc, Eb: Eb, Ec: Ec, Fb: Fb, Fc: Fc, Fcb: Fcb, total: Ec - Eb, vol: vol, mix: mix, fac: fac, ownShift: own(C) - own(B), B: B, C: C, baseLocked: !!B.locked };
+}
+
+
+// ── 5. Factor snapshot per reporting year ──
+function wcSnap(fy, who, extra) {
+    var C = wcYearCalc(fy, true), G = wcGrid(), snap = { at: new Date().toISOString().slice(0, 10), by: who, edition: WC_LIB.edition, grid: { ef: G.ef, vintage: G.vintage, src: G.src }, method: WC_LIB.method, unalloc: C.unalloc, rows: {} };
+    C.rows.forEach(function(c) { snap.rows[c.id] = JSON.parse(JSON.stringify(c)); });
+    if (extra) Object.keys(extra).forEach(function(k) { snap[k] = extra[k]; });
+    return snap;
+}
+function wcLock(fy) {
+    if (_wcDemo) return;
+    var Y = wcYear(fy), who = ((document.getElementById('wc-lockby') || {}).value || '').trim();
+    if (!who) { alert('Enter the reviewer\'s name to lock this year.'); return; }
+    var C = wcYearCalc(fy, true), notOk = C.rows.filter(function(c) { return !(c.status === 'approved' || c.excluded); });
+    if (notOk.length) { alert(notOk.length + ' row(s) are neither approved nor excluded with a reason. Review every row before locking.'); return; }
+    Y.snap = wcSnap(fy, who); Y.snapLog = (Y.snapLog || []).concat([{ at: Y.snap.at, by: who, action: 'locked' }]);
+    wcRe();
+}
+function wcUnlock(fy) {
+    if (_wcDemo) return;
+    var why = ((document.getElementById('wc-unlockwhy') || {}).value || '').trim();
+    if (!why) { alert('Give a reason for unlocking (it is kept in the year\'s log).'); return; }
+    var Y = wcYear(fy); Y.snapLog = (Y.snapLog || []).concat([{ at: new Date().toISOString().slice(0, 10), by: '', action: 'unlocked', reason: why }]); delete Y.snap; wcRe();
+}
+
+// ── 6. Render W.8 — reconciliation first, rows derived from W.1, one row open at a time ──
+var _wcOpen = null, _wcD = {};
+function wcRe() { wcSave(); var b = document.getElementById('formPanelBody'); if (b && typeof currentSubcat !== 'undefined' && currentSubcat === 'W.8') renderWC(b); else if (b && document.getElementById('wc-root')) renderWC(b); }
+function wcSet(id, k, v, re) {
+    if (_wcDemo) return;
+    var Y = wcYear(wcFY()); if (Y.snap) return;
+    var r = Y.rows.filter(function(x) { return x.id === id; })[0]; if (!r) return;
+    if (k.indexOf('ov.') === 0) r.ov[k.slice(3)] = v; else r[k] = v;
+    if (k === 'seaMode') { r.src = v === 'own' ? 'self' : (v === 'bought' ? 'util' : 'sea'); if (v === 'bought') r.supply = 'desal'; }
+    if (k === 'pack') { r.sizeL = ''; r.sizeCust = false; }
+    if (k === 'sizeSel') { r.sizeCust = v === 'custom'; r.sizeL = v === 'custom' ? '' : v; }
+    if (k === 'status') r.reviewedAt = new Date().toISOString().slice(0, 10);
+    wcSave();
+    if (re) { wcRe(); return; }
+    var rows = wcActive(wcFY()), c = wcCalc(r, wcFY(), rows), el = document.getElementById('wc-res-' + id); if (el) el.innerHTML = wcResHTML(c);
+    var hv = document.getElementById('wc-hdv-' + id); if (hv) hv.innerHTML = wcHeadVal(c);
+    var nm = document.getElementById('wc-nm-' + id); if (nm) nm.textContent = wcRowName(r, rows);
+    var s = document.getElementById('wc-sum'); if (s) s.innerHTML = wcSummaryHTML();
+    var rc = document.getElementById('wc-recon'); if (rc) rc.innerHTML = wcReconHTML();
+}
+function wcToggle(id) { _wcOpen = _wcOpen === id ? null : id; wcRe(); }
+function wcSplitAdd(id) {
+    if (_wcDemo) return; var Y = wcYear(wcFY()); if (Y.snap) return;
+    var r = Y.rows.filter(function(x) { return x.id === id; })[0]; if (!r) return;
+    var f = wcField(r.link), n = wcNewRow(f ? f[2] : r.src, r.link); Y.rows.splice(Y.rows.indexOf(r) + 1, 0, n); _wcOpen = n.id; wcRe();
+}
+function wcAddPack() { if (_wcDemo) return; var Y = wcYear(wcFY()); if (Y.snap) return; var r = wcNewRow('bottled', ''); Y.rows.push(r); _wcOpen = r.id; wcRe(); }
+function wcDel(id) {
+    if (_wcDemo) return; var Y = wcYear(wcFY()); if (Y.snap) return;
+    var r = Y.rows.filter(function(x) { return x.id === id; })[0]; if (!r) return;
+    if (r.link && Y.rows.filter(function(x) { return x.link === r.link; }).length < 2) return;   // the first row of a W.1 source stays: W.1 decides it
+    Y.rows = Y.rows.filter(function(x) { return x.id !== id; }); wcRe();
+}
+function wcBottled(on) {
+    if (_wcDemo) return; var D = wcGet(), Y = wcYear(wcFY()); if (Y.snap) return; D.bottledOn = on;
+    if (on && !Y.rows.some(function(r) { return r.src === 'bottled'; })) { var r = wcNewRow('bottled', ''); Y.rows.push(r); _wcOpen = r.id; }
+    wcRe();
+}
+function wcEnable(on) { if (_wcDemo) return; wcGet().enabled = on; wcRe(); }
+function wcDet(id, sum, inner, cls) { return '<details id="' + id + '" class="' + (cls || 'wc-more') + '" ontoggle="_wcD[this.id]=this.open"' + (_wcD[id] ? ' open' : '') + '><summary>' + sum + '</summary>' + inner + '</details>'; }
+function wcHeadVal(c) {
+    var s = wcState(c), v = '';
+    if (c.priced && !c.excluded) v = wcF(c.E1 / 1000, 3) + ' t CO₂e';
+    return '<span class="wc-state wc-state-' + s[1] + '">' + s[0] + '</span>' + (v ? ' <span class="wc-hv">' + v + '</span>' : '');
+}
+function wcResHTML(c) {
+    var tierCls = !c.priced && !c.volumeOnly ? 't5' : (c.tier === 1 ? 't1' : (c.tier === 2 ? 't2' : (c.tier === 3 ? 't4' : (c.priced ? 't3' : 't0'))));
+    var val = c.volumeOnly ? (c.V != null ? wcF(c.V) + ' kL' : '—') : (c.priced ? wcF(c.E1 / 1000, 3) + ' t CO₂e' + (c.reportable ? '' : ' (screening)') : 'Not priced');
+    return '<div class="wc-res-top"><strong>' + val + '</strong>' + (c.tierLabel ? ' <span class="wc-tier ' + tierCls + '">' + wcEsc(c.tierLabel) + '</span>' : '') +
+        (c.E4 ? ' <span class="wc-tier t0">+ ' + wcF(c.E4 / 1000, 3) + ' t Category 4</span>' : '') +
+        (c.dq && c.dq.length ? ' ' + c.dq.filter(function(q, i, a) { return a.indexOf(q) === i; }).map(function(q) { return '<span class="wc-dq">' + wcEsc(q) + '</span>'; }).join(' ') : '') + '</div>' +
+        (c.flags.length ? '<ul class="wc-flags">' + c.flags.map(function(f) { return '<li>' + wcEsc(f) + '</li>'; }).join('') + '</ul>' : '') +
+        (c.steps.length ? wcDet('wc-how-' + c.id, 'How it is calculated', '<ol>' + c.steps.map(function(s) { return '<li>' + wcEsc(s) + '</li>'; }).join('') + '</ol>' + (c.from ? '<div class="wc-from">Volume: ' + wcEsc(c.from) + '</div>' : ''), 'wc-how') : '');
+}
+function wcIn(r, k, ph, type, w) { var v = k.indexOf('ov.') === 0 ? r.ov[k.slice(3)] : r[k]; return '<input class="ws6-in ws6-sm" style="width:' + (w || '100%') + '" type="' + (type || 'text') + '"' + (type === 'number' ? ' step="any" min="0"' : '') + ' value="' + wcEsc(v) + '" placeholder="' + wcEsc(ph || '') + '" data-wc="' + k + '" oninput="wcSet(\'' + r.id + '\',\'' + k + '\',this.value)">'; }
+function wcSel(r, k, opts, re) { return '<select class="ws6-in ws6-sm" data-wc="' + k + '" onchange="wcSet(\'' + r.id + '\',\'' + k + '\',this.value,' + (re !== false) + ')">' + opts.map(function(o) { return '<option value="' + o[0] + '"' + (String(r[k] == null ? '' : r[k]) === String(o[0]) ? ' selected' : '') + '>' + wcEsc(o[1]) + '</option>'; }).join('') + '</select>'; }
+function wcChk(r, k, label) { return '<label class="wc-chk"><input type="checkbox" data-wc="' + k + '"' + (r[k] ? ' checked' : '') + ' onchange="wcSet(\'' + r.id + '\',\'' + k + '\',this.checked,true)"> ' + label + '</label>'; }
+function wcFld(lbl, html, hint) { return '<label class="wc-fld"><span>' + lbl + (hint ? ' <em title="' + wcEsc(hint) + '">ⓘ</em>' : '') + '</span>' + html + '</label>'; }
+function wcVolMore(r) {
+    return r.src === 'bottled' ? '' : wcFld('Volume basis', wcSel(r, 'quality', [['', 'Select…'], ['metered', 'Meter reading'], ['billed', 'Utility / supplier bill'], ['estimated', 'Estimated']], false)) +
+        wcFld('Correct volume (kL)', wcIn(r, 'volOv', 'only if W.1 is wrong', 'number'), 'Overrides the W.1 figure for this row only — an audit reason is required') + wcFld('Reason for correction', wcIn(r, 'volReason', 'required with a correction'));
+}
+function wcConvey(r) { return wcFld('How the water reaches you', wcSel(r, 'convey', [['local', 'Pumped locally (0.029 kWh/m³)'], ['long', 'Pumped ≥200 km (0.79 kWh/m³)'], ['gravity', 'By gravity (0)']])); }
+function wcConvHTML(r) {
+    var t = r.ctier, h = '<div class="wc-grid">' + wcFld('Factor for this water', wcSel(r, 'ctier', [['', 'Select…'], ['supplier', 'Supplier carbon intensity (kg CO₂e/m³)'], ['energy', 'Supplier energy disclosure (kWh/m³) × grid'], ['override', 'User-defined (evidence + approval)'], ['screen', 'Regional screening defaults — not reportable']]),
+        'Prefer the utility\'s own figure. Screening uses IFI TWG default energy intensities and is shown separately from the reportable total.');
+    if (t === 'supplier') h += wcFld('Carbon intensity (kg CO₂e/m³)', wcIn(r, 'supEf', '', 'number')) + wcFld('Declaration / document', wcIn(r, 'supRef', 'required')) + wcFld('Year', wcIn(r, 'supYear', ''));
+    if (t === 'energy') h += wcFld('Utility energy use (kWh/m³)', wcIn(r, 'ckwh', 'from annual report', 'number')) + wcFld('Where published', wcIn(r, 'ckwhSrc', 'required'));
+    if (t === 'override') h += wcFld('Factor (kg CO₂e/m³)', wcIn(r, 'ov.ef', '', 'number')) + wcFld('Source', wcIn(r, 'ov.src', 'required')) + wcFld('Effective date', wcIn(r, 'ov.date', '', 'date')) + wcFld('Approved by', wcIn(r, 'ov.reviewer', 'reviewer name')) + '<div class="wc-full">' + wcFld('Reason', wcIn(r, 'ov.reason', 'required')) + '</div>';
+    if (t === 'screen') h += wcConvey(r);
+    return h + '</div>';
+}
+function wcFactorHTML(r) {
+    var t = r.tier || 'tech', h = '<div class="wc-grid">' + wcFld('Emission factor from', wcSel(r, 'tier', [['supplier', '1 · Supplier-specific (declaration)'], ['tech', '2 · Technology × grid'], ['override', '3 · User override (approval needed)']]),
+        'Use the highest available: supplier declaration → technology and grid. No technology is ever assumed; overrides need evidence and a reviewer.');
+    if (t === 'supplier') h += wcFld('Supplier factor (kg CO₂e/m³)', wcIn(r, 'supEf', 'from utility declaration', 'number')) + wcFld('Declaration / document', wcIn(r, 'supRef', 'required')) + wcFld('Year', wcIn(r, 'supYear', 'e.g. 2025'));
+    if (t === 'override') h += wcFld('Factor (kg CO₂e/m³)', wcIn(r, 'ov.ef', '', 'number')) + wcFld('Source', wcIn(r, 'ov.src', 'required')) + wcFld('Effective date', wcIn(r, 'ov.date', '', 'date')) + wcFld('Approved by', wcIn(r, 'ov.reviewer', 'reviewer name')) + '<div class="wc-full">' + wcFld('Reason for override', wcIn(r, 'ov.reason', 'required')) + '</div>';
+    if (t !== 'tech') return h + '</div>';
+    h += wcFld('Technology of the desalination plant supplying this water (required)', wcSel(r, 'tech', [['', 'Select technology…'], ['RO', 'Reverse osmosis (RO) — membranes, electricity only'], ['MSF', 'Multi-stage flash (MSF) — thermal: seawater boiled in stages'], ['MED', 'Multi-effect distillation (MED-TVC) — thermal: evaporation in several effects'], ['hybrid', 'Hybrid — part reverse osmosis, part thermal']]));
+    if (r.tech === 'hybrid') h += wcFld('Reverse osmosis (RO) share (%)', wcIn(r, 'roShare', 'required', 'number')) + wcFld('Thermal part', wcSel(r, 'thermal', [['MSF', 'Multi-stage flash (MSF)'], ['MED', 'Multi-effect distillation (MED-TVC)']]));
+    if (r.tech && r.tech !== 'RO') {
+        h += wcFld('Heat basis (required)', wcSel(r, 'heatBasis', WC_LIB.heatBases), 'Direct fuel/heat input basis; electricity and thermal energy reported separately — never converted to an electricity-equivalent.');
+        if (r.heatBasis === 'direct' || r.heatBasis === 'chp') h += wcFld('Heat fuel', wcSel(r, 'heat', Object.keys(WC_LIB.heat).map(function(k) { return [k, WC_LIB.heat[k].label]; })));
+        if (r.heatBasis === 'steam') h += wcFld('Steam factor (kg CO₂e/kWh_th)', wcIn(r, 'steamEf', 'from steam supplier', 'number')) + wcFld('Steam factor source', wcIn(r, 'steamSrc', 'required'));
+        if (r.heatBasis === 'chp') h += wcFld('Fuel allocated to water (%)', wcIn(r, 'alloc', 'required', 'number')) + wcFld('Allocation basis (document)', wcIn(r, 'allocBasis', 'required, e.g. operator exergy method'));
+        h += '<div class="wc-full wc-basis">Thermal plants: <strong>direct fuel/heat input basis; electricity and thermal energy reported separately</strong>.</div>';
+    }
+    h += '</div>';
+    var T = WC_LIB.tech[r.tech];
+    h += wcDet('wc-adv-' + r.id, 'Plant energy and transmission pumping (optional — defaults are used)', '<div class="wc-grid">' +
+        (T ? wcFld('Electricity (kWh/m³)', wcIn(r, 'e', 'default ' + T.e, 'number'), T.src) + (T.th ? wcFld('Heat input (kWh_th/m³)', wcIn(r, 'th', 'default ' + T.th, 'number'), T.src) : '') : '') +
+        wcFld('Transmission pumping (kWh/m³)', wcIn(r, 'trans', 'only with evidence', 'number'), 'Long-distance pumping from the plant; add only with an operator figure') + wcFld('Transmission evidence', wcIn(r, 'transEv', 'source of the kWh/m³')) + '</div>', 'wc-more wc-adv');
+    return h;
+}
+function wcDeliveryHTML(r) {
+    var h = '<div class="wc-grid">' + wcFld('Delivery to you', wcSel(r, 'delMode', [['', 'Select…'], ['trips', 'Trips × distance'], ['diesel', 'Diesel litres known'], ['none', 'Not known / not included']]));
+    if (r.delMode === 'diesel') h += wcFld('Diesel used (L)', wcIn(r, 'diesel', '', 'number'));
+    if (r.delMode === 'trips') h += wcFld('Trips', wcIn(r, 'trips', '', 'number')) + wcFld('Round-trip km', wcIn(r, 'km', '', 'number')) + wcFld('L / 100 km', wcIn(r, 'lp100', 'vehicle consumption', 'number'));
+    return h + '</div>';
+}
+function wcRowName(r, rows) {
+    if (r.src === 'bottled') return 'Bottled water · ' + (r.sizeL ? wcSizeTxt(r.sizeL) + ' ' : '') + (r.pack === 'jug' ? 'returnable jug' : 'single-use bottle');
+    var f = wcField(r.link), same = rows.filter(function(x) { return x.link === r.link; }), i = same.indexOf(r);
+    return (f ? f[3] : r.link) + (same.length > 1 ? ' — part ' + (i + 1) : '');
+}
+function wcRowHTML(r, c, locked, rows) {
+    var b = '', more = '', open = _wcOpen === r.id, f = wcField(r.link), split = r.link && rows.filter(function(x) { return x.link === r.link; }).length > 1;
+    var volLine = r.link ? '<div class="wc-linked">' + (f ? f[0] + ' · ' + f[3] : '') + ': <strong>' + wcF(c.base) + ' kL</strong>' + (split ? ' → this row ' + (wcN(r.share) == null ? '<em>% needed</em>' : wcF(wcN(r.share), 1) + '% = <strong>' + wcF(c.V) + ' kL</strong>') : '') + '</div>' +
+        (split ? '<div class="wc-grid">' + wcFld('Share of ' + (f ? f[3] : 'this source') + ' (%)', wcIn(r, 'share', 'required when split', 'number')) + '</div>' : '') : '';
+    var splitBtn = r.link && !locked ? '<button class="ws6-add wc-splitbtn" onclick="wcSplitAdd(\'' + r.id + '\')">⑂ Split this source (two suppliers, or part own plant)</button>' : '';
+    if (r.src === 'util' && r.link === 'W.1|Municipal/Third-party Supply') {
+        b = volLine + '<div class="wc-grid">' + wcFld('What is this supply?', wcSel(r, 'supply', [['', 'Select…'], ['desal', 'Desalinated'], ['conv', 'Conventionally treated (surface / ground water)'], ['mixed', 'Mixed / unknown']])) + '</div>';
+        if (r.supply === 'desal') b += wcFactorHTML(r);
+        if (r.supply === 'conv') b += wcConvHTML(r);
+        if (r.supply === 'mixed') b += '<div class="wc-grid">' + wcFld('Desalinated share (%)', wcIn(r, 'mixShare', 'utility mix or best estimate', 'number')) + wcFld('Evidence used for the share', wcIn(r, 'mixEv', 'required, e.g. utility annual report 2025')) + wcConvey(r) + '</div>' +
+            '<div class="wc-full">' + wcChk(r, 'mixAck', 'I understand the result is a <strong>screening estimate</strong> and is not in the reportable total') + '</div>' +
+            (wcN(r.mixShare) > 0 ? '<div class="wc-sub">Desalinated part</div>' + wcFactorHTML(r) : '');
+        more = wcVolMore(r) + wcFld('Supplier', wcIn(r, 'supplier', 'e.g. city water utility'));
+    } else if (r.link === 'W.1|Seawater / Desalinated') {
+        b = volLine + '<div class="wc-grid">' + wcFld('Bought in or own plant?', wcSel(r, 'seaMode', [['', 'Select…'], ['bought', 'Bought in (utility / supplier)'], ['own', 'Our own desalination plant']])) + '</div>';
+        if (r.src === 'util') { b += wcFactorHTML(r); more = wcVolMore(r) + wcFld('Supplier', wcIn(r, 'supplier', '')); }
+        if (r.src === 'self') { b += '<div class="ws6-alert ok">Volume only. The plant\'s electricity and fuel belong in Scope 2 (2.1) and Scope 1 (1.1) — enter them there, so nothing is counted twice.</div>';
+            more = wcVolMore(r) + wcFld('Technology', wcSel(r, 'tech', [['', 'Select…'], ['RO', 'Reverse osmosis (RO)'], ['MSF', 'Multi-stage flash (MSF)'], ['MED', 'Multi-effect distillation (MED)'], ['hybrid', 'Hybrid']], false)) + wcFld('Electricity used (kWh)', wcIn(r, 'ownKwh', 'for reference', 'number')) + wcFld('Fuel used', wcIn(r, 'ownFuel', 'type and quantity')); }
+    } else if (r.src === 'tanker') {
+        b = volLine + '<div class="wc-grid">' + wcFld('Production factor', wcSel(r, 'prodFrom', [['util', 'Same as municipal / utility row'], ['own', 'Desalinated — set for this tanker']])) + '</div>' + (r.prodFrom === 'own' ? wcFactorHTML(r) : '') +
+            wcDeliveryHTML(r) + '<div class="wc-full">' + wcChk(r, 'billedSep', 'Delivery is invoiced separately (report it in Category 4)') + '</div>';
+        more = wcVolMore(r) + wcFld('Supplier', wcIn(r, 'supplier', '')) + wcFld('Vehicle / fuel', wcIn(r, 'vehicle', 'e.g. 20 m³ diesel tanker'));
+    } else if (r.src === 'nat') {
+        b = volLine + '<div class="ws6-alert ok">' + WC_ENERGY_TXT + ' The water itself is not priced as a purchased good. Pumping from deep wells can use a lot of electricity — make sure it is in <a href="#" onclick="wcGoEnergy();return false;">Scope 2 → 2.1 Purchased Electricity ↗</a>.</div>';
+        more = wcVolMore(r) + wcFld('Pumping / treatment electricity (kWh)', wcIn(r, 'ownKwh', 'for reference', 'number'));
+    } else if (r.src === 'recycled') {
+        b = volLine + '<div class="wc-grid">' + wcFld('Treatment level', wcSel(r, 'level', [['', 'Select…'], ['tertiary', 'Tertiary (STP/ETP + filtration)'], ['secondary', 'Secondary'], ['ro', 'RO polishing']], false)) + '</div>' +
+            '<div class="ws6-alert ok">Volume only. Recycling is not a carbon reduction by itself; its treatment energy and chemicals are in Scope 1/2.</div>';
+        more = wcVolMore(r) + wcFld('Treatment energy (kWh)', wcIn(r, 'ownKwh', 'reported in Scope 2', 'number'));
+    } else if (r.src === 'bottled') {
+        var sizes = WC_SIZES[r.pack === 'jug' ? 'jug' : 'single'], preset = sizes.some(function(z) { return z[0] === String(r.sizeL); }), cust = r.sizeCust || (r.sizeL && !preset);
+        var sizeSel = '<select class="ws6-in ws6-sm" data-wc="sizeSel" onchange="wcSet(\'' + r.id + '\',\'sizeSel\',this.value,true)"><option value="">Select size…</option>' + sizes.map(function(z) { return '<option value="' + z[0] + '"' + (!cust && String(r.sizeL) === z[0] ? ' selected' : '') + '>' + z[1] + '</option>'; }).join('') + '<option value="custom"' + (cust ? ' selected' : '') + '>Other size…</option></select>';
+        b = '<div class="wc-grid">' + wcFld('Pack', wcSel(r, 'pack', [['single', 'Single-use bottle'], ['jug', 'Returnable dispenser jug']])) + wcFld('Size', sizeSel) + (cust ? wcFld('Size (litres)', wcIn(r, 'sizeL', 'e.g. 0.25', 'number')) : '') +
+            wcFld('Quantity', wcIn(r, 'qty', '', 'number')) + wcFld('Unit', wcSel(r, 'qtyUnit', [['units', r.pack === 'jug' ? 'Jugs (refills)' : 'Bottles'], ['L', 'Litres']]));
+        if (r.pack !== 'jug') b += wcFld('Bottle weight (g)', wcIn(r, 'massG', 'supplier weight', 'number'), 'Needed for a reportable result. Only 500 ml bottles have a published default (' + WC_LIB.pet500.massG + ' g, range ' + WC_LIB.pet500.massRange + ' g, NIH) — used as a screening estimate; other sizes need the supplier weight.') + '</div>' +
+            wcDet('wc-opt-' + r.id, 'Factor details and fuller footprint (optional — excluded by default)', '<div class="wc-grid">' + wcFld('Bottle material factor (kg CO₂e/kg, PET default)', wcIn(r, 'resinEf', 'default ' + WC_LIB.pet500.resinEf, 'number'), 'Range ' + WC_LIB.pet500.resinRange) + wcFld('Forming (kg CO₂e/bottle)', wcIn(r, 'fab', '500 ml: ' + WC_LIB.pet500.fab + '; else scaled by weight', 'number'), '500 ml range ' + WC_LIB.pet500.fabRange + ' (NIH); other sizes scale with bottle weight') +
+                wcFld('Cap (kg CO₂e/bottle)', wcIn(r, 'capKg', 'optional', 'number')) + wcFld('Label (kg CO₂e/bottle)', wcIn(r, 'labelKg', 'optional', 'number')) + wcFld('Secondary packaging (kg CO₂e/bottle)', wcIn(r, 'secKg', 'optional', 'number')) + wcFld('Chilling (kWh/bottle)', wcIn(r, 'chillKwh', 'optional', 'number')) + '</div>', 'wc-more wc-opt');
+        else b += wcFld('Jug mass (kg)', wcIn(r, 'jugMass', 'required', 'number')) + wcFld('Jug material factor (kg CO₂e/kg)', wcIn(r, 'jugMatEf', 'required, e.g. PET 2.46', 'number')) + wcFld('Refills per jug (life)', wcIn(r, 'refills', 'required', 'number')) +
+            wcFld('Where are jugs washed?', wcSel(r, 'washLoc', [['', 'Select…'], ['supplier', 'At the supplier'], ['client', 'At our site'], ['both', 'Both']])) +
+            ((r.washLoc === 'supplier' || r.washLoc === 'both') ? wcFld('Supplier washing (kWh/refill)', wcIn(r, 'washKwh', 'optional', 'number')) : '') + ((r.washLoc === 'client' || r.washLoc === 'both') ? wcFld('Our washing (kWh/refill, in Scope 2)', wcIn(r, 'washKwhClient', 'for reference', 'number')) : '') + '</div>';
+        b += wcDeliveryHTML(r) + '<div class="wc-note">Any bottle or jug size. Not a water withdrawal, so not in W.1 or GRI 303. Empty bottles and jugs are counted in the waste module (Category 5).</div>';
+        more = wcFld('Supplier', wcIn(r, 'supplier', ''));
+    }
+    var st = (WC_STATUS.filter(function(s) { return s[0] === (r.status || 'draft'); })[0] || [, 'Draft'])[1].replace(' (give reason)', '');
+    var showSt = (r.status && r.status !== 'draft') || (r.reviewer || '').trim();
+    var canDel = !locked && !_wcDemo && (r.src === 'bottled' || split && rows.filter(function(x) { return x.link === r.link; })[0] !== r);
+    return '<div class="wc-row' + (open ? ' wc-open' : '') + (locked ? ' wc-locked' : '') + '" data-src="' + r.src + '" data-link="' + wcEsc(r.link) + '">' +
+        '<div class="wc-rowhd" onclick="wcToggle(\'' + r.id + '\')" title="' + (open ? 'Collapse' : 'Open') + '"><span class="wc-chev">' + (open ? '▾' : '▸') + '</span><span class="wc-src" id="wc-nm-' + r.id + '">' + wcEsc(wcRowName(r, rows)) + '</span>' +
+        (c.V != null ? '<span class="wc-vol">' + wcF(c.V) + ' kL</span>' : '') + '<span id="wc-hdv-' + r.id + '">' + wcHeadVal(c) + '</span><span class="wc-cat">' + wcEsc((WC_SRC[r.src] || {}).cat || '') + '</span>' +
+        (showSt ? '<span class="wc-st wc-st-' + (r.status || 'draft') + '">' + wcEsc(st) + '</span>' : '') + (canDel ? '<button class="ws6-x" title="Remove row" onclick="event.stopPropagation();wcDel(\'' + r.id + '\')">✕</button>' : '') + '</div>' +
+        (open ? '<fieldset class="wc-body"' + (locked ? ' disabled' : '') + '>' + b + (more ? wcDet('wc-more-' + r.id, 'More details — volume basis, corrections, supplier', '<div class="wc-grid">' + more + '</div>') : '') + (r.src !== 'bottled' ? splitBtn : '') + '</fieldset>' +
+            '<div class="wc-res" id="wc-res-' + r.id + '">' + wcResHTML(c) + '</div>' : '') + '</div>';
+}
+// reconciliation: the whole water account, and where each kL sits for carbon
+function wcReconHTML() {
+    var fy = wcFY(), C = wcYearCalc(fy), tot = 0, D = wcGet();
+    WC_FIELDS.forEach(function(f) { if (f[0] === 'W.1') tot += wcW(fy, f[0], f[1]) || 0; });
+    var reuse = wcW(fy, 'W.3', 'Treated Water Reused') || 0, b = { priced: 0, scr: 0, vol: 0, need: 0, excl: 0 }, vBott = 0;
+    C.rows.forEach(function(c) {
+        if (c.src === 'bottled') { if (!c.excluded && c.V != null) vBott += c.V; return; }
+        if (!c.link || c.link.indexOf('W.1|') !== 0) return;
+        var v = c.V != null ? c.V : 0;
+        if (c.excluded) b.excl += v; else if (c.volumeOnly) b.vol += v; else if (c.priced && c.reportable) b.priced += v; else if (c.priced) b.scr += v; else b.need += v;
+    });
+    var acc = b.priced + b.scr + b.vol + b.need + b.excl + C.unalloc, ok = Math.abs(acc - tot) < 0.001;
+    var k = function(v, l, cls) { return '<div class="' + (cls || '') + '"><b>' + v + '</b><span>' + l + '</span></div>'; };
+    return '<div class="ws6-h">' + wcFYLabel(fy) + ' — water account and carbon treatment' + (C.locked ? ' <span class="wc-tier t1">🔒 locked</span>' : '') + '</div><div class="wq-kpis wc-recon-k">' +
+        k(wcF(tot) + ' kL', 'total withdrawal (W.1)') + k(wcF(b.priced) + ' kL', 'in the carbon calculation (Category 1)') + k(wcF(b.scr) + ' kL', 'screening estimates (shown separately)') +
+        k(wcF(b.vol) + ' kL', 'volume only — energy in Scope 1/2') + k(wcF(b.need) + ' kL', 'factor or choice needed', b.need ? 'wc-k-warn' : '') + (b.excl ? k(wcF(b.excl) + ' kL', 'excluded with a reason') : '') +
+        k(wcF(C.unalloc) + ' kL', 'not allocated', C.unalloc ? 'wc-k-warn' : '') + '</div>' +
+        '<div class="wc-recline ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ Every kL of W.1 is accounted for (' + wcF(acc) + ' of ' + wcF(tot) + ' kL).' : '⚠ ' + wcF(acc) + ' of ' + wcF(tot) + ' kL of W.1 accounted for — check volume corrections.') +
+        ' Also: <strong>' + wcF(reuse) + ' kL</strong> reused / recycled (W.3, volume only)' + (D.bottledOn ? ' and <strong>' + wcF(vBott * 1000, 0) + ' L</strong> bottled water bought (add-on, not a withdrawal)' : '') + '.</div>';
+}
+function wcSummaryHTML() {
+    var fy = wcFY(), Y = wcYearCalc(fy), D = wcGet();
+    var by = function(src) { var v = 0, e = 0; Object.keys(Y.bySrc).forEach(function(k) { if (k.split(':')[0] === src) { v += Y.bySrc[k].V; e += Y.bySrc[k].E; } }); return [v, e]; };
+    var lbl = { util: 'Purchased water — utility', tanker: 'Tanker water', self: 'Own desalination plant', nat: 'Groundwater / surface / rainwater', recycled: 'Recycled / reused water', bottled: 'Bottled water (add-on)' };
+    var rows = Object.keys(lbl).map(function(s) { var x = by(s); return x[0] ? '<tr><td>' + lbl[s] + '</td><td>' + wcF(x[0]) + '</td><td>' + (s === 'self' || s === 'recycled' || s === 'nat' ? 'volume only' : wcF(x[1] / 1000, 3)) + '</td></tr>' : ''; }).join('');
+    var dq = Object.keys(Y.dq);
+    var h = '<div class="ws6-h">' + wcFYLabel(fy) + ' — water supply emissions' + (Y.locked ? ' <span class="wc-tier t1">🔒 Factors locked ' + wcEsc(Y.locked.at) + ' by ' + wcEsc(Y.locked.by) + '</span>' : '') + '</div>' +
+        '<div class="wq-kpis"><div><b>' + wcF(Y.E1 / 1000, 3) + '</b><span>t CO₂e · reportable, Scope 3 Category 1 (water-supply portion)</span></div>' +
+        (Y.E1s ? '<div><b>' + wcF(Y.E1s / 1000, 3) + '</b><span>t CO₂e · screening estimates, not reportable (' + Y.screening + ' row' + (Y.screening > 1 ? 's' : '') + ')</span></div>' : '') +
+        (Y.E4 ? '<div><b>' + wcF(Y.E4 / 1000, 3) + '</b><span>t CO₂e · Category 4 (separately billed delivery)</span></div>' : '') +
+        '<div><b>' + wcF(Y.V) + '</b><span>kL behind the figure (priced + volume-only)</span></div>' + (Y.unpriced ? '<div><b>' + Y.unpriced + '</b><span>row' + (Y.unpriced > 1 ? 's' : '') + ' not priced yet</span></div>' : '') + '</div>' +
+        (rows ? '<table class="ws6-stbl"><thead><tr><th>Source</th><th>kL</th><th>t CO₂e (Cat 1)</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
+        (dq.length ? '<div class="wc-dqline">Data quality: ' + dq.map(function(q) { return '<span class="wc-dq">' + wcEsc(q) + ' × ' + Y.dq[q] + '</span>'; }).join(' ') + '</div>' : '') +
+        (function() { var f = Y.flags.filter(function(x) { return x.indexOf('Grid factor vintage') !== 0; }); return f.length ? '<div class="ws6-alert amber">' + f.map(wcEsc).join('<br>') + '</div>' : ''; })();
+    // year-on-year
+    var opts = ['<option value="">Select base year…</option>'], sel = document.getElementById('selYear');
+    if (sel) for (var i = 0; i < sel.options.length; i++) { var v = sel.options[i].value; if (v !== fy) opts.push('<option value="' + v + '"' + (D.baseYear === v ? ' selected' : '') + '>' + sel.options[i].text + '</option>'); }
+    h += '<div class="ws6-h" style="margin-top:0.8rem">Year-on-year change in Scope 3 Category 1 emissions from water supply</div>' +
+        '<div class="wc-grid"><label class="wc-fld"><span>Base year</span><select class="ws6-in ws6-sm" id="wc-base" onchange="wcGet().baseYear=this.value;wcRe()">' + opts.join('') + '</select></label></div>';
+    if (D.baseYear) {
+        var d = wcDecompose(D.baseYear, fy);
+        if (!d) h += '<div class="ws6-alert amber">No reportable water rows for ' + wcFYLabel(D.baseYear) + ' or ' + wcFYLabel(fy) + '. Switch the Financial Year at the top to enter the base year.</div>';
+        else {
+            var t = function(x) { return (x > 0 ? '+' : '') + wcF(x / 1000, 3) + ' t'; };
+            h += (d.baseLocked ? '' : '<div class="ws6-alert amber">The base year is not locked: it is recalculated with the current library, so part of the factor effect could come from a library update. Lock ' + wcFYLabel(D.baseYear) + ' to make the factor effect auditable.</div>') +
+                '<table class="ws6-stbl wc-dec"><tbody>' +
+                '<tr><td>' + wcFYLabel(D.baseYear) + ' (base' + (d.baseLocked ? ', locked snapshot' : '') + ')</td><td>' + wcF(d.Vb) + ' kL × ' + wcF(d.Fb, 3) + ' kg/m³</td><td>' + wcF(d.Eb / 1000, 3) + ' t</td></tr>' +
+                '<tr><td>' + wcFYLabel(fy) + '</td><td>' + wcF(d.Vc) + ' kL × ' + wcF(d.Fc, 3) + ' kg/m³</td><td>' + wcF(d.Ec / 1000, 3) + ' t</td></tr>' +
+                '<tr class="wc-tot"><td><strong>Change</strong></td><td>' + (d.total < 0 ? 'reduction' : 'increase') + '</td><td><strong>' + t(d.total) + '</strong></td></tr>' +
+                '<tr><td>· Volume effect</td><td>(V<sub>c</sub> − V<sub>b</sub>) × F̄<sub>b</sub></td><td>' + t(d.vol) + '</td></tr>' +
+                '<tr><td>· Supply-mix effect</td><td>V<sub>c</sub> × (F̄<sub>c at base factors</sub> − F̄<sub>b</sub>)</td><td>' + t(d.mix) + '</td></tr>' +
+                '<tr><td>· Factor effect</td><td>V<sub>c</sub> × (F̄<sub>c</sub> − F̄<sub>c at base factors</sub>)</td><td>' + t(d.fac) + '</td></tr>' +
+                '</tbody></table>' +
+                '<div class="wc-note">Volume + mix + factor = change (' + t(d.vol + d.mix + d.fac) + '). Reportable rows only; screening estimates and unpriced rows are left out. ' +
+                (d.ownShift > 0 ? '<strong>' + wcF(d.ownShift) + ' kL moved into own-plant or recycled water</strong>: that is a change in inventory boundary — those emissions move to Scope 1/2, they are not removed. ' : '') +
+                'This is a reduction in the inventory, not avoided emissions, a credit or an offset.</div>';
+        }
+    }
+    h += '<div class="wc-exportbar"><button class="ws6-add" onclick="wcExport()"' + (_wcDemo ? ' disabled title="Not available in the worked example"' : '') + '>⬇ Export evidence pack (CSV)</button><span class="wc-note" style="margin:0">Row inputs, factor source and vintage, calculation steps, evidence documents and approval status, with the methodology note.</span></div>';
+    return h;
+}
+// review and lock — kept apart from data entry
+function wcReviewHTML() {
+    var fy = wcFY(), Y = wcYear(fy), rows = wcActive(fy), C = wcYearCalc(fy), live = wcYearCalc(fy, true), lk = !!Y.snap;
+    var ok = live.rows.filter(function(c) { return c.status === 'approved' || c.excluded; }).length;
+    var tr = rows.map(function(r) {
+        var c = (Y.snap && Y.snap.rows[r.id]) || live.rows.filter(function(x) { return x.id === r.id; })[0]; if (!c) return '';
+        return '<tr data-rid="' + r.id + '"><td>' + wcEsc(wcRowName(r, rows)) + '</td><td>' + wcHeadVal(c) + '</td><td>' + wcSel(r, 'status', WC_STATUS) + '</td><td>' + wcIn(r, 'reviewer', 'name') + '</td><td>' + wcIn(r, 'query', r.status === 'excluded' ? 'reason for exclusion — required' : 'comment / query') + '</td><td>' + wcIn(r, 'evRef', 'document / file ref') + '</td><td class="wc-nowrap">' + wcEsc(r.reviewedAt || '—') + '</td></tr>';
+    }).join('');
+    var lockbar = lk ? '<div class="wc-lockbar">🔒 Locked ' + wcEsc(Y.snap.at) + ' by ' + wcEsc(Y.snap.by) + ' — calculated from its factor snapshot (' + wcEsc(Y.snap.edition) + ', grid ' + Y.snap.grid.ef + ' kg/kWh, vintage ' + Y.snap.grid.vintage + '). Library updates do not change it. <input class="ws6-in ws6-sm" id="wc-unlockwhy" placeholder="Reason to unlock" style="width:200px"> <button class="ws6-add" onclick="wcUnlock(wcFY())">Unlock</button></div>'
+        : '<div class="wc-lockbar">Lock once every row is approved or excluded with a reason — the year-on-year view then uses this snapshot. <input class="ws6-in ws6-sm" id="wc-lockby" placeholder="Reviewer name" style="width:170px"> <button class="ws6-add" onclick="wcLock(wcFY())">🔒 Lock ' + wcEsc(wcFYLabel(fy)) + ' factors</button></div>';
+    return wcDet('wc-revd', '<strong>Review and lock</strong> — ' + ok + ' of ' + live.rows.length + ' rows approved or excluded' + (lk ? ' · 🔒 locked' : ''),
+        '<div class="wc-tblwrap"><fieldset class="wc-body"' + (lk ? ' disabled' : '') + ' style="padding:0"><table class="ws6-stbl wc-revt"><thead><tr><th>Source</th><th>Result</th><th>Status</th><th>Reviewer</th><th>Comment / exclusion reason</th><th>Evidence ref</th><th>Updated</th></tr></thead><tbody>' + tr + '</tbody></table></fieldset></div>' + lockbar +
+        ((Y.snapLog || []).length ? '<div class="wc-note">Log: ' + Y.snapLog.map(function(l) { return l.at + ' ' + l.action + (l.by ? ' by ' + wcEsc(l.by) : '') + (l.reason ? ' (' + wcEsc(l.reason) + ')' : ''); }).join(' · ') + '</div>' : ''), 'wc-more wc-review');
+}
+function renderWC(body) {
+    var D = wcGet(), fy = wcFY(), Y = wcYear(fy);
+    var demoBar = _wcDemo ? '<div class="wc-demobar"><span>🧪 <strong>Viewing worked example — no changes will be saved to company data.</strong> Open any source to follow its calculation. This example is a Saudi site (Saudi DNA grid factor); its city water is desalinated, as in most of Saudi Arabia; a site whose utility water is treated river, lake or well water would choose \'Conventionally treated\'.</span><button class="ws6-add" id="wc-exitdemo" onclick="wcDemoExit()">✕ Exit example</button></div>' : '';
+    var head = '<div class="ws6-banner" style="background:#ecfeff;border-left-color:#0891b2;"><div class="ws6-banner-t" style="color:#0e7490;">💧 Water Supply & Carbon <span class="wc-pilot">' + wcEsc(wcGrid().country || 'Grid region not set') + '</span></div><div class="ws6-banner-b">' +
+        'Your whole water account from <strong>W.1</strong>, source by source, with its carbon treatment. Purchased water is calculated under <strong>Scope 3 Category 1</strong>; water you abstract, desalinate or recycle yourself is volume only, because its energy is already in Scope 1/2. ' +
+        wcDet('wc-about', 'More about the method', '<div class="wc-note">Factors are chosen by supplier, technology and supply route — never one generic figure, and no technology is assumed. Library ' + WC_LIB.edition + '. The grid factor comes from the TerraCAP grid-factor table for the site\'s country or grid region — the same one used for Scope 2 electricity. ' + WC_LIB.method + '</div>', 'wc-more') + '</div></div>';
+    var tog = _wcDemo ? '' : '<div class="ws6-toprow" style="margin:0.6rem 0"><label class="wc-chk" style="font-weight:600"><input type="checkbox" id="wc-enable"' + (D.enabled ? ' checked' : '') + ' onchange="wcEnable(this.checked)"> Carbon accounting for water supply</label>' +
+        '<span class="wc-note" style="margin:0">' + (D.enabled ? 'On — ' + wcFYLabel(fy) + ' (change the Financial Year at the top for another year).' : 'Off — water volumes are still reported from W.1.') + '</span></div>';
+    var ex = _wcDemo ? '' : '<div class="wq-samplebar"><strong>🧪 Worked example</strong> <button class="ws6-add" id="wc-demo" onclick="wcDemoOpen()">View worked example</button> <span>A separate, read-only demo site over two years, showing each calculation and how a reduction splits into volume, mix and factor. It never touches your data.</span></div>';
+    if (!D.enabled) { body.innerHTML = '<div id="wc-root">' + demoBar + head + tog + ex + '</div>'; return; }
+    wcSync(fy);
+    var G = wcGrid(), age = wcGridAge(fy), locked = !!Y.snap;
+    var regs = {}; wcZones().forEach(function(z) { (regs[z.region] = regs[z.region] || []).push(z); });
+    var gsum = G.ok ? G.ef + ' kg CO₂/kWh — ' + wcEsc(G.country) + ', vintage ' + (G.vintage || '?') + (G.auto ? ' · prefilled from facility ' + wcEsc(G.auto.facility) : '') : 'not set — choose the site\'s country / grid region';
+    var grid = wcDet('wc-gridd', 'Grid factor: <strong>' + gsum + '</strong> · change',
+        '<div class="wc-grid"><label class="wc-fld"><span>Grid factor — country / grid region</span><select class="ws6-in ws6-sm" id="wc-grid" onchange="wcGet().grid=this.value;wcRe()"' + (locked || _wcDemo ? ' disabled' : '') + '>' +
+        '<option value="auto"' + (!D.grid || D.grid === 'auto' ? ' selected' : '') + '>From the facility\'s location (selected at the top)</option>' +
+        Object.keys(regs).map(function(r) { return '<optgroup label="' + wcEsc(r) + '">' + regs[r].map(function(z) { return '<option value="' + z.val + '"' + (D.grid === z.val ? ' selected' : '') + '>' + wcEsc(z.label) + '</option>'; }).join('') + '</optgroup>'; }).join('') +
+        '<option value="custom"' + (D.grid === 'custom' ? ' selected' : '') + '>Other official / supplier factor…</option></select></label>' +
+        (D.grid === 'custom' ? '<label class="wc-fld"><span>Grid factor (kg CO₂/kWh)</span><input class="ws6-in ws6-sm" type="number" step="any" value="' + wcEsc(D.gridCustom.ef) + '" onchange="wcGet().gridCustom.ef=this.value;wcRe()"></label><label class="wc-fld"><span>Source and publication date</span><input class="ws6-in ws6-sm" value="' + wcEsc(D.gridCustom.src) + '" onchange="wcGet().gridCustom.src=this.value;wcRe()"></label>' : '') +
+        '<label class="wc-fld"><span>Factor vintage / effective year</span>' + (D.grid === 'custom' ? '<input class="ws6-in ws6-sm" id="wc-vintage" type="number" value="' + wcEsc(D.gridCustom.vintage) + '" onchange="wcGet().gridCustom.vintage=this.value;wcRe()">' : '<input class="ws6-in ws6-sm" id="wc-vintage" value="' + (G.vintage || '') + '" disabled>') + '</label></div>' +
+        '<div class="wc-note">Source: ' + wcEsc(G.src || '—') + '</div>', 'wc-more wc-gridbox') +
+        (!G.ok ? '<div class="ws6-alert amber">' + (G.unset ? 'No grid factor yet: select the facility at the top, or choose the site\'s country / grid region under “Grid factor”.' : 'Enter the grid factor, its vintage and source') + ' Electricity-based factors stay unpriced until then.</div>' : '') +
+        (age != null && age > 2 ? '<div class="ws6-alert amber">Grid factor vintage ' + G.vintage + ' is ' + age + ' years older than the start of ' + wcFYLabel(fy) + '. Check whether a newer official factor has been published before reporting.</div>' : '');
+    var rows = wcActive(fy), live = wcYearCalc(fy, true);
+    var cOf = function(r) { return (Y.snap && Y.snap.rows[r.id]) || live.rows.filter(function(x) { return x.id === r.id; })[0]; };
+    var order = function(r) { var i = WC_FIELDS.map(function(f) { return f[0] + '|' + f[1]; }).indexOf(r.link); return i < 0 ? 99 : i; };
+    var w1 = rows.filter(function(r) { return r.link && r.link.indexOf('W.1|') === 0; }).sort(function(a, b) { return order(a) - order(b); });
+    var w3 = rows.filter(function(r) { return r.link && r.link.indexOf('W.3|') === 0; }), bt = rows.filter(function(r) { return r.src === 'bottled'; });
+    var R = function(list) { return list.map(function(r) { return wcRowHTML(r, cOf(r), locked, rows); }).join(''); };
+    var hidden = Y.rows.filter(function(r) { return r.src !== 'bottled' && rows.indexOf(r) < 0; }).length;
+    var secW1 = '<div class="wc-sec">Water withdrawn — from W.1</div>' + (w1.length ? R(w1) : '<div class="ws6-alert amber">No volumes in W.1 for ' + wcFYLabel(fy) + '. Enter them in <a href="#" onclick="selectSubcat(\'W.1\');return false;">W.1 Water Withdrawal by Source ↗</a> — every source with a volume appears here automatically.</div>') +
+        (hidden ? '<div class="wc-note">' + hidden + ' earlier row(s) are hidden because their W.1 source now has no volume.</div>' : '');
+    var secW3 = w3.length ? '<div class="wc-sec">Water reused — from W.3</div>' + R(w3) : '';
+    var secB = '<div class="wc-sec">Packaged water bought for use on site <span class="wc-note" style="margin:0;font-weight:400">— add-on, not a withdrawal</span></div><label class="wc-chk"><input type="checkbox" id="wc-bottled"' + (D.bottledOn ? ' checked' : '') + (locked || _wcDemo ? ' disabled' : '') + ' onchange="wcBottled(this.checked)"> The site buys bottled water (500 ml PET or 19 L jugs)</label>' +
+        (D.bottledOn ? R(bt) + (locked || _wcDemo ? '' : '<button class="ws6-add" style="margin-top:4px" onclick="wcAddPack()">+ Add another pack or supplier</button>') : '');
+    body.innerHTML = '<div id="wc-root">' + demoBar + head + tog + ex + (_wcDemo ? '<fieldset class="wc-demofs" disabled>' : '') + grid + '<div class="ws6-sum" id="wc-recon">' + wcReconHTML() + '</div>' +
+        (locked ? '<div class="ws6-alert ok">🔒 ' + wcFYLabel(fy) + ' is locked: rows are read-only and figures come from the snapshot taken on ' + wcEsc(Y.snap.at) + ' by ' + wcEsc(Y.snap.by) + '.</div>' : '') +
+        secW1 + secW3 + secB + '<div class="ws6-sum" id="wc-sum">' + wcSummaryHTML() + '</div>' + wcReviewHTML() + (_wcDemo ? '</fieldset>' : '') + '</div>';
+}
+
+// ── 7. Evidence pack export (CSV) ──
+function wcCsv(v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function wcExportText() {
+    var fy = wcFY(), rows = wcActive(fy), C = wcYearCalc(fy), G = C.locked ? C.locked.grid : wcGrid(), tot = 0;
+    WC_FIELDS.forEach(function(f) { if (f[0] === 'W.1') tot += wcW(fy, f[0], f[1]) || 0; });
+    var docs = (typeof gcEvidenceDocs !== 'undefined' && gcEvidenceDocs['W.8']) ? gcEvidenceDocs['W.8'].map(function(d) { return d.name; }).join('; ') : '';
+    var lines = [['W.8 Water Supply & Carbon — evidence pack'], ['Reporting year', wcFYLabel(fy)], ['Methodology', WC_LIB.method], ['Library edition', C.locked ? C.locked.edition : WC_LIB.edition],
+        ['Grid factor', G.ef + ' kg CO2/kWh', 'vintage ' + G.vintage, G.src], ['Factors locked', C.locked ? 'yes — ' + C.locked.at + ' by ' + C.locked.by : 'no (live calculation)'], ['Evidence documents (W.8)', docs || 'none uploaded'],
+        ['Total withdrawal W.1 (kL)', tot], ['Reused W.3 (kL)', wcW(fy, 'W.3', 'Treated Water Reused') || 0], ['Not allocated (kL)', C.unalloc.toFixed(3)],
+        ['Reportable Scope 3 Category 1 (t CO2e)', (C.E1 / 1000).toFixed(3)], ['Screening estimates, not reportable (t CO2e)', (C.E1s / 1000).toFixed(3)], ['Category 4 separately billed delivery (t CO2e)', (C.E4 / 1000).toFixed(3)], [],
+        ['Row', 'Source', 'Supply / pack', 'Volume (kL)', 'Volume from', 'Volume basis', 'Calculation status', 'Factor basis', 'Factor (kg CO2e/m3)', 'Cat 1 (kg CO2e)', 'Cat 4 (kg CO2e)', 'Data-quality flags', 'Review status', 'Reviewer', 'Comment / exclusion reason', 'Evidence ref', 'Updated', 'Calculation steps', 'Warnings']];
+    C.rows.forEach(function(c, i) {
+        var r = rows.filter(function(x) { return x.id === c.id; })[0] || {};
+        lines.push([i + 1, r.id ? wcRowName(r, rows) : c.src, c.src === 'bottled' ? c.pack + ' ' + wcSizeTxt(c.sizeL) : (c.supply || ''), c.V == null ? '' : c.V.toFixed(3), c.from || '', r.quality || '', wcState(c)[0], c.tierLabel, c.F == null ? '' : c.F.toFixed(4), c.E1.toFixed(2), c.E4.toFixed(2),
+            (c.dq || []).join('; '), c.status || 'draft', c.reviewer || '', c.comment || '', c.evRef || '', c.reviewedAt || '', c.steps.join(' | '), c.flags.join(' | ')]);
+    });
+    return lines.map(function(l) { return l.map(wcCsv).join(','); }).join('\n');
+}
+function wcExport() {
+    if (_wcDemo) return;
+    var blob = new Blob([wcExportText()], { type: 'text/csv' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'W8-water-supply-evidence-pack-FY' + wcFY() + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ── 8. Worked example — isolated, read-only, never saved ──
+var _wcFoot = [];
+function wcFooter(off) {
+    if (off) {
+        _wcFoot = [];
+        document.querySelectorAll('button').forEach(function(b) {
+            var oc = b.getAttribute('onclick') || '';
+            if (/saveFormData|saveDraft|clearForm|submitAll|exportData/.test(oc) || /Upload Evidence/.test(b.textContent)) { _wcFoot.push([b, b.disabled, b.title]); b.disabled = true; b.title = 'Not available while viewing the worked example'; }
+        });
+    } else { _wcFoot.forEach(function(x) { x[0].disabled = x[1]; x[0].title = x[2]; }); _wcFoot = []; }
+}
+function wcDemoOpen() {
+    var fy = wcFY(), base = String(parseInt(fy, 10) - 1), W = {};
+    W[base] = { 'W.1': { 'Municipal/Third-party Supply': '42000', 'Tanker Water Purchased': '3000', 'Groundwater Extraction': '5000' }, 'W.3': { 'Treated Water Reused': '2000' } };
+    W[fy] = { 'W.1': { 'Municipal/Third-party Supply': '38000', 'Tanker Water Purchased': '3500', 'Groundwater Extraction': '5000' }, 'W.3': { 'Treated Water Reused': '6000' } };
+    _wcDemo = { D: { enabled: true, grid: 'SA-DNA', gridCustom: { ef: '', vintage: '', src: '' }, baseYear: base, bottledOn: true, years: {} }, W: W };
+    _wcOpen = null;
+    [base, fy].forEach(function(y) {
+        wcSync(y); var Y = wcYear(y), cur = y === fy;
+        var b = wcNewRow('bottled', ''); b.pack = 'single'; b.sizeL = '0.5'; b.qty = cur ? '40000' : '120000'; b.massG = '16'; b.delMode = 'trips'; b.trips = cur ? '20' : '60'; b.km = '40'; b.lp100 = '25';
+        var j = wcNewRow('bottled', ''); j.pack = 'jug'; j.sizeL = '19'; j.qty = cur ? '1500' : '300'; j.jugMass = '0.75'; j.jugMatEf = '2.46'; j.refills = '40'; j.washLoc = 'supplier'; j.delMode = 'trips'; j.trips = cur ? '50' : '10'; j.km = '40'; j.lp100 = '25';
+        Y.rows.push(b, j);
+        Y.rows.forEach(function(r) {
+            r.status = 'approved'; r.reviewer = 'Example reviewer'; r.reviewedAt = y === base ? base + '-04-30' : '';
+            if (r.src === 'util') { r.supply = 'desal'; r.tech = 'hybrid'; r.roShare = cur ? '70' : '40'; r.thermal = 'MSF'; r.heatBasis = 'direct'; r.heat = 'gas'; r.quality = 'billed'; r.supplier = 'Water utility (example)'; }
+            if (r.src === 'tanker') { r.prodFrom = 'util'; r.delMode = 'trips'; r.trips = cur ? '175' : '150'; r.km = '60'; r.lp100 = '35'; r.quality = 'billed'; r.vehicle = '20 m³ diesel tanker'; }
+            if (r.src === 'nat') { r.quality = 'metered'; r.ownKwh = '4000'; }
+            if (r.src === 'recycled') r.level = 'tertiary';
+        });
+        if (!cur) { Y.snap = wcSnap(y, 'Example reviewer'); Y.snapLog = [{ at: Y.snap.at, by: 'Example reviewer', action: 'locked' }]; }
+    });
+    wcFooter(true); wcRe();
+}
+function wcDemoExit(silent) { _wcDemo = null; _wcOpen = null; wcFooter(false); if (!silent) wcRe(); }
+
+// ── 9. Category 1 and Category 4 read the result (water-supply portion only) ──
+// ── 9. Category 1 and Category 4 read the result (water-supply portion only) ──
+function wcPanel(cat) {
+    if (_wcDemo) return;
+    var D = wcGet(); if (!D.enabled) return;
+    var Y = wcYearCalc(wcFY()), v = cat === 1 ? Y.E1 : Y.E4; if (!v && !(cat === 1 && Y.E1s)) return;
+    var body = document.getElementById('formPanelBody'), d = document.createElement('div');
+    d.className = 'ws6-banner'; d.style.cssText = 'background:#ecfeff;border-left-color:#0891b2;margin-bottom:0.8rem';
+    d.innerHTML = '<div class="ws6-banner-t" style="color:#0e7490;">💧 Derived from Water → W.8 Water Supply & Carbon</div><div class="ws6-banner-b">' + wcFYLabel(wcFY()) + ': <strong>' + wcF(v / 1000, 3) + ' t CO₂e</strong> ' +
+        (cat === 1 ? 'from purchased water (utility desalinated, tanker, bottled). This is <strong>only the water-supply portion of Category 1</strong>: it is added to, and does not replace, the other purchased goods and services below. Do not enter water again here.' + (Y.E1s ? ' A further ' + wcF(Y.E1s / 1000, 3) + ' t are screening estimates and are not included.' : '') : 'from tanker deliveries invoiced separately from the water.') +
+        ' <a href="#" onclick="wcGo();return false;">Open W.8 ↗</a></div>';
+    body.insertBefore(d, body.firstChild);
+}
+function wcGoEnergy() { if (typeof selectCategory === 'function') selectCategory('scope2'); selectSubcat('2.1'); }
+function wcGo() { if (typeof selectCategory === 'function') selectCategory('water'); selectSubcat('W.8'); }
+
+(function() {
+    var o = buildFormFields;
+    buildFormFields = function(id) {
+        if (id !== 'W.8' && _wcDemo) wcDemoExit(true);
+        if (id === 'W.8') { renderWC(document.getElementById('formPanelBody')); return; }
+        o(id);
+        if (WC_LINKED.indexOf(id) >= 0) wcBindLinked(id);
+        if (id === '3.1') wcPanel(1);
+        if (id === '3.4') wcPanel(4);
+    };
+    var y = document.getElementById('selYear');
+    if (y) y.addEventListener('change', function() { if (typeof currentSubcat !== 'undefined' && (currentSubcat === 'W.8' || WC_LINKED.indexOf(currentSubcat) >= 0 || currentSubcat === '3.1' || currentSubcat === '3.4')) buildFormFields(currentSubcat); });
+    var st = document.createElement('style');
+    st.textContent = '.wc-row{border:1px solid #e5e7eb;border-left:5px solid #0891b2;border-radius:8px;margin:0.6rem 0;background:#fff}.wc-row[data-src=self],.wc-row[data-src=recycled]{border-left-color:#94a3b8}.wc-row[data-src=bottled]{border-left-color:#7c3aed}.wc-row[data-src=tanker]{border-left-color:#d97706}.wc-locked{opacity:.92}' +
+        '.wc-rowhd{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:0.5rem 0.7rem;cursor:pointer}.wc-open .wc-rowhd{border-bottom:1px solid #f1f5f9;background:#f8fafc}.wc-rowhd:hover{background:#f8fafc}.wc-chev{color:#0891b2;width:12px}.wc-hv{font-size:12px;font-weight:600;color:#0f766e}.wc-hv-no{color:#b45309}.wc-pick{margin:0.6rem 0}.wc-pick-q{font-weight:600;font-size:13px;margin-bottom:4px}.wc-pick-list{display:flex;flex-wrap:wrap;gap:6px}.wc-pk{display:flex;gap:6px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px;background:#fff}.wc-pk.on{border-color:#0891b2;background:#ecfeff}.wc-pk span{display:flex;flex-direction:column}.wc-pk small{color:#64748b;font-size:11px}.wc-more{margin:0.4rem 0;font-size:12px}.wc-more>summary{cursor:pointer;color:#0e7490;font-size:12px}.wc-gridbox{background:#f8fafc;border-radius:6px;padding:4px 8px}.wc-src{font-weight:700}.wc-cat{font-size:11px;color:#94a3b8;margin-right:auto}.wc-vol{font-size:12px;color:#334155;font-weight:600}.wc-state{font-size:11px;border-radius:10px;padding:1px 8px;background:#f1f5f9;color:#475569}.wc-state-ok{background:#dcfce7;color:#166534}.wc-state-s{background:#fef3c7;color:#92400e}.wc-state-n{background:#fee2e2;color:#991b1b}.wc-state-v{background:#e2e8f0;color:#334155}.wc-state-x{background:#f1f5f9;color:#64748b;text-decoration:line-through}.wc-sec{font-weight:700;font-size:13px;color:#0f172a;margin:0.9rem 0 0.2rem}.wc-demobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#faf5ff;border:2px solid #7c3aed;border-radius:8px;padding:8px 12px;margin-bottom:0.6rem;color:#4c1d95;font-size:13px;position:sticky;top:0;z-index:5}.wc-demofs{border:0;margin:0;padding:0;min-width:0}.wc-tblwrap{overflow-x:auto;max-width:100%}.wc-revt td,.wc-revt th{font-size:12px;vertical-align:middle}.wc-revt input,.wc-revt select{min-width:110px}.wc-nowrap{white-space:nowrap}.wc-k-warn b{color:#b45309}.wc-recline{font-size:12px;margin:0.4rem 0 0;color:#334155}.wc-recline.ok::first-letter{color:#166534}.wc-recline.bad{color:#b45309}.wc-splitbtn{margin-top:6px;font-size:12px}.wc-review>summary{font-size:13px;color:#0f172a}.wc-body{padding:0.5rem 0.7rem;border:0;margin:0;min-width:0}' +
+        '.wc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 10px;margin:0.3rem 0}.wc-fld{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#475569}.wc-fld em{font-style:normal;cursor:help;color:#0891b2}.wc-full{grid-column:1/-1}.wc-chk{display:inline-flex;gap:6px;align-items:center;font-size:13px}' +
+        '.wc-sub{font-weight:600;font-size:12px;color:#334155;margin-top:0.5rem}.wc-note{font-size:12px;color:#64748b;margin:0.4rem 0}.wc-res{padding:0.5rem 0.7rem;background:#f8fafc;border-top:1px solid #f1f5f9;border-radius:0 0 8px 8px;font-size:13px}.wc-from{font-size:12px;color:#64748b}' +
+        '.wc-linked{font-size:12px;color:#0e7490;background:#ecfeff;border-radius:6px;padding:3px 8px;margin:0.2rem 0 0.4rem}.wc-basis{font-size:12px;color:#334155;background:#f1f5f9;border-radius:6px;padding:4px 8px}' +
+        '.wc-how summary,.wc-opt summary{cursor:pointer;font-size:12px;color:#0e7490}.wc-how ol{margin:0.3rem 0 0 1.2rem;font-size:12px}.wc-flags{margin:0.3rem 0 0 1.1rem;font-size:12px;color:#b45309}' +
+        '.wc-tier{font-size:11px;border-radius:10px;padding:1px 8px;background:#e2e8f0;color:#334155}.wc-tier.t1{background:#dcfce7;color:#166534}.wc-tier.t2{background:#e0f2fe;color:#075985}.wc-tier.t3{background:#fef3c7;color:#92400e}.wc-tier.t4{background:#fce7f3;color:#9d174d}.wc-tier.t5{background:#fee2e2;color:#991b1b}' +
+        '.wc-dq{display:inline-block;font-size:11px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:10px;padding:0 7px;margin:1px 0}.wc-dqline{margin:0.4rem 0;font-size:12px}' +
+        '.wc-st{font-size:11px;border-radius:10px;padding:1px 8px;background:#f1f5f9;color:#475569}.wc-st-approved{background:#dcfce7;color:#166534}.wc-st-pending{background:#e0f2fe;color:#075985}.wc-st-query{background:#fee2e2;color:#991b1b}' +
+        '.wc-pilot{font-size:11px;font-weight:700;background:#0891b2;color:#fff;border-radius:10px;padding:1px 8px;margin-left:6px;vertical-align:middle}.wc-review{border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;margin:0.8rem 0;background:#fff}' +
+        '.wc-lockbar,.wc-exportbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0.6rem 0;font-size:12px;color:#334155}' +
+        '.wc-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0.6rem 0;font-size:12px}.wc-dec td:nth-child(3){text-align:right;white-space:nowrap}.wc-dec .wc-tot td{border-top:2px solid #cbd5e1}';
+    document.head.appendChild(st);
+})();
 
 </script>
 </body>
