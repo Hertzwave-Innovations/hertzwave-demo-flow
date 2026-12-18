@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182321">
+<title>EcoVadis readiness | TerraCAP</title>
+<meta name="claude:search" content="TerraCAP EcoVadis readiness tool demo, v0.3, styled like the TerraCAP PCF tool with a dark header, lime title band and large display type. Estimates each theme with the published EcoVadis v10.1 formula across policies, endorsements, measures, certificates, coverage, reporting and 360 Watch, with size and country factors. Six steps: scope and sites, evidence upload with staged progress and a clickable evidence list with a detail panel, criteria and indicators, 360 risk screen, action plan with owners and due dates, and an evidence pack. Works for a consultant or the company's own team. Uses a sample pump manufacturer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--display:"Space Grotesk","DM Sans",sans-serif;--body:"DM Sans",Arial,sans-serif;--ink:#17211f;--sub:#465453;--muted:#5c6967;--night:#182321;--acid:#def879;--sky:#c2d9e6;--sand:#ecd4af;--ice:#cde6db;--pine:#214a40;--line:#d6ddd7;--paper:#f7f8f3;--alt:#eff2ec;--s0:#204d48;--s1:#90bbab;--s2:#d99d51;--track:#e3e8df}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #3d6b4f;outline-offset:2px}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:550}
+p{margin:0}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 6h16l2 9v4H2v-4z"/><path d="M2 15h6l2 3h4l2-3h6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5a7.5 7.5 0 0 1 6.5 6.5H15z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h9v3M3 9h19l-3 11H3z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-plant" viewBox="0 0 24 24"><path d="M3 21V10l6 3V8l6 3 1-8h3l2 18zM6 17h2m3 0h2m3 0h2"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v7q0 3 3 3h6m-2-13h4q2 0 2 2v5"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 24 24"><path d="M5 21V4h11v17M3 21h18m-5-10h4v10M8 7h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="m8 6 2-3h4l4 7m-1-4 1 4 4-1M19 13l2 4-2 3h-8m3 2-3-2 3-3M7 19H4l-2-4 4-7m-4 2 4-2 1 4"/></symbol>
+<symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<style>
+.gh{background:var(--night);color:#fff;position:sticky;top:0;z-index:30}
+.gh-in{max-width:1750px;height:66px;margin:0 auto;display:flex;align-items:center;padding:0 clamp(18px,3.7vw,70px);gap:25px}
+.wordmark{display:inline-flex;align-items:center;gap:8px;font:650 1.65rem/1 var(--display);letter-spacing:-.065em}
+.mark{width:33px;height:33px;color:var(--acid)}
+.gh-div{height:22px;width:1px;background:#53605a}
+.gnav{display:flex;align-self:stretch;gap:22px}
+.gnav button{position:relative;color:#d3dbd4;font-size:.91rem;font-weight:550;white-space:nowrap}
+.gnav button:hover,.gnav .sel{color:#fff}
+.gnav .sel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acid)}
+.site-id{margin-left:auto;display:flex;gap:9px;align-items:center;font-weight:550;font-size:.83rem;white-space:nowrap}
+.stamp{font:550 .7rem/1 var(--display);border:1px solid #6b7b73;background:#36453e;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#eaf3df}
+@media(max-width:700px){.gh-in{height:56px;gap:14px;padding:0 15px}.wordmark{font-size:1.4rem}.mark{width:27px;height:27px}.gh-div,.site-id{display:none}.gnav{margin-left:auto;gap:14px}.gnav button{font-size:.8rem}.gnav .g-guide{display:none}}
+</style>
+<header class="gh"><div class="gh-in">
+  <button class="wordmark" data-go="overview" aria-label="TerraCAP overview"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="currentColor" d="M2 11 22 2l16 7-20 9zM2 20l16 7 20-9v-6l-20 9-16-7zM2 29l16 7 20-9v-6l-20 9-16-7z"/></svg><span>TerraCAP</span></button>
+  <span class="gh-div"></span>
+  <nav class="gnav" aria-label="Main"><button id="gn-overview" data-go="overview">Overview</button><button id="gn-flow" data-go="n1">Readiness workflow</button><button class="g-guide" id="gn-guide" data-guide>EcoVadis guide</button></nav>
+  <div class="site-id"><span class="stamp">SP</span><span>Sample Pumps &amp; Motors</span></div>
+</div></header>
+
+<style>
+main{max-width:1750px;margin:auto;padding:0 clamp(18px,3.7vw,70px) 20px}
+.ctx{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:.79rem;color:#50605b;flex-wrap:wrap}
+.ctx>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctx button{color:var(--muted);padding:3px 0}.ctx button:hover{text-decoration:underline}
+.ctx i{font-style:normal;color:#9aa7a1}.ctx b{font-weight:630}
+.ctx .fy{gap:6px}.ctx .fy .icon{width:14px;height:14px}
+.role{font-size:.72rem;font-weight:650;padding:2px 7px;border-radius:3px;background:#e3e9dc;color:#354c36}
+.sup{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font:650 .735rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.sup .kl{width:24px;height:2px;background:currentColor}.sup i{font-style:normal;opacity:.52}
+.landing,.chapter{display:grid;isolation:isolate;overflow:hidden}
+.landing{grid-template-columns:.96fr 1.23fr;background:var(--acid);min-height:330px}
+.lcopy,.ccopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.lcopy{padding:clamp(26px,3.25vw,60px)}
+.landing h1,.chapter h1{color:var(--ink);font-weight:550;letter-spacing:-.068em;line-height:.97}
+.landing h1{font-size:clamp(3rem,4.75vw,5.9rem);margin:19px 0 16px}
+.lcopy p,.ccopy p{line-height:1.48;color:#334338;font-size:clamp(.94rem,1.08vw,1.12rem);max-width:43ch}
+.acts{display:flex;align-items:center;gap:23px;margin-top:24px;flex-wrap:wrap}
+.solid{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--night);border:1px solid var(--night);border-radius:4px;padding:10px 16px;font-weight:650;font-size:.9rem;min-height:44px}
+.solid:hover{background:#31443c}.solid .icon{width:16px;height:16px}
+.quiet{padding:4px 0;border-bottom:1px solid #6b8148;font-size:.87rem;font-weight:650}
+.quiet:hover{border-color:var(--ink)}
+.art{position:relative;margin:0;min-height:220px;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art figcaption{position:absolute;bottom:12px;left:14px;color:#fff;background:#12251dde;border:1px solid #ffffff3d;padding:4px 8px;font-size:.735rem;font-weight:550}
+.chapter{grid-template-columns:1.15fr 1fr;min-height:223px}
+.ccopy{background:var(--cc);padding:clamp(25px,2.7vw,50px)}
+.chapter h1{font-size:clamp(2.7rem,4.25vw,5.4rem);margin:14px 0}
+.chapter .ccopy p{color:#334547;max-width:52ch}
+@media(max-width:920px){.landing{grid-template-columns:1.05fr 1fr}.landing h1{font-size:clamp(2.8rem,5.6vw,3.6rem)}.chapter{grid-template-columns:1.2fr 1fr}.chapter h1{font-size:2.8rem}}
+@media(max-width:600px){.landing,.chapter{display:flex;flex-direction:column}.lcopy{padding:23px 20px}.landing h1{font-size:clamp(2.6rem,10.7vw,3.6rem);margin:12px 0 9px}.art{min-height:180px}.ccopy{padding:20px}.chapter h1{font-size:2.25rem;margin:12px 0}}
+</style>
+
+<style>
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0;border-bottom:1px solid #b9c3bb}
+.numbers button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;align-content:center;justify-items:start;padding:0 clamp(12px,2.3vw,40px);text-align:left;border-left:1px solid #c9d0c7;min-height:56px}
+.numbers button:first-child{border:0;padding-left:4px}
+.numbers button:hover{color:#396549}
+.numbers .icon{width:20px;height:20px;grid-row:1/3;align-self:center;color:#53665a}
+.numbers strong{font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.numbers strong small{font-size:.5em;margin-left:2px;letter-spacing:-.02em;color:var(--muted)}
+.numbers button>span{font-size:.81rem;color:var(--sub);margin-top:4px}
+@media(max-width:600px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.numbers button{padding:12px 9px;border-left:0}.numbers button:nth-child(n+3){border-top:1px solid var(--line)}.numbers .icon{display:none}.numbers strong{font-size:1.8rem}}
+.sec{padding:27px 0 23px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:15px;flex-wrap:wrap}
+.shead h2{font:550 clamp(1.5rem,2.1vw,2.2rem)/1.13 var(--display);letter-spacing:-.055em}
+.shead p{color:var(--muted);margin-top:4px;font-size:.88rem;max-width:80ch}
+.line-act{padding:9px 12px;border:1px solid #aebbb0;border-radius:4px;font-size:.8rem;font-weight:650;min-height:38px}
+.line-act:hover{background:#e9eee4}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,28px)}
+@media(max-width:1000px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.themes{grid-template-columns:1fr}}
+.tcard{text-align:left;min-width:0}
+.timg{position:relative;height:clamp(120px,10vw,190px);overflow:hidden;background:var(--tc)}
+.timg svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .3s ease}
+.tcard:hover .timg svg{transform:scale(1.035)}
+.tcard:hover h3{text-decoration:underline;text-underline-offset:4px}
+.grain{position:absolute;bottom:10px;left:12px;color:#fff;background:#18241edb;border:1px solid #ffffff3d;padding:4px 7px;font:650 .65rem/1.3 var(--display);letter-spacing:.03em}
+.tdata{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding:13px 0 0}
+.tdata h3{font:600 clamp(1.12rem,1.4vw,1.45rem)/1.1 var(--display);letter-spacing:-.04em}
+.tdata .ts{font-size:.8rem;color:var(--sub);display:block;margin-top:4px}
+.tval{display:flex;align-items:baseline;gap:4px}
+.tval b{font:560 clamp(1.6rem,2.1vw,2.4rem)/1 var(--display);letter-spacing:-.07em}
+.tval small{font-size:.72rem;color:var(--muted)}
+.scale{height:6px;background:var(--track);grid-column:1/-1;margin-top:4px;display:flex}
+.scale i{display:block;height:100%}
+.q0{background:var(--s0)}.q1{background:var(--s1)}.q2{background:var(--s2)}
+.legend{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:.755rem;color:var(--sub)}
+.legend i{width:9px;height:9px;display:inline-block}
+.legend i.tk{background:var(--track)}
+</style>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:22px}
+.lower>section{border-top:2px solid var(--ink)}
+@media(max-width:800px){.lower{grid-template-columns:1fr}}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 0 12px}
+.phead h2{font:550 1.45rem/1.13 var(--display);letter-spacing:-.055em}
+.phead p{color:var(--muted);margin-top:4px;font-size:.88rem}
+.phead .icon{color:#637668}
+.rrow{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.rrow:first-child{border-top:0;padding-top:6px}
+.ricon{background:#f2f4ed;color:#526a55;width:32px;height:34px;display:grid;place-items:center;flex-shrink:0}
+.ricon .icon{width:16px;height:16px}
+.rtext{flex:1}.rtext b{display:block;font-size:.95rem;font-weight:650}
+.rtext span{display:block;font-size:.83rem;color:var(--sub)}
+.rtext small{display:inline-flex;gap:5px;align-items:center;font-size:.76rem;color:var(--muted);margin-top:4px}
+.rtext small .icon{width:13px;height:13px}
+.tag{font-size:.73rem;font-weight:650;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.t-ok{background:#dfecd3;color:#2c6a33}.t-part{background:#fbe8bd;color:#8a5800}.t-col{background:#f8ddd6;color:#ad3a2a}.t-ai{background:#dce8f2;color:#255f8f}.t-grey{background:#e7ebe5;color:#4c5a53}.t-dark{background:var(--night);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--muted)}
+</style>
+
+<style>
+.stage{display:flex;width:100%;margin:0 0 26px;overflow-x:auto;border-bottom:1px solid #c3cdc4}
+.stage button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:0 9px;position:relative;white-space:nowrap;font-size:.83rem;font-weight:525;color:#58655d}
+.stage small{font-family:var(--display);font-variant-numeric:tabular-nums;color:#697a6e;font-size:.72rem}
+.stage .here{color:var(--ink);font-weight:710;background:#eef2e9}
+.stage .here small{font-weight:700;color:var(--ink);background:var(--acid);border-radius:2px;padding:1px 4px}
+.stage .here:after{content:"";position:absolute;bottom:0;left:5px;right:5px;height:3px;background:var(--ink)}
+.stage button:hover{background:#e9eee4}
+@media(max-width:700px){.stage button{flex:1 0 82px;flex-direction:column;gap:1px;line-height:1.18;font-size:.74rem}}
+.meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:var(--muted);margin-bottom:14px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid var(--s2);background:#fbf1de;color:#5f4214;font-size:.84rem;line-height:1.55;margin-bottom:20px}
+.banner .icon{width:17px;height:17px;margin-top:1px}
+.banner.ai{border-color:#4f85b3;background:#e7f0f7;color:#1f4d73}
+h2.sl{font:550 clamp(1.3rem,1.7vw,1.75rem)/1.15 var(--display);letter-spacing:-.045em;margin-bottom:4px}
+.sl+p{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+</style>
+
+<style>
+.wtabs{display:flex;gap:3px;border-bottom:1px solid #adbcad;overflow-x:auto;margin-bottom:16px}
+.wtabs button{font-size:.91rem;padding:11px 14px;border-radius:4px 4px 0 0;color:#46574e;font-weight:550;white-space:nowrap;min-height:44px}
+.wtabs button[aria-selected=true]{background:var(--night);color:#fff}
+.wtabs small{font-family:var(--display);margin-left:6px;opacity:.75}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,23%);gap:clamp(15px,1.8vw,30px);align-items:start}
+@media(max-width:920px){.bench{grid-template-columns:1fr}}
+.crit{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:14px}
+.crit.na{opacity:.62}
+.chd{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e1e6df;flex-wrap:wrap}
+.chd .cid{font:700 .8rem/1 var(--display);background:var(--alt);padding:4px 6px;border-radius:2px}
+.chd h3{flex:1;font:600 1.05rem/1.2 var(--display);letter-spacing:-.03em;min-width:170px}
+.chd .imp{font-size:.75rem;color:var(--muted);font-weight:600}
+.chd .cs{font:560 1.45rem/1 var(--display);letter-spacing:-.05em}
+.chd .cs small{font-size:.7rem;color:var(--muted);letter-spacing:0;margin-left:2px}
+table.lci{width:100%;border-collapse:collapse;min-width:640px}
+.lci th{background:#e4e9e3;color:#37463d;font-weight:700;letter-spacing:.05em;font-size:.68rem;text-transform:uppercase;padding:10px 12px;text-align:left}
+.lci td{font-size:.87rem;padding:11px 12px;border-top:1px solid #e6eae4;vertical-align:top;line-height:1.45}
+.lci tr:nth-child(even) td{background:#f8f9f5}
+.lci td:first-child{font-weight:650;white-space:nowrap}
+.lci .fn{font-weight:600}.lci .ds{display:block;color:var(--muted);font-size:.8rem}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:650;padding:6px 10px;border-radius:3px;border:1px solid #aebbb0;margin:2px 4px 0 0;min-height:32px}
+.mini.go{background:var(--night);border-color:var(--night);color:#fff}
+.mini:hover{filter:brightness(.95)}
+.side{background:#1c3534;color:#f4f7f0;padding:clamp(17px,1.65vw,28px);border-radius:3px}
+.side .eb{display:flex;align-items:center;gap:6px;color:#d1e4d4;font:650 .7rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.side .eb .icon{width:15px;height:15px}
+.side .tot{font:520 clamp(2.4rem,3.45vw,4rem)/1.05 var(--display);letter-spacing:-.075em;margin:18px 0 12px}
+.side .tot small{font-size:.85rem;letter-spacing:0;color:#d6e2d8;margin-left:4px}
+.side .bar{height:14px;background:#2f4a46;display:flex}
+.side .bar i{display:block;height:100%}
+.side dl{margin:14px 0 14px}
+.side dl div{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:5px 0}
+.side dt{display:flex;align-items:center;gap:7px}.side dt i{width:8px;height:8px}
+.side dd{margin:0;font-variant-numeric:tabular-nums}
+.side>small{border-top:1px solid #536c61;display:block;padding-top:12px;font-size:.74rem;color:#cedbd1;line-height:1.5}
+</style>
+
+<style>
+.pform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.fg label{display:block;font-size:.78rem;font-weight:650;color:var(--sub);margin-bottom:5px}
+.fg select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.wts div{padding:14px clamp(10px,1.6vw,24px) 14px 0}
+.wts div+div{border-left:1px solid #c9d0c7;padding-left:clamp(10px,1.6vw,24px)}
+.wts b{display:block;font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em}
+.wts span{font-size:.82rem;color:var(--sub)}
+.wts i{display:block;height:6px;margin-top:10px}
+@media(max-width:700px){.wts{grid-template-columns:1fr 1fr}.wts div:nth-child(3){border-left:0;padding-left:0}}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px}
+.acrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.drop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border:1.5px dashed #9fb0a2;background:#fff;border-radius:3px;margin-bottom:18px}
+.drop p{flex:1;min-width:220px;color:var(--sub);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.76rem;padding:3px 8px;border-radius:3px;background:var(--alt);border:1px solid #d3dbd2;white-space:nowrap}
+.chip b{font-family:var(--display)}.chip em{font-style:normal;color:var(--muted);margin-left:5px}
+.chip.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.gain{font:560 1.25rem/1 var(--display);letter-spacing:-.04em;color:#2a6346;text-align:right}
+.pr{display:grid;place-items:center;width:26px;height:26px;font:700 .78rem/1 var(--display);background:var(--acid);border-radius:2px}
+.packdoc{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:clamp(18px,3vw,40px)}
+.packdoc h2{font:550 clamp(1.6rem,2.4vw,2.4rem)/1.1 var(--display);letter-spacing:-.055em}
+.packdoc h3{font:600 1.1rem/1.2 var(--display);letter-spacing:-.03em;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:4px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:6px;padding:0;max-width:680px;width:calc(100% - 32px);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#10211d90}
+.dlg-h{background:var(--acid);padding:26px 28px 22px;position:relative}
+.dlg-h h2{font:550 2.3rem/1 var(--display);letter-spacing:-.06em;margin-top:10px}
+.dlg-x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.dlg-b{padding:20px 28px 26px;font-size:.92rem;line-height:1.6}
+.dlg-b h3{font:600 1.05rem/1.2 var(--display);margin:16px 0 4px}
+.dlg-b ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<style>
+.inp{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.inp.sm{min-height:36px;padding:6px 8px;font-size:14px}
+td .inp.sm{min-width:110px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--pine)}
+.adj{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.adj div{padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}
+.adj b{display:block;font:520 clamp(1.7rem,2.3vw,2.5rem)/1 var(--display);letter-spacing:-.06em}
+.adj span{font-size:.8rem;color:var(--sub)}
+.adj small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}
+.counter{display:inline-flex;align-items:baseline;gap:4px;font:560 1.35rem/1 var(--display);letter-spacing:-.04em}
+.counter small{font:600 .75rem var(--body);color:var(--muted);letter-spacing:0}
+.formula{margin:14px 0 4px}
+.formula div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3c5650;font-size:.82rem}
+.formula div:first-child{border-top:0}
+.formula b{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.formula .neg{color:#f3b9a8}.formula .pos{color:var(--acid)}
+.ind{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #cbd3cd;background:#fff;border-radius:3px;margin-bottom:16px}
+.ind div{padding:12px 14px;border-left:1px solid #e1e6df}.ind div:first-child{border-left:0}
+.ind b{display:block;font:560 1.6rem/1 var(--display);letter-spacing:-.05em}
+.ind span{font-size:.76rem;color:var(--sub)}
+.ind i{display:block;height:4px;background:var(--track);margin-top:8px}.ind i em{display:block;height:100%;background:var(--s0)}
+@media(max-width:700px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.ind div:nth-child(odd){border-left:0}.ind div{border-top:1px solid #e1e6df}}
+.warnbox{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid #ad3a2a;background:#f8ddd6;color:#6e2417;font-size:.86rem;margin-bottom:18px}
+.warnbox .icon{width:17px;height:17px;margin-top:1px}
+.find{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 170px 230px;gap:14px;align-items:start}
+.find b{display:block;font-size:.97rem}.find .ds{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.find label{display:block;font-size:.72rem;font-weight:650;color:var(--sub);margin-bottom:4px}
+@media(max-width:760px){.find{grid-template-columns:1fr}}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftabs button{border:1px solid #aebbb0;border-radius:20px;padding:6px 13px;font-size:.82rem;font-weight:600;min-height:36px}
+.ftabs button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.ftabs small{opacity:.7;margin-left:4px}
+.ty{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<style>
+details.help{display:inline-block;vertical-align:middle;margin-left:4px;position:relative}
+details.help summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #7b8a82;color:#46574e;font:700 .7rem/1 var(--display);cursor:pointer;text-transform:none;letter-spacing:0}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:hover,details.help[open] summary{background:var(--night);border-color:var(--night);color:#fff}
+details.help summary::before{content:"";position:absolute;width:44px;height:44px;margin:-12px}
+.help-b,details.help div.help-b{position:absolute;z-index:40;top:28px;left:-12px;width:min(340px,calc(100vw - 32px));font:400 .82rem/1.5 var(--body);color:var(--ink);background:#fff;border:1px solid #cbd3cd;border-left:3px solid var(--acid);padding:10px 12px;letter-spacing:0;text-transform:none;box-shadow:0 8px 24px #10211d26;white-space:normal}
+details.help div.help-b{padding:10px 12px;border:1px solid #cbd3cd;border-left:3px solid var(--acid)}
+h2 .help-b,h3 .help-b{font-size:.84rem}
+.adj-h{font:600 1rem/1.2 var(--display);letter-spacing:-.02em;margin:4px 0 8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:22px 24px;border:2px dashed #9fb0a2;background:#fff;border-radius:4px;transition:background .15s,border-color .15s}
+.up.over{background:#eef7d8;border-color:var(--pine)}
+.up-ic{width:52px;height:52px;display:grid;place-items:center;background:var(--acid);border-radius:4px}.up-ic .icon{width:24px;height:24px}
+.up-t b{display:block;font:600 1.2rem/1.2 var(--display);letter-spacing:-.03em}.up-t span{display:block;color:var(--sub);font-size:.86rem;margin-top:3px;max-width:60ch}
+.up-a{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.up{grid-template-columns:auto minmax(0,1fr)}.up-a,.up-n{grid-column:1/-1}}
+.queue{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-top:12px}
+.qh{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #e1e6df;font-size:.85rem}.qh b{font-family:var(--display)}.qh span{color:var(--muted)}.qh button{margin-left:auto}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #eef1ec}
+.qrow:first-of-type{border-top:0}
+.qic{width:34px;height:36px;display:grid;place-items:center;background:#f2f4ed;color:#526a55}.qic .icon{width:16px;height:16px}
+.qtx b{display:block;font-size:.92rem}.qtx>span{display:block;font-size:.8rem;color:var(--sub)}
+.qbar{height:5px;background:var(--track);margin-top:7px}.qbar i{display:block;height:100%;background:var(--pine);transition:width .12s linear}
+.qst{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qst em{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:2px;background:#f0f2ee;color:#8a978f}
+.qst em.on{background:var(--acid);color:var(--ink);font-weight:700}.qst em.ok{background:#dfecd3;color:#2c6a33}
+.evlist{display:grid;gap:8px}
+.evrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:12px 14px;min-height:64px}
+.evrow:hover{border-color:var(--pine);box-shadow:0 1px 0 var(--pine)}
+.evic{width:40px;height:44px;display:grid;place-items:center;border-radius:3px}.evic .icon{width:18px;height:18px}
+.k-policy{background:var(--ice)}.k-action{background:var(--sky)}.k-cert{background:var(--acid)}.k-kpi{background:var(--sand)}.k-endorse{background:#e6dcf2}
+.evtx>b{display:block;font-size:.94rem}.evtx>span{display:block;font-size:.8rem;color:var(--sub);margin:2px 0 6px}.evtx>span.chips{display:flex;margin:0}
+.evst{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.evch{color:#7b8a82}
+@media(max-width:700px){.evrow{grid-template-columns:36px minmax(0,1fr)}.evst{grid-column:2;flex-direction:row;align-items:center}.evch{display:none}}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;max-width:600px;width:100%;border-radius:0;padding:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+#drawerBody{display:flex;flex-direction:column;height:100%}
+.dr-h{background:var(--acid);padding:24px 26px 18px;position:relative}
+.dr-h h2{font:550 1.7rem/1.1 var(--display);letter-spacing:-.05em;margin:10px 44px 10px 0;overflow-wrap:anywhere}
+.row-tags{display:flex;gap:6px;flex-wrap:wrap}
+.dr-b{padding:18px 26px 24px;overflow:auto;flex:1}
+.dr-b h3{font:600 1.02rem/1.2 var(--display);letter-spacing:-.02em;margin:22px 0 8px}.dr-b h3 small{font:500 .74rem var(--body);color:var(--muted);margin-left:6px}
+.pv{border:1px solid #cbd3cd;background:#fff;border-radius:3px;overflow:hidden}
+.pv img{display:block;width:100%;max-height:300px;object-fit:contain;background:#f2f4ed}
+.pv-doc{padding:20px 24px;display:grid;gap:8px}.pv-doc b{font-family:var(--display);font-size:1rem;margin-bottom:4px}.pv-doc i{display:block;height:7px;background:#e3e8df;border-radius:2px}.pv-doc span{font-size:.75rem;color:var(--muted);margin-top:6px}
+.exc{font-size:.88rem;line-height:1.55;background:#f5f7f1;border-left:3px solid var(--acid);padding:10px 12px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ro{min-height:36px;display:flex;align-items:center;gap:4px;font-size:.9rem}.ro small{color:var(--muted)}
+.sites{display:flex;gap:14px;flex-wrap:wrap}
+.tagl{display:flex;flex-direction:column;gap:6px}
+.tagi{display:flex;align-items:center;gap:6px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--alt);border:1px solid #d3dbd2;border-radius:3px}
+.tagi.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.tagi b{font-family:var(--display)}.tagi em{font-style:normal;color:var(--muted);margin-left:auto;font-size:.76rem}
+.tagi button{width:30px;height:30px;display:grid;place-items:center;border-radius:3px}.tagi button:hover{background:#e3e8df}.tagi button .icon{width:14px;height:14px}
+.addtag{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:center}
+.dr-f{display:flex;gap:12px;align-items:center;padding:14px 26px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+@media(max-width:600px){.dgrid,.addtag{grid-template-columns:1fr}.dr-h,.dr-b,.dr-f{padding-left:18px;padding-right:18px}}
+</style>
+
+<main id="main" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="guide" aria-labelledby="gTitle"><div class="dlg-h"><div class="sup"><span class="kl"></span>Reference</div><h2 id="gTitle">How the estimate is worked out</h2><button class="dlg-x" data-close aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+<div class="dlg-b">
+<p>TerraCAP follows the theme formula published in EcoVadis's methodology disclosure, v10.1 (applicable from 27 January 2027). The evidence judgement behind each input is TerraCAP's, so the result is an estimate, not an EcoVadis score, and it does not predict a medal.</p>
+<h3>Theme formula</h3>
+<p style="font-family:var(--display);font-size:.88rem;background:#fff;border:1px solid #cbd3cd;padding:10px 12px;border-radius:3px">[(Policies × 80% + Endorsements × 20%) × 25%] + [√((Measures × 60% + Certificates × 40%) × Coverage) × 40%] + [(Reporting × 40% + 360° Watch × 60%) × 35%] + country factor + size factor</p>
+<ul><li>Coverage is fixed at 50 for Small and Medium companies; for Large companies TerraCAP uses the share of employees at sites covered by valid evidence.</li><li>Size factor: Extra small +13.75, Small +15, Medium +10, Large 0. Country factor: −4 (high-risk HQ) to +4 (low-risk HQ with no higher-risk operations). Sustainable procurement has no country factor.</li><li>Themes are weighted 1 to 4. The weights used here are TerraCAP's assumptions by industry.</li></ul>
+<h3>How evidence counts</h3>
+<ul><li>Approved and valid evidence counts in full; evidence awaiting review counts at half; unsigned drafts at half; expired evidence counts nothing.</li><li>Validity follows EcoVadis: 8 years for policies and actions, 2 years for KPI reporting, the issuer's expiry for certificates. An assessment takes at most 55 files.</li><li>360° Watch uses an assumed default of 60 when no finding is counted, because EcoVadis does not publish the default. Finding severity maps to 40 (minor), 25 (significant) and 0 (severe), also assumptions. The thresholds for an official letter and medal ineligibility (0 on one theme, or 25 on two) are EcoVadis's published rule.</li></ul>
+<p style="margin-top:12px;color:var(--muted);font-size:.82rem">EcoVadis is a trademark of EcoVadis SAS; TerraCAP is not affiliated with EcoVadis. TerraCAP does not reproduce EcoVadis questionnaire content: answers are tagged to the question IDs in the client's own questionnaire.</p>
+</div></dialog>
+<dialog id="drawer" class="drawer" aria-labelledby="drTitle"><div id="drawerBody"></div></dialog>
+
+<script>
+{
+const ART = {
+ overview:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="380" fill="#214a40"/>
+  ${[['#cde6db','Environment','9 criteria',0],['#c2d9e6','Labour & human rights','7 criteria',1],['#ecd4af','Ethics','3 criteria',2],['#def879','Sustainable procurement','2 criteria',3]].map(([c,t,n,i])=>`
+   <g transform="translate(${90+i*46} ${58+i*62})"><path d="M14 0h330l-14 230H0z" fill="${c}" stroke="#182321" stroke-width="2"/>
+   <text x="26" y="36" font-family="Space Grotesk, sans-serif" font-size="19" font-weight="600" fill="#17211f">${t}</text>
+   <text x="330" y="36" text-anchor="end" font-family="Space Grotesk, sans-serif" font-size="13" fill="#465453">${n}</text></g>`).join('')}
+  <g transform="translate(262 300)"><rect width="${170}" height="10" fill="#204d48"/><rect y="20" width="120" height="10" fill="#90bbab"/><rect y="40" width="70" height="10" fill="#d99d51"/></g>
+  <g font-family="Space Grotesk, sans-serif"><text x="600" y="74" font-size="60" font-weight="600" letter-spacing="-4" fill="#def879" text-anchor="end">21</text><text x="610" y="74" font-size="14" fill="#e8f1df">criteria</text></g></svg>`,
+ n1:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#ecd4af"/>
+  <path d="M0 230h600v70H0z" fill="#d7b98a"/>
+  <path d="M70 230V130l70 35v-35l70 35v-35l70 35V90h40v140z" fill="#214a40"/><rect x="290" y="40" width="22" height="50" fill="#182321"/>
+  <path d="M380 230v-90h150v90" fill="#182321"/><circle cx="455" cy="175" r="34" fill="#def879"/><circle cx="455" cy="175" r="12" fill="#182321"/>
+  <path d="M489 175h60v18h-60zM395 140h40v-25h-40z" fill="#90bbab"/><path d="M455 141v-30h70" stroke="#182321" stroke-width="8" fill="none"/></svg>`,
+ n3:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#214a40"/>
+  ${[['#d99d51','Reporting + 360° Watch','35%',0],['#90bbab','Actions × coverage','40%',1],['#def879','Policies + endorsements','25%',2]].map(([c,t,w,i])=>`<g transform="translate(250 ${222-i*70})"><path d="M-150 0 0-42 150 0 0 42z" fill="${c}" stroke="#182321" stroke-width="2"/><path d="M150 0h70" stroke="#e8f1df" stroke-width="1.5"/><text x="230" y="-2" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="600" fill="#f4f7f0">${t}</text><text x="230" y="18" font-family="Space Grotesk, sans-serif" font-size="13" fill="#cfe0d4">${w} of theme</text></g>`).join('')}</svg>`,
+ n2:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#cde6db"/>
+  ${[0,1,2].map(i=>`<g transform="translate(${120+i*95} ${60+i*14}) rotate(${-6+i*6})"><rect width="150" height="190" fill="#fff" stroke="#182321" stroke-width="2"/><rect x="18" y="22" width="90" height="10" fill="#182321"/>${[0,1,2,3,4].map(r=>`<rect x="18" y="${50+r*18}" width="${112-r*9}" height="6" fill="#b8c7bd"/>`).join('')}<rect x="18" y="150" width="${[70,58,64][i]}" height="22" fill="${['#def879','#c2d9e6','#ecd4af'][i]}" stroke="#182321" stroke-width="1.5"/><text x="26" y="166" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#17211f">${['T1 93%','L6 95%','E4 97%'][i]}</text></g>`).join('')}</svg>`,
+ n5:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#182321"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${70+i*78}" y="${240-(i+1)*26}" width="58" height="${(i+1)*26}" fill="${i<4?'#90bbab':'#def879'}"/>`).join('')}
+  <path d="M60 240h500" stroke="#c2d9e6" stroke-width="2"/><path d="M99 200 177 174 255 148 333 122 411 96 489 70" stroke="#def879" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+  <text x="470" y="56" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="600" fill="#def879">+3.0</text></svg>`,
+ n6:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#c2d9e6"/>
+  <path d="M150 90h110l20 22h170v148H150z" fill="#214a40"/>
+  ${['#cde6db','#ecd4af','#def879','#fff'].map((c,i)=>`<rect x="${175+i*12}" y="${70+i*10}" width="240" height="150" fill="${c}" stroke="#182321" stroke-width="2"/>`).join('')}
+  <path d="M140 130h320l-20 130H160z" fill="#2d5e52" stroke="#182321" stroke-width="2"/><text x="300" y="215" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="600" fill="#def879">Evidence pack</text></svg>`
+};
+const TIMG = {
+ ENV:{c:'var(--ice)',d:'<path d="M30 150c40-90 120-110 190-70-30 70-110 100-190 70z" fill="#214a40"/><path d="M40 145c50-30 100-45 150-50" stroke="#def879" stroke-width="4" fill="none"/><circle cx="260" cy="60" r="28" fill="#def879"/>'},
+ LAB:{c:'var(--sky)',d:'<circle cx="90" cy="70" r="24" fill="#214a40"/><path d="M50 160c0-40 18-60 40-60s40 20 40 60z" fill="#214a40"/><circle cx="180" cy="80" r="20" fill="#182321"/><path d="M146 160c0-34 15-52 34-52s34 18 34 52z" fill="#182321"/><rect x="230" y="110" width="50" height="50" fill="#def879"/>'},
+ ETH:{c:'var(--sand)',d:'<path d="M150 40v110M100 150h100" stroke="#182321" stroke-width="6"/><path d="M70 70h160" stroke="#182321" stroke-width="6"/><path d="M70 70 45 120h50zM230 70l-25 50h50z" fill="#214a40"/><circle cx="150" cy="40" r="10" fill="#def879" stroke="#182321" stroke-width="3"/>'},
+ SUP:{c:'var(--acid)',d:'<rect x="40" y="90" width="70" height="60" fill="#214a40"/><rect x="190" y="70" width="80" height="80" fill="#182321"/><path d="M110 120h80" stroke="#182321" stroke-width="5" stroke-dasharray="10 7"/><circle cx="150" cy="120" r="14" fill="#c2d9e6" stroke="#182321" stroke-width="3"/>'}
+};
+
+
+ART.n4 = `<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="600" height="300" fill="#214a40"/>
+  ${[0,1,2].map(i=>`<g transform="translate(${70+i*40} ${50+i*42})"><rect width="260" height="70" fill="${['#c2d9e6','#ecd4af','#cde6db'][i]}" stroke="#182321" stroke-width="2"/><rect x="16" y="16" width="${150-i*30}" height="10" fill="#182321"/><rect x="16" y="36" width="200" height="6" fill="#8aa39a"/><rect x="16" y="50" width="${160-i*20}" height="6" fill="#8aa39a"/></g>`).join('')}
+  <circle cx="440" cy="150" r="70" fill="none" stroke="#def879" stroke-width="14"/><path d="M490 200l60 60" stroke="#def879" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="440" cy="150" r="56" fill="#def87922"/></svg>`;
+
+/* ---------- sample data (fictional company, for demonstration) ---------- */
+const THEMES=[{id:'ENV',name:'Environment'},{id:'LAB',name:'Labour & human rights'},{id:'ETH',name:'Ethics'},{id:'SUP',name:'Sustainable procurement'}];
+const CRIT=[
+ {id:'E1',t:'ENV',n:'Energy consumption & GHGs'},{id:'E2',t:'ENV',n:'Water'},{id:'E3',t:'ENV',n:'Biodiversity'},{id:'E4',t:'ENV',n:'Local & accidental pollution'},
+ {id:'E5',t:'ENV',n:'Materials, chemicals & waste'},{id:'E6',t:'ENV',n:'Product use'},{id:'E7',t:'ENV',n:'Product end-of-life'},{id:'E8',t:'ENV',n:'Customer health & safety'},
+ {id:'E9',t:'ENV',n:'Environmental services & advocacy'},{id:'L1',t:'LAB',n:'Employee health & safety'},{id:'L2',t:'LAB',n:'Working conditions'},{id:'L3',t:'LAB',n:'Social dialogue'},
+ {id:'L4',t:'LAB',n:'Career management & training'},{id:'L5',t:'LAB',n:'Child labour, forced labour & human trafficking'},{id:'L6',t:'LAB',n:'Diversity, discrimination & harassment'},
+ {id:'L7',t:'LAB',n:'External stakeholder human rights'},{id:'T1',t:'ETH',n:'Corruption'},{id:'T2',t:'ETH',n:'Anticompetitive practices'},{id:'T3',t:'ETH',n:'Responsible information management'},
+ {id:'S1',t:'SUP',n:'Supplier environmental practices'},{id:'S2',t:'SUP',n:'Supplier social practices'}];
+/* importance by industry: 3 high, 2 medium, 1 low, 0 not activated. Theme weights 1-4. Both are TerraCAP assumptions. */
+const PROFILES={
+ machinery:{label:'Manufacture of machinery and equipment',tw:{ENV:3,LAB:3,ETH:2,SUP:2},imp:{E1:3,E2:2,E3:0,E4:3,E5:3,E6:2,E7:2,E8:0,E9:0,L1:3,L2:3,L3:2,L4:2,L5:2,L6:2,L7:0,T1:3,T2:2,T3:1,S1:2,S2:2}},
+ chemicals:{label:'Manufacture of chemicals',tw:{ENV:4,LAB:3,ETH:2,SUP:2},imp:{E1:3,E2:3,E3:2,E4:3,E5:3,E6:2,E7:2,E8:3,E9:0,L1:3,L2:2,L3:2,L4:2,L5:2,L6:2,L7:2,T1:3,T2:2,T3:1,S1:3,S2:2}},
+ it:{label:'IT and business services',tw:{ENV:1,LAB:3,ETH:3,SUP:2},imp:{E1:3,E2:1,E3:0,E4:0,E5:2,E6:0,E7:1,E8:0,E9:0,L1:2,L2:3,L3:2,L4:3,L5:2,L6:3,L7:0,T1:3,T2:2,T3:3,S1:2,S2:2}}};
+const SIZES={XS:{label:'Extra small (1–25)',f:13.75},S:{label:'Small (26–99)',f:15},M:{label:'Medium (100–999)',f:10},L:{label:'Large (1,000+)',f:0}};
+const COUNTRY={high:{label:'High',f:-4},med:{label:'Medium',f:-2},low:{label:'Low',f:4}};
+const countryF=()=>S.country==='low'?(S.riskyOps?0:4):COUNTRY[S.country].f;
+const IND=[{id:'pol',n:'Policies'},{id:'end',n:'Endorsements'},{id:'mea',n:'Measures'},{id:'cer',n:'Certificates'},{id:'rep',n:'Reporting'}];
+const KIND={policy:'Policy',action:'Action record',cert:'Certificate',kpi:'KPI report',endorse:'Endorsement'};
+const SITES0=[{id:'chakan',n:'Chakan plant, Pune',emp:300,in:true},{id:'bhosari',n:'Bhosari assembly unit, Pune',emp:95,in:true},{id:'mumbai',n:'Sales office, Mumbai',emp:25,in:true}];
+const DOCS0=[
+ {id:'d1',f:'Environmental Policy 2024.pdf',k:'policy',iss:'2024-03-15',scope:'entity',signed:true,st:'review',m:[['E1','pol',.86],['E2','pol',.71],['E5','pol',.78]]},
+ {id:'d2',f:'ISO 14001:2015 certificate.pdf',k:'cert',iss:'2025-03-20',exp:'2028-03-19',scope:['chakan'],signed:true,st:'approved',m:[['E1','cer',.90],['E4','cer',.97],['E5','cer',.93]]},
+ {id:'d3',f:'ISO 45001:2018 certificate.pdf',k:'cert',iss:'2024-03-01',exp:'2027-02-28',scope:['chakan'],signed:true,st:'approved',m:[['L1','cer',.98]]},
+ {id:'d4',f:'BEE energy audit report 2025.pdf',k:'action',iss:'2025-08-10',scope:['chakan','bhosari'],signed:true,st:'approved',m:[['E1','mea',.94]]},
+ {id:'d5',f:'HR Policy Manual v3.pdf',k:'policy',iss:'2017-05-02',scope:'entity',signed:true,st:'approved',m:[['L2','pol',.92],['L4','pol',.74]]},
+ {id:'d6',f:'Code of Conduct 2023.pdf',k:'policy',iss:'2023-01-10',scope:'entity',signed:true,st:'review',m:[['L5','pol',.81],['L6','pol',.77],['T1','pol',.62],['T2','pol',.69]]},
+ {id:'d7',f:'POSH Policy.pdf',k:'policy',iss:'2022-07-01',scope:'entity',signed:true,st:'approved',m:[['L6','mea',.88]]},
+ {id:'d8',f:'Safety committee minutes FY2025-26.pdf',k:'action',iss:'2026-04-30',scope:['chakan'],signed:true,st:'review',m:[['L1','mea',.83]]},
+ {id:'d9',f:'IE3 motor product catalogue 2025.pdf',k:'action',iss:'2025-06-01',scope:'entity',signed:true,st:'review',m:[['E6','mea',.58]]},
+ {id:'d10',f:'Supplier Code of Conduct (draft).pdf',k:'policy',iss:'2026-10-05',scope:'entity',signed:false,st:'review',m:[['S1','pol',.66],['S2','pol',.64]]},
+ {id:'d11',f:'UN Global Compact participation letter 2025.pdf',k:'endorse',iss:'2025-02-11',scope:'entity',signed:true,st:'approved',m:[['E1','end',.92],['L2','end',.92],['T1','end',.92]]}];
+const NEWDOC={id:'d12',f:'Anti-bribery and Anti-corruption Policy.pdf',k:'policy',iss:'2026-11-20',scope:'entity',signed:true,st:'review',m:[['T1','pol',.93],['T1','mea',.61]]};
+/* platform data: TerraCAP ledger, forms and returns, FY 2025-26 (KPI reporting, 2-year validity) */
+const PLAT=[
+ {c:'E1',i:'rep',f:'TerraCAP carbon ledger',d:'Scope 1+2: 2,184 tCO2e (location) / 1,962 tCO2e (market)'},
+ {c:'E2',i:'rep',f:'TerraCAP water forms',d:'Withdrawal 38,400 kL; 22% recycled via STP'},
+ {c:'E4',i:'rep',f:'TerraCAP PCB returns',d:'Form 4 filed; PM10 within consent limits all quarters'},
+ {c:'E4',i:'mea',f:'TerraCAP waste & PCB module',d:'Quarterly stack monitoring at Chakan',sites:['chakan']},
+ {c:'E5',i:'rep',f:'TerraCAP waste module',d:'412 t waste; 71% diverted; 3.8 t hazardous to TSDF'},
+ {c:'L1',i:'rep',f:'TerraCAP workforce forms',d:'LTIFR 0.42; zero fatalities'},
+ {c:'L2',i:'rep',f:'TerraCAP workforce forms',d:'Attrition 9.6%; minimum wage compliance 100%'},
+ {c:'L4',i:'rep',f:'TerraCAP workforce forms',d:'18.5 training hours per employee'},
+ {c:'L6',i:'rep',f:'TerraCAP workforce forms',d:'Women 11% of workforce; 0 POSH complaints'}];
+/* 360 screen: sample findings returned by the screen (demo) */
+const FIND0=[
+ {id:'f1',c:'E4',t:'MPCB show-cause notice on effluent discharge, Chakan',src:'Maharashtra Pollution Control Board order',dt:'2023-09-14',sev:'minor',st:'resolved'},
+ {id:'f2',c:'L2',t:'Contract workers protest over delayed wages, Bhosari',src:'Regional news report',dt:'2024-11-03',sev:'minor',st:'open'}];
+const SEV={none:{n:'Not relevant',v:null},minor:{n:'Minor',v:40},sig:{n:'Significant',v:25},sev:{n:'Severe',v:0}};
+const W_DEFAULT=60;
+const LOOK={T1:7,T2:10};
+const CUR={
+ 'E1|pol':{a:'Set a GHG reduction target with a base year, and add it to the environmental policy',mod:'SBTi Target & Progress',e:'M'},
+ 'E2|mea':{a:'Document water-saving measures such as rainwater harvesting and the STP upgrade',mod:'Water forms',e:'S'},
+ 'E6|rep':{a:'Quantify product-use emissions for the IE3/IE4 motor range',mod:'PCF tool',e:'L'},
+ 'E7|pol':{a:'Adopt a product take-back and end-of-life policy',mod:'Policy templates',e:'M'},
+ 'L3|pol':{a:'Document employee representation and grievance channels',mod:'Workforce forms',e:'S'},
+ 'L5|mea':{a:'Add age verification and contractor labour audits',mod:'Audit & Assurance',e:'M'},
+ 'T1|mea':{a:'Run anti-corruption training and record completion',mod:'Workforce forms',e:'M'},
+ 'T3|pol':{a:'Publish an information security and data privacy policy (DPDPA 2023)',mod:'Policy templates',e:'M'},
+ 'S1|mea':{a:'Issue the supplier code and run a supplier ESG survey',mod:'Supplier engagement',e:'L'},
+ 'S2|mea':{a:'Add social criteria to supplier audits',mod:'Supplier engagement',e:'L'},
+ 'SUP|rep':{a:'Report share of suppliers assessed on ESG',mod:'Supplier engagement',e:'M'},
+ 'ETH|cer':{a:'Consider ISO 37001 anti-bribery certification',mod:'Audit & Assurance',e:'L'}};
+
+/* ---------- state ---------- */
+const H=window.claude?.hot;
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;
+function fresh(){return {v:3,mode:'consultant',flt2:'all',q2:'',view:'overview',profile:'machinery',size:'M',country:'med',riskyOps:false,entity:'Sample Pumps & Motors Pvt. Ltd.',parent:'None (standalone company)',req:'eu',sites:clone(SITES0),docs:clone(DOCS0),added:false,screened:false,finds:[],theme:'ENV',flt:'all',plan:{},qid:{}};}
+function start(d){S=(d&&d.v===3)?d:fresh();if(S.country==='lowr'){S.country='low';S.riskyOps=true;}H?.snapshot(()=>S);render();}
+
+/* ---------- dates ---------- */
+const now=new Date();const TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addY=(d,y)=>new Date(d.getFullYear()+y,d.getMonth(),d.getDate());
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function validTo(d){const i=pd(d.iss);return d.k==='cert'&&d.exp?pd(d.exp):addY(i,d.k==='kpi'?2:8);}
+function validity(d){const v=validTo(d);if(!d.signed)return['Unsigned draft','t-part',v];if(v<TODAY)return['Expired','t-col',v];if((v-TODAY)/864e5<=180)return['Expiring','t-part',v];return['Valid','t-ok',v];}
+
+/* ---------- activation, evidence, scoring ---------- */
+const prof=()=>PROFILES[S.profile];
+function act(id){let i=prof().imp[id];if((S.size==='XS'||S.size==='S')&&i===1)i=0;if(S.size==='L'&&(id==='L7'||id==='E9')&&!i)i=1;if(S.riskyOps&&id==='L7'&&!i)i=1;return i;}
+const tw=t=>prof().tw[t];
+function items(c,ind){
+  const out=PLAT.filter(p=>p.c===c&&p.i===ind).map(p=>({src:'plat',f:p.f,d:p.d,val:100,state:'approved',vtag:['Valid','t-ok'],sites:p.sites||'entity'}));
+  S.docs.forEach(d=>d.m.forEach(([mc,mi,cf])=>{if(mc!==c||mi!==ind||d.st==='returned')return;
+    const [vn,vk]=validity(d);let val=d.st==='approved'?100:50;if(!d.signed)val=Math.min(val,50);if(vn==='Expired')val=0;
+    out.push({src:'doc',doc:d,f:d.f,d:KIND[d.k]+' · issued '+fmt(pd(d.iss)),val,state:d.st,vtag:[vn,vk],cf,sites:d.scope});}));
+  return out;}
+const best=(c,ind,ov)=>ov&&ov[c+'|'+ind]!==undefined?ov[c+'|'+ind]:Math.max(0,...items(c,ind).map(x=>x.val));
+function themeInd(t,ov){
+  const cs=CRIT.filter(c=>c.t===t&&act(c.id));const den=cs.reduce((a,c)=>a+act(c.id),0)||1;
+  const avg=ind=>cs.reduce((a,c)=>a+act(c.id)*best(c.id,ind,ov),0)/den;
+  const tmax=ind=>ov&&ov[t+'|'+ind]!==undefined?ov[t+'|'+ind]:Math.max(0,...cs.map(c=>best(c.id,ind,ov)));
+  return {pol:avg('pol'),end:tmax('end'),mea:avg('mea'),cer:tmax('cer'),rep:ov&&ov[t+'|rep']!==undefined?ov[t+'|rep']:avg('rep')};}
+const insites=()=>S.sites.filter(s=>s.in);
+function coverage(t){
+  if(S.size!=='L')return {v:50,fixed:true};
+  const tot=insites().reduce((a,s)=>a+s.emp,0)||1,cov=new Set();
+  CRIT.filter(c=>c.t===t&&act(c.id)).forEach(c=>['mea','cer'].forEach(i=>items(c.id,i).forEach(x=>{if(x.val<100)return;if(x.sites==='entity')insites().forEach(s=>cov.add(s.id));else x.sites.forEach(s=>cov.add(s));})));
+  return {v:insites().filter(s=>cov.has(s.id)).reduce((a,s)=>a+s.emp,0)/tot*100,fixed:false};}
+function counted(f){if(SEV[f.sev].v===null)return false;const y=LOOK[f.c]||5;return addY(pd(f.dt),y)>=TODAY;}
+function watch(t,ov){if(ov&&ov[t+'|w']!==undefined)return ov[t+'|w'];if(!S.screened)return W_DEFAULT;
+  const fs=S.finds.filter(f=>CRIT.find(c=>c.id===f.c).t===t&&counted(f));return fs.length?Math.min(...fs.map(f=>SEV[f.sev].v)):W_DEFAULT;}
+function themeCalc(t,ov){
+  const I=themeInd(t,ov),cv=coverage(t),W=watch(t,ov);
+  const A=(I.pol*.8+I.end*.2)*.25,B=Math.sqrt((I.mea*.6+I.cer*.4)*cv.v)*.4,C=(I.rep*.4+W*.6)*.35;
+  const cf=t==='SUP'?0:countryF(),sf=SIZES[S.size].f;
+  return {I,cv,W,A,B,C,cf,sf,total:Math.max(0,Math.min(100,A+B+C+cf+sf))};}
+function overall(ov){let n=0,d=0;THEMES.forEach(t=>{n+=tw(t.id)*themeCalc(t.id,ov).total;d+=tw(t.id);});return n/d;}
+function potential(){const ov={};S.docs.forEach(d=>{if(d.st==='review'){d.m.forEach(([c,i])=>{const it=items(c,i).find(x=>x.doc===d);if(it&&it.vtag[0]!=='Expired'&&d.signed)ov[c+'|'+i]=Math.max(best(c,i),100);});}});return ov;}
+function watchFlag(){const ws=THEMES.map(t=>watch(t.id));return ws.some(w=>w===0)||ws.filter(w=>w<=25).length>=2;}
+
+/* ---------- gaps and action plan ---------- */
+function gaps(){
+  const out=[],base=overall();
+  const push=(key,label,type,text,mod,eff,ind,crit)=>{const ov={};ov[key]=key.endsWith('|w')?W_DEFAULT:100;const g=overall(ov)-base;out.push({key,label,type,text,mod,eff,ind,crit,gain:g});};
+  CRIT.forEach(c=>{if(!act(c.id))return;['pol','mea','rep'].forEach(i=>{
+    const its=items(c.id,i),b=Math.max(0,...its.map(x=>x.val)),indn=IND.find(x=>x.id===i).n;if(b>=100)return;
+    const rv=its.find(x=>x.state==='review'&&x.val>0&&x.doc&&x.doc.signed),ex=its.find(x=>x.vtag[0]==='Expired'),dr=its.find(x=>x.vtag[0]==='Unsigned draft'),cu=CUR[c.id+'|'+i];
+    if(rv)push(c.id+'|'+i,c.id+' '+c.n,'review',`Review the AI mapping of ${rv.f}`,'Consultant review','S',indn,c);
+    else if(ex)push(c.id+'|'+i,c.id+' '+c.n,'renew',`Re-issue ${ex.f}: expired ${fmt(validTo(ex.doc))}`,'Policy templates','M',indn,c);
+    else if(dr)push(c.id+'|'+i,c.id+' '+c.n,'renew',`Sign and issue ${dr.f}`,'Supplier engagement','S',indn,c);
+    else push(c.id+'|'+i,c.id+' '+c.n,'new',cu?cu.a:`Provide ${indn.toLowerCase()} evidence for ${c.n.toLowerCase()}`,cu?cu.mod:'Document upload',cu?cu.e:'M',indn,c);});});
+  THEMES.forEach(t=>{const I=themeInd(t.id);['end','cer'].forEach(i=>{if(I[i]>=100)return;const cu=CUR[t.id+'|'+i],indn=IND.find(x=>x.id===i).n;
+    push(t.id+'|'+i,t.name,'new',cu?cu.a:(i==='end'?`Join a recognised initiative covering ${t.name.toLowerCase()}`:`Obtain a certificate covering ${t.name.toLowerCase()}`),cu?cu.mod:'Audit & Assurance','L',indn,null);});});
+  S.finds.filter(f=>counted(f)&&f.st==='open').forEach(f=>{const t=CRIT.find(c=>c.id===f.c).t;push(t+'|w',t==='ENV'?'Environment':THEMES.find(x=>x.id===t).name,'new',`Prepare corrective action and response: ${f.t}`,'360° risk screen','M','360° Watch',CRIT.find(c=>c.id===f.c));});
+  return out.sort((a,b)=>b.gain-a.gain);}
+const DUE={S:30,M:60,L:90};
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const r1=x=>Math.round(x);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800);}
+const REV={approved:['Approved','t-ok'],review:['Submitted · AI-mapped','t-ai'],returned:['Returned','t-col']};
+const IMPL=['Not activated','Low','Medium','High'];
+const HELP={"size": "Points EcoVadis adds to every theme score by company size: Extra small +13.75, Small +15, Medium +10, Large 0. Published in the v10.1 methodology (section 2.3b).", "country": "Points added to or taken from the Environment, Labour &amp; human rights and Ethics scores: High-risk HQ −4, Medium −2, Low with subsidiaries in medium or high-risk countries 0, Low with none +4. Not applied to Sustainable procurement, or to a theme that scores 100 on every indicator. Published rule (section 2.3c).", "cov": "How much of the company's operations its actions and certificates reach. EcoVadis fixes coverage at 50 for Small and Medium companies, so a single-site certificate is not penalised. For Large companies TerraCAP estimates it as the share of in-scope employees at sites with approved, valid measures or certificates; EcoVadis does not publish how it measures this.", "tw": "EcoVadis weights each theme from 1 (low) to 4 (high) by how material it is for the company's industry, size and risk profile, then averages the four theme scores with those weights. EcoVadis does not publish the weight for each industry, so these are TerraCAP assumptions. Replace them once the client's own EcoVadis assessment shows its weights.", "hq": "The risk level of the country where the assessed entity is headquartered. EcoVadis rates countries Low, Medium or High per theme from external sources on geography, regulation, governance, socio-economic and political factors. It does not publish the list or the cut-offs. Medium for India is TerraCAP's assumption: confirm it with the client or their EcoVadis contact.", "subs": "Only matters when the HQ country is Low risk. A subsidiary in a medium or high-risk country turns the country factor from +4 to 0. In TerraCAP's activation rules it also switches on External stakeholder human rights.", "act": "EcoVadis decides which criteria apply, and how much each matters, for every assessment, using industry (ISIC Rev. 4), size and country risk in a data-driven materiality framework. It does not publish the rules. The list below uses TerraCAP's rules: the industry preset rates each criterion High, Medium, Low or Not activated; Extra small and Small companies drop Low criteria; Large companies add External stakeholder human rights and Environmental services &amp; advocacy; subsidiaries in higher-risk countries add External stakeholder human rights. Where the client's actual EcoVadis questionnaire differs, the questionnaire is right."};
+const help=(k,l)=>`<details class="help"><summary aria-label="What is ${l}?">i</summary><div class="help-b">${HELP[k]}</div></details>`;
+const scopeTxt=s=>s==='entity'?'Whole entity':s.map(x=>(S.sites.find(y=>y.id===x)||{n:x}).n.split(',')[0]).join(', ');
+const STEPS=[
+ {id:'n1',n:'01',t:'Scope',h:'Scope & profile',e:'Entity, sites and profile',p:'Set the legal entity, sites in scope, size, country risk and industry. These decide which criteria count and the fixed adjustments.',c:'var(--sand)',cap:'Chakan pump plant · illustrative'},
+ {id:'n2',n:'02',t:'Documents & data',h:'Documents & data',e:'Evidence inventory',p:'Platform data and client documents, each with issue date, validity, scope and review state. Expired evidence is flagged and counts nothing.',c:'var(--ice)',cap:'Client documents · illustrative'},
+ {id:'n3',n:'03',t:'Criteria',h:'Criteria & indicators',e:'Five indicators per theme',p:'Each theme scored on policies, endorsements, measures, certificates, coverage, reporting and 360° Watch, using the published v10.1 formula.',c:'var(--sky)',cap:'Three brackets of the theme formula'},
+ {id:'n4',n:'04',t:'360° screen',h:'360° risk screen',e:'Public findings',p:'Screen news, regulators and NGOs for findings about the entity and its sites. This is the one indicator a document upload cannot fix.',c:'var(--sand)',cap:'Risk screen · illustrative'},
+ {id:'n5',n:'05',t:'Action plan',h:'Gaps & action plan',e:'Close the gaps',p:'Every gap ranked by estimated score gain, with effort, owner, due date and the indicator it moves. Review tasks are kept apart from new work.',c:'var(--acid)',cap:'Score gain by action'},
+ {id:'n6',n:'06',t:'Evidence pack',h:'Evidence pack',e:'Approved evidence only',p:'Approved, valid documents by theme, tagged to question IDs in the client\'s own questionnaire, with the gap list kept separate.',c:'var(--sky)',cap:'Evidence pack'}];
+const mode=()=>S.mode||'consultant';
+const ctxLine=page=>`<div class="ctx"><div><button data-go="overview">EcoVadis readiness</button><i>/</i><b>${page}</b></div><span class="fy" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${ic('calendar')} <b>${esc(S.entity)}</b>${mode()==='consultant'?'<span class="role">Consultant · delegated access</span>':''} <span>${insites().length} sites · FY 2025–26</span></span></div>`;
+const DIS=`<div class="banner">${ic('info')}<div><b>Indicative estimate only.</b> TerraCAP applies the theme formula from EcoVadis's public methodology (v10.1, applicable from 27 January 2027) to its own judgement of the evidence. It is not an EcoVadis score and does not predict a medal. <button class="quiet" data-guide style="font-size:.84rem">How it is worked out</button></div></div>`;
+
+/* ---------- render ---------- */
+function render(){
+  $('gn-overview').classList.toggle('sel',S.view==='overview');$('gn-flow').classList.toggle('sel',S.view!=='overview');
+  $('main').innerHTML=S.view==='overview'?overview():stepPage();}
+function overview(){
+  const o=overall(),pt=overall(potential()),g=gaps(),act_=CRIT.filter(x=>act(x.id)).length;
+  const exp=S.docs.filter(d=>validity(d)[0]==='Expired').length;
+  const cards=THEMES.map(t=>{const tc=themeCalc(t.id),tp=themeCalc(t.id,potential()),n=CRIT.filter(x=>x.t===t.id),na=n.filter(x=>act(x.id)).length,im=TIMG[t.id];
+    return `<button class="tcard" data-theme-go="${t.id}" aria-label="${t.name}, estimate ${r1(tc.total)} of 100. Open criteria."><div class="timg" style="--tc:${im.c}"><svg viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${im.d}</svg><span class="grain">Weight ${tw(t.id)} of 4</span></div>
+     <div class="tdata"><div><h3>${t.name}</h3><span class="ts">${na} of ${n.length} criteria · 360° ${r1(tc.W)}${S.screened?'':' (not screened)'}</span></div><div class="tval"><b>${r1(tc.total)}</b><small>/ 100</small></div>
+     <div class="scale"><i class="q0" style="width:${tc.total}%"></i><i class="q1" style="width:${Math.max(0,tp.total-tc.total)}%"></i></div></div></button>`;}).join('');
+  const rv=g.filter(x=>x.type==='review').length,nw=g.length-rv;
+  return `${ctxLine('Overview')}
+  <header class="landing"><div class="lcopy"><div class="sup"><span class="kl"></span>${esc(S.entity.split(' Pvt')[0])} <i>/</i> Draft v0.3</div>
+   <h1>EcoVadis <br>readiness</h1>
+   <p>An evidence-backed estimate against EcoVadis's published scoring formula, and the work that would raise it.</p>
+   <div class="acts"><button class="solid" data-go="n2">${ic('folder')} Open evidence</button><button class="quiet" data-go="n1">Scope &amp; profile</button></div></div>
+   <figure class="art">${ART.overview}<figcaption>Four themes, 21 criteria · illustrative</figcaption></figure></header>
+  ${watchFlag()?`<div class="warnbox" style="margin-top:18px">${ic('info')}<div><b>360° Watch threshold reached.</b> Under EcoVadis's rule, a 360° Watch score of 0 on one theme or 25 on two triggers an official letter and medal ineligibility. Resolve the findings in the 360° screen first.</div></div>`:''}
+  <div class="numbers">
+   <button data-go="n3">${ic('chart')}<strong>${r1(o)}<small>/ 100</small></strong><span>Indicative estimate · ${r1(pt)} once reviews are approved</span></button>
+   <button data-go="n1">${ic('layers')}<strong>${act_}<small>/ 21</small></strong><span>Criteria activated · ${SIZES[S.size].label.split(' (')[0]}</span></button>
+   <button data-go="n2">${ic('file')}<strong>${S.docs.length}<small>/ 55</small></strong><span>Files · ${exp} expired</span></button>
+   <button data-go="n5">${ic('list')}<strong>${g.length}</strong><span>${rv} review tasks · ${nw} new work</span></button></div>
+  <section class="sec"><header class="shead"><div><h2>Estimate by theme</h2><p>Published v10.1 theme formula, including the size factor (+${SIZES[S.size].f}) and country factor (${countryF()>0?'+':''}${countryF()})</p></div><button class="line-act" data-go="n5">See action plan</button></header>
+   <div class="themes">${cards}</div>
+   <div class="legend"><span><i class="q0"></i>Current estimate</span><span><i class="q1"></i>Gain once AI-mapped evidence is approved</span><span><i class="tk"></i>Remaining gap</span></div></section>
+  <div class="lower">
+   <section><div class="phead"><div><h2>Customer requests</h2><p>Who is asking, and for which entity</p></div>${ic('inbox')}</div>
+    <div class="rrow"><span class="ricon">${ic('file')}</span><div class="rtext"><b>EU pump distributor</b><span>EcoVadis rating for ${esc(S.entity)} · supplier condition</span><small>${ic('calendar')} Due 31 Mar 2027</small></div><span class="tag t-part">In progress</span></div>
+    <div class="rrow"><span class="ricon">${ic('file')}</span><div class="rtext"><b>Automotive OEM, Pune</b><span>Supplier questionnaire · Chakan plant only · reuses EcoVadis evidence</span><small>${ic('calendar')} Due 30 Jun 2027</small></div><span class="tag t-grey">Not started</span></div></section>
+   <section><div class="phead"><div><h2>Evidence readiness</h2><p>What TerraCAP reuses from the platform and what the client still supplies</p></div></div>
+    ${[['bolt','Energy, GHG and water','Carbon ledger and water forms, FY 2025-26','Reused','t-ok'],['recycle','Waste and pollution','Waste module and PCB returns','Reused','t-ok'],['bldg','Workforce data','Safety, training, wages and diversity forms','Reused','t-ok'],['file','Policies and codes',`HR Policy Manual expired; ethics coverage thin`,'Partial','t-part'],['route','Supplier practices','Supplier code is an unsigned draft','Collect','t-col'],['controls','Data privacy','No information security or privacy policy','Collect','t-col']]
+     .map(([i,b,s,t,k])=>`<div class="rrow"><span class="ricon">${ic(i)}</span><div class="rtext"><b>${b}</b><span>${s}</span></div><span class="tag ${k}">${t}</span></div>`).join('')}</section></div>
+  <div class="foot"><span>TerraCAP <span style="color:#9aa7a1">/</span> EcoVadis readiness v0.3</span><span>Illustrative data · sample company</span></div>`;}
+function stepPage(){
+  const st=STEPS.find(s=>s.id===S.view),i=STEPS.indexOf(st),n=STEPS.length;
+  const nav=STEPS.map(s=>`<button class="${s.id===S.view?'here':''}" data-go="${s.id}" ${s.id===S.view?'aria-current="step"':''}><small>${s.n}</small> ${s.t}</button>`).join('');
+  return `${ctxLine(st.h)}
+  <header class="chapter"><div class="ccopy" style="--cc:${st.c}"><div class="sup"><span class="kl"></span>Step ${st.n} / 0${n} <i>·</i> ${st.e}</div><h1>${st.h}</h1><p>${st.p}</p></div>
+   <figure class="art">${ART[st.id]}<figcaption>${st.cap}</figcaption></figure></header>
+  <nav class="stage" aria-label="Workflow steps">${nav}</nav>
+  ${BODY[st.id]()}
+  <div class="foot"><span>${i>0?`<button class="line-act" data-go="${STEPS[i-1].id}">Back: ${STEPS[i-1].t}</button>`:''}</span><span>${i<n-1?`<button class="solid" data-go="${STEPS[i+1].id}">Next: ${STEPS[i+1].t} ${ic('chev')}</button>`:''}</span></div>`;}
+const BODY={};
+BODY.n1=()=>{
+  const opt=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${v.label}</option>`).join('');
+  const emp=insites().reduce((a,s)=>a+s.emp,0);
+  return `<h2 class="sl">Assessed entity</h2><p>EcoVadis rates a legal entity. Customer requests are tied to the entity they name.</p>
+  <div class="pform"><div class="fg"><label for="entity">Legal entity</label><input class="inp" id="entity" value="${esc(S.entity)}"></div>
+   <div class="fg"><label for="parent">Parent or group</label><input class="inp" id="parent" value="${esc(S.parent)}"></div>
+   <div class="fg"><label for="modeSel">Who runs this assessment</label><select class="inp" id="modeSel"><option value="consultant" ${mode()==='consultant'?'selected':''}>Consultant, for the client</option><option value="enterprise" ${mode()==='enterprise'?'selected':''}>The company's own team</option></select></div>
+   <div class="fg"><label for="req">Customer requirement</label><select class="inp" id="req"><option value="eu" ${S.req==='eu'?'selected':''}>EU pump distributor · EcoVadis rating</option><option value="oem" ${S.req==='oem'?'selected':''}>Automotive OEM · supplier questionnaire</option></select></div></div>
+  <h2 class="sl">Sites in scope</h2><p>${insites().length} sites, ${emp} employees in scope. Coverage for Large companies is the share of these employees covered by valid evidence.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:24px"><table class="lci"><thead><tr><th>In scope</th><th>Site</th><th>Employees</th></tr></thead><tbody>
+   ${S.sites.map((s,k)=>`<tr><td><label class="chk"><input type="checkbox" id="site-${s.id}" data-site="${k}" ${s.in?'checked':''}> <span class="sr">Include</span></label></td><td>${esc(s.n)}</td><td>${s.emp}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="sl">Profile</h2><p>Industry, size and country risk change which criteria count and add fixed points to each theme.</p>
+  <div class="pform"><div class="fg"><label for="profSel">Industry</label><select class="inp" id="profSel">${opt(PROFILES,S.profile)}</select></div>
+   <div class="fg"><label for="sizeSel">Company size</label><select class="inp" id="sizeSel">${opt(SIZES,S.size)}</select></div>
+   <div class="fg"><label for="ctySel">HQ country risk ${help('hq','HQ country risk')}</label><select class="inp" id="ctySel">${opt(COUNTRY,S.country)}</select></div>
+   <div class="fg"><label>Subsidiaries ${help('subs','the subsidiaries setting')}</label><label class="chk"><input type="checkbox" id="riskyOps" ${S.riskyOps?'checked':''}> In medium or high-risk countries</label></div></div>
+  <h3 class="adj-h">Fixed adjustments</h3>
+  <div class="adj"><div><b>${SIZES[S.size].f>0?'+':''}${SIZES[S.size].f}</b><span>Size factor ${help('size','the size factor')}</span><small>Added to each theme · EcoVadis v10.1</small></div>
+   <div><b>${countryF()>0?'+':''}${countryF()}</b><span>Country factor ${help('country','the country factor')}</span><small>Not applied to sustainable procurement</small></div>
+   <div><b>${S.size==='L'?'Measured':'50'}</b><span>Coverage ${help('cov','coverage')}</span><small>${S.size==='L'?'Share of employees covered':'Fixed for Small and Medium'}</small></div></div>
+  <h3 class="adj-h">Theme weights, 1 to 4 ${help('tw','theme weights')}</h3>
+  <div class="adj">${THEMES.map(t=>`<div><b>${tw(t.id)}<small style="display:inline;font-size:.45em"> / 4</small></b><span>${t.name}</span><small>TerraCAP assumption</small></div>`).join('')}</div>
+  <h2 class="sl">Criteria activated ${help('act','criteria activation')}</h2><p>${CRIT.filter(x=>act(x.id)).length} of 21 criteria count for this profile, by TerraCAP's activation rules</p>
+  <div class="acgrid">${THEMES.map(t=>`<div><h3 style="font:600 1rem/1.2 var(--display);margin:8px 0 6px">${t.name}</h3>${CRIT.filter(c=>c.t===t.id).map(c=>{const i=act(c.id);return `<div class="acrow"><span>${esc(c.n)}</span><span class="tag ${i?'t-ok':'t-grey'}">${IMPL[i]}</span></div>`;}).join('')}</div>`).join('')}</div>`;};
+/* ---------- evidence upload: mock reading and mapping ---------- */
+const ACCEPT='.pdf,.doc,.docx,.xls,.xlsx,.csv,.png,.jpg,.jpeg';
+const KW=[[/energy|ghg|carbon|emission|bee/i,['E1']],[/water|stp|rainwater/i,['E2']],[/effluent|pollution|pcb|mpcb|air|stack/i,['E4']],[/waste|hazard|chemical|14001/i,['E5']],[/product|catalogue|ie3|ie4/i,['E6']],[/take.?back|end.?of.?life|recycl/i,['E7']],[/safety|ohs|45001|accident/i,['L1']],[/\bhr\b|wage|leave|working hours|attendance/i,['L2']],[/union|grievance|works committee/i,['L3']],[/training|appraisal|career/i,['L4']],[/child|forced|traffick|slavery/i,['L5']],[/posh|harass|diversity|discriminat/i,['L6']],[/brib|corrupt|gift/i,['T1']],[/competition|antitrust|cartel/i,['T2']],[/privacy|security|dpdp|data protection|27001/i,['T3']],[/supplier|vendor|procurement/i,['S1','S2']]];
+const KIND_IND={policy:'pol',action:'mea',cert:'cer',kpi:'rep',endorse:'end'};
+function guessKind(n){
+  if(/certif|iso|9001|14001|45001|27001|37001/i.test(n))return 'cert';
+  if(/compact|ungc|endorse|charter|pledge/i.test(n))return 'endorse';
+  if(/audit|minutes|record|procedure|sop|plan|training|survey|measures/i.test(n))return 'action';
+  if(/report|kpi|register|data/i.test(n)&&!/policy/i.test(n))return 'kpi';
+  return 'policy';}
+function guessMap(n,k){const cs=new Set();KW.forEach(([re,c])=>{if(re.test(n))c.forEach(x=>cs.add(x));});
+  return [...cs].map((c,i)=>[c,KIND_IND[k],+(0.92-i*0.07-Math.random()*0.12).toFixed(2)]);}
+function guessDate(n){const m=n.match(/(20\d\d)(?:[-_ .](\d\d))?/);if(m){const y=+m[1],mo=m[2]&&+m[2]<=12?+m[2]:1;const d=new Date(y,mo-1,1);return iso(d>TODAY?TODAY:d);}return iso(TODAY);}
+const kb=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const SAMPLES=[
+ {...NEWDOC,size:412000},
+ {id:'d13',f:'Water conservation measures 2026.pdf',k:'action',iss:'2026-06-15',scope:['chakan'],signed:true,st:'review',m:[['E2','mea',.89]],size:268000},
+ {id:'d14',f:'Information Security Policy 2021.docx',k:'policy',iss:'2021-04-01',scope:'entity',signed:true,st:'review',m:[['T3','pol',.91]],size:96000}];
+const EXC={E1:'reduce energy use and greenhouse gas emissions',E2:'conserve water and recycle treated effluent',E4:'prevent spills and keep emissions within consent limits',E5:'minimise waste and manage hazardous materials',E6:'improve product energy efficiency',E7:'take back and recycle products at end of life',L1:'protect the health and safety of all workers',L2:'fair wages, working hours and leave',L3:'consult employees through elected representatives',L4:'training and career development for all staff',L5:'no child labour or forced labour',L6:'no discrimination or harassment',T1:'zero tolerance for bribery and corruption',T2:'compete fairly and comply with competition law',T3:'protect personal data and information security',S1:'suppliers to meet environmental standards',S2:'suppliers to respect labour and human rights'};
+const STAGES=['Uploading','Reading text','Finding dates, scope and signature','Mapping to criteria','Ready for review'];
+const Q=[],BLOB={};let ticking=false;
+function enqueue(files){
+  const room=55-S.docs.length-Q.filter(q=>q.stage<4).length;
+  if(room<=0){toast("This assessment already has 55 files, EcoVadis's limit");return;}
+  files.slice(0,room).forEach(f=>{const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    Q.push({id,name:f.name,size:f.size,stage:0,pct:0,sample:f.sample||null});
+    if(f.file&&/^image\//.test(f.file.type))BLOB[id]=URL.createObjectURL(f.file);});
+  if(files.length>room)toast(`${files.length-room} files left out: 55-file limit`);
+  drawQueue();tick();}
+function tick(){if(ticking)return;ticking=true;
+  const step=()=>{const q=Q.find(x=>x.stage<4);if(!q){ticking=false;return;}
+    q.pct+=Math.random()*16+8;if(q.pct>=100){q.pct=0;q.stage++;if(q.stage===4){finish(q);}}
+    drawQueue();setTimeout(step,q.stage===0?70:140);};step();}
+function finish(q){
+  let d;
+  if(q.sample){d={...clone(q.sample),id:q.id,src:'upload',up:iso(TODAY)};}
+  else{const k=guessKind(q.name),iss=guessDate(q.name);
+    d={id:q.id,f:q.name,k,iss,exp:k==='cert'?iso(addY(pd(iss),3)):undefined,scope:'entity',signed:true,st:'review',m:guessMap(q.name,k),size:q.size,src:'upload',up:iso(TODAY),guessed:true};}
+  if(BLOB[q.id])d.img=true;
+  S.docs.push(d);q.doc=d.id;
+  if(S.view==='n2')render();
+  toast(d.m.length?`${d.f}: ${d.m.length} tag${d.m.length>1?'s':''} suggested. Open it to check.`:`${d.f}: no criteria found. Open it to tag by hand.`);}
+function drawQueue(){const el=$('queue');if(el)el.innerHTML=queueHTML();}
+function queueHTML(){
+  if(!Q.length)return '';
+  return `<div class="queue"><div class="qh"><b>Uploads</b><span>${Q.filter(q=>q.stage<4).length?'Working…':'All done'}</span>${Q.every(q=>q.stage===4)?'<button class="quiet" id="qClear">Clear list</button>':''}</div>
+   ${Q.map(q=>{const p=q.stage===4?100:Math.min(99,(q.stage*100+q.pct)/4),d=q.doc&&S.docs.find(x=>x.id===q.doc);
+    return `<div class="qrow"><span class="qic">${ic('file')}</span><div class="qtx"><b>${esc(q.name)}</b><span>${kb(q.size)} · ${q.stage===4?(d&&d.m.length?`${d.m.length} tag${d.m.length>1?'s':''} suggested`:'needs tags'):STAGES[q.stage]+'…'}</span>
+      <div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r1(p)}" aria-label="${esc(q.name)} progress"><i style="width:${p}%"></i></div>
+      <div class="qst">${STAGES.slice(0,4).map((s,i)=>`<em class="${i<q.stage||q.stage===4?'ok':i===q.stage?'on':''}">${s}</em>`).join('')}</div></div>
+      ${q.stage===4&&d?`<button class="mini go" data-open="${d.id}">Check ${ic('chev')}</button>`:'<span class="spin" aria-hidden="true"></span>'}</div>`;}).join('')}</div>`;}
+
+const KIC={policy:'file',action:'list',cert:'check',kpi:'chart',endorse:'book'};
+function evState(d){const v=validity(d)[0];return {exp:v==='Expired'||v==='Expiring',untag:!d.m.length,rev:d.st==='review'};}
+BODY.n2=()=>{
+  const n=S.docs.length,f=S.flt2||'all',qq=(S.q2||'').toLowerCase();
+  const cnt={all:n,rev:S.docs.filter(d=>evState(d).rev).length,exp:S.docs.filter(d=>evState(d).exp).length,untag:S.docs.filter(d=>evState(d).untag).length};
+  const list=S.docs.map((d,k)=>({d,k})).filter(({d})=>(f==='all'||evState(d)[f])&&(!qq||d.f.toLowerCase().includes(qq))).reverse();
+  return `<div class="up" id="drop"><span class="up-ic">${ic('folder')}</span>
+    <div class="up-t"><b>Drop evidence files here</b><span>PDF, Word, Excel or images. TerraCAP reads the issue date, scope and signature, then suggests the criteria each file supports. You check and approve.</span></div>
+    <div class="up-a"><button class="solid" id="pickBtn">${ic('file')} Choose files</button><input type="file" id="fileIn" multiple accept="${ACCEPT}" hidden><button class="quiet" id="sampleBtn">Use sample files</button></div>
+    <span class="up-n"><span class="counter">${n}<small>/ 55 files</small></span></span></div>
+  <div id="queue">${queueHTML()}</div>
+  <div class="shead" style="margin-top:22px"><div><h2 style="font-size:1.6rem">Evidence</h2><p>Click any file to see what TerraCAP read, fix tags and approve it.</p></div>
+   <div class="fg" style="min-width:240px"><label for="q2" class="sr-only">Search evidence</label><input class="inp" id="q2" placeholder="Search files" value="${esc(S.q2||'')}"></div></div>
+  <div class="ftabs" role="group" aria-label="Filter evidence">${[['all','All'],['rev','Awaiting review'],['exp','Expired or expiring'],['untag','Needs tags']].map(([k,l])=>`<button aria-pressed="${f===k}" data-flt2="${k}">${l}<small>${cnt[k]}</small></button>`).join('')}</div>
+  <div class="evlist">${list.length?list.map(({d})=>{const[vn,vk]=validity(d),[rn,rk]=REV[d.st];
+   return `<button class="evrow" data-open="${d.id}"><span class="evic k-${d.k}">${ic(KIC[d.k])}</span>
+    <span class="evtx"><b>${esc(d.f)}</b><span>${KIND[d.k]} · issued ${fmt(pd(d.iss))} · ${esc(scopeTxt(d.scope))}${d.src==='upload'?' · uploaded today':''}</span>
+     <span class="chips">${d.m.length?d.m.slice(0,3).map(([c,i,p])=>`<span class="chip ${p<.7?'lo':''}"><b>${c}</b> ${IND.find(x=>x.id===i).n}</span>`).join('')+(d.m.length>3?`<span class="chip">+${d.m.length-3}</span>`:''):'<span class="chip lo">No tags yet</span>'}</span></span>
+    <span class="evst"><span class="tag ${vk}">${vn}</span><span class="tag ${rk}">${rn}</span></span><span class="evch">${ic('chev')}</span></button>`;}).join(''):'<p style="color:var(--muted);padding:16px 0">No files match.</p>'}</div>
+  <h2 class="sl" style="margin-top:28px">Platform data reused</h2><p>Approved TerraCAP data, FY 2025-26, with its source documents already in the ledger. Counts as KPI reporting, valid for 2 years.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px"><table class="lci"><thead><tr><th>Source</th><th>Value</th><th>Criterion</th><th>Indicator</th></tr></thead><tbody>
+  ${PLAT.map(p=>`<tr><td>${esc(p.f)}</td><td>${esc(p.d)}</td><td>${p.c} ${esc(CRIT.find(c=>c.id===p.c).n)}</td><td>${IND.find(x=>x.id===p.i).n}</td></tr>`).join('')}</tbody></table></div>`;};
+
+/* ---------- evidence detail drawer ---------- */
+let OPEN=null;
+function credit(d){return d.m.map(([c,i])=>{const it=items(c,i).find(x=>x.doc===d);const v=it?it.val:0;
+  const why=validity(d)[0]==='Expired'?'expired':!d.signed?'unsigned draft':d.st==='review'?'awaiting review':d.st==='returned'?'returned':'approved and valid';
+  return {c,i,v,why,on:!!act(c)};});}
+function drawDrawer(){const d=S.docs.find(x=>x.id===OPEN);const el=$('drawerBody');if(!d||!el)return;
+  const[vn,vk,vt]=validity(d),[rn,rk]=REV[d.st],cr=credit(d);
+  const sitesSel=S.sites.map(s=>`<label class="chk" style="min-height:32px"><input type="checkbox" data-dsite="${s.id}" ${d.scope==='entity'||d.scope.includes(s.id)?'checked':''}> ${esc(s.n.split(',')[0])}</label>`).join('');
+  const words=d.m.map(([c])=>EXC[c]).filter(Boolean);
+  el.innerHTML=`<div class="dr-h"><div class="sup"><span class="kl"></span>${KIND[d.k]}${d.guessed?' <i>·</i> read by TerraCAP':''}</div><h2 id="drTitle">${esc(d.f)}</h2>
+    <div class="row-tags"><span class="tag ${vk}">${vn}</span><span class="tag ${rk}">${rn}</span>${d.size?`<span class="tag t-grey">${kb(d.size)}</span>`:''}</div>
+    <button class="dlg-x" data-dclose aria-label="Close">${ic('close')}</button></div>
+   <div class="dr-b">
+    <div class="pv">${BLOB[d.id]?`<img src="${BLOB[d.id]}" alt="Preview of ${esc(d.f)}">`:`<div class="pv-doc"><b>${esc(d.f.replace(/\.[a-z]+$/i,''))}</b>${[90,96,70,88,60,92,45].map(w=>`<i style="width:${w}%"></i>`).join('')}<span>Preview opens here in the SaaS release</span></div>`}</div>
+    <h3>What TerraCAP read <small>sample extraction</small></h3>
+    <p class="exc">${words.length?(d.k==='cert'?`Certifies a management system covering: ${words.slice(0,3).join('; ')}. `:d.k==='kpi'?`Reports figures on: ${words.slice(0,3).join('; ')}. `:d.k==='endorse'?`Commits publicly to: ${words.slice(0,3).join('; ')}. `:`“The company commits to ${words.slice(0,3).join('; ')}.” `):''}${d.k==='cert'?`Certificate valid until ${fmt(vt)}. `:''}${d.signed?'Signed and dated.':'No signature found: treated as a draft.'}</p>
+    <div class="dgrid">
+     <div class="fg"><label for="dKind">Document type</label><select class="inp sm" id="dKind">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===d.k?'selected':''}>${v}</option>`).join('')}</select></div>
+     <div class="fg"><label for="dIss">Issued</label><input type="date" class="inp sm" id="dIss" value="${d.iss}"></div>
+     ${d.k==='cert'?`<div class="fg"><label for="dExp">Expires</label><input type="date" class="inp sm" id="dExp" value="${d.exp||''}"></div>`:`<div class="fg"><label>Valid until</label><div class="ro">${fmt(vt)} <small>(${d.k==='kpi'?'2':'8'} years)</small></div></div>`}
+     <div class="fg"><label>Signed</label><label class="chk" style="min-height:36px"><input type="checkbox" id="dSigned" ${d.signed?'checked':''}> Signed and issued</label></div></div>
+    <div class="fg" style="margin-top:10px"><label>Applies to</label><div class="sites">${sitesSel}</div></div>
+    <h3>Tags <small>criterion and indicator</small></h3>
+    <div class="tagl">${d.m.length?d.m.map(([c,i,p],j)=>`<span class="tagi ${p<.7?'lo':''}"><b>${c}</b> ${esc(CRIT.find(x=>x.id===c).n)} · ${IND.find(x=>x.id===i).n}<em>${p<1?r1(p*100)+'%':'manual'}</em><button data-untag="${j}" aria-label="Remove tag ${c} ${IND.find(x=>x.id===i).n}">${ic('close')}</button></span>`).join(''):'<p style="color:var(--muted);font-size:.88rem">No tags yet. Add the criterion this file supports.</p>'}</div>
+    <div class="addtag"><select class="inp sm" id="tCrit" aria-label="Criterion">${THEMES.map(t=>`<optgroup label="${t.name}">${CRIT.filter(c=>c.t===t.id).map(c=>`<option value="${c.id}">${c.id} ${esc(c.n)}${act(c.id)?'':' (not active)'}</option>`).join('')}</optgroup>`).join('')}</select>
+     <select class="inp sm" id="tInd" aria-label="Indicator">${IND.map(x=>`<option value="${x.id}" ${x.id===KIND_IND[d.k]?'selected':''}>${x.n}</option>`).join('')}</select><button class="mini" id="tAdd">Add tag</button></div>
+    <h3>Counts toward the estimate</h3>
+    ${cr.length?`<table class="lci" style="min-width:0"><tbody>${cr.map(x=>`<tr><td>${x.c} ${IND.find(y=>y.id===x.i).n}</td><td>${!x.on?'Criterion not active':x.v===100?'Full credit':x.v===50?'Half credit':'No credit'}<span class="ds">${x.on?x.why:'not counted for this profile'}</span></td></tr>`).join('')}</tbody></table>`:'<p style="color:var(--muted);font-size:.88rem">Nothing until it has tags.</p>'}
+   </div>
+   <div class="dr-f">${d.st!=='approved'?`<button class="solid" data-dapprove>${ic('check')} Approve</button>`:''}${d.st!=='returned'?`<button class="line-act" data-dreturn>Return to client</button>`:''}<button class="quiet" data-dclose style="margin-left:auto">Close</button></div>`;}
+function openDoc(id){OPEN=id;drawDrawer();const dl=$('drawer');if(!dl.open)dl.showModal();}
+function docChanged(){render();drawDrawer();}
+
+BODY.n3=()=>{const t=THEMES.find(x=>x.id===S.theme),tc=themeCalc(t.id),I=tc.I;
+  const tabs=THEMES.map(x=>`<button role="tab" aria-selected="${x.id===S.theme}" data-theme-go="${x.id}">${x.name}<small>${r1(themeCalc(x.id).total)}</small></button>`).join('');
+  const strip=`<div class="ind">${[['Policies',I.pol],['Endorsements',I.end],['Measures',I.mea],['Certificates',I.cer],['Reporting',I.rep]].map(([n,v])=>`<div><b>${r1(v)}</b><span>${n}</span><i><em style="width:${v}%"></em></i></div>`).join('')}</div>`;
+  const row=(c,i)=>{const its=items(c.id,i),indn=IND.find(x=>x.id===i).n;
+    if(!its.length)return `<tr><td>${indn}</td><td><span class="ds">No evidence yet</span></td><td>None</td><td><span class="tag t-col">Open</span></td><td><button class="mini" data-go="n2">Add evidence</button></td></tr>`;
+    return its.map((x,j)=>{const[rn,rk]=x.src==='plat'?['Approved','t-ok']:REV[x.state];
+      return `<tr><td>${j?'':indn}</td><td><span class="fn">${esc(x.f)}</span><span class="ds">${esc(x.d)}</span></td><td>${x.src==='plat'?'TerraCAP ledger':'Client document'}</td><td><span class="tag ${rk}">${rn}</span> <span class="tag ${x.vtag[1]}">${x.vtag[0]}</span></td><td>${x.src==='doc'&&x.state==='review'?`<button class="mini go" data-approve="${S.docs.indexOf(x.doc)}">${ic('check')} Approve</button>`:''}</td></tr>`;}).join('');};
+  const cards=CRIT.filter(c=>c.t===t.id).map(c=>{const i=act(c.id);
+    const sc=r1((best(c.id,'pol')+best(c.id,'mea')+best(c.id,'rep'))/3);
+    return `<article class="crit ${i?'':'na'}"><div class="chd"><span class="cid">${c.id}</span><h3>${esc(c.n)}</h3><span class="imp">${i?IMPL[i]+' importance':'Not activated'}</span><span class="cs">${i?sc:'–'}<small>/ 100 evidence</small></span></div>
+     ${i?`<div class="scroll"><table class="lci"><thead><tr><th>Indicator</th><th>Evidence</th><th>Data basis</th><th>Review · validity</th><th></th></tr></thead><tbody>${row(c,'pol')}${row(c,'mea')}${row(c,'rep')}</tbody></table></div>`:'<p style="padding:12px 14px;color:var(--muted);font-size:.86rem">Not activated for this profile. Not counted.</p>'}</article>`;}).join('');
+  const sg=v=>(v>0?'+':'')+(Math.round(v*10)/10);
+  return `${DIS}<div class="wtabs" role="tablist" aria-label="Themes">${tabs}</div>
+  <div class="bench"><div>${strip}<p class="meta-line">Endorsements and certificates count at theme level: one UN Global Compact letter or ISO certificate covers the theme. Policies, measures and reporting are weighted by criterion importance.</p>${cards}</div>
+  <aside class="side"><div class="eb">${ic('chart')} ${t.name} · weight ${tw(t.id)} of 4</div><div class="tot">${r1(tc.total)}<small>/ 100</small></div>
+   <div class="formula">
+    <div><span>Policies + endorsements × 25%</span><b>${sg(tc.A)}</b></div>
+    <div><span>√(actions × coverage ${r1(tc.cv.v)}) × 40%</span><b>${sg(tc.B)}</b></div>
+    <div><span>Reporting + 360° Watch ${r1(tc.W)} × 35%</span><b>${sg(tc.C)}</b></div>
+    <div><span>Country factor</span><b class="${tc.cf<0?'neg':'pos'}">${t.id==='SUP'?'n/a':sg(tc.cf)}</b></div>
+    <div><span>Size factor</span><b class="pos">${sg(tc.sf)}</b></div></div>
+   <small>${tc.cv.fixed?'Coverage fixed at 50 for this size.':'Coverage = employees at sites with valid measures or certificates.'} 360° Watch ${S.screened?'from the screen':'at the assumed default until screened'}.</small></aside></div>`;};
+BODY.n4=()=>{
+  const fs=S.finds;
+  return `${watchFlag()?`<div class="warnbox">${ic('info')}<div><b>Threshold reached.</b> A 360° Watch score of 0 on one theme, or 25 on two, triggers an official EcoVadis letter and medal ineligibility.</div></div>`:''}
+  <div class="drop"><p>${S.screened?`Screen run for ${esc(S.entity)} and ${insites().length} sites. In the SaaS release this is an AI-assisted search of news, regulators, courts and NGO reports, confirmed by the consultant.`:'Run the screen to look for public findings about the entity and its sites. Until then, 360° Watch uses the assumed default.'}</p>
+   <button class="solid" id="screenBtn" ${S.screened?'disabled':''}>${S.screened?ic('check')+' Screened':ic('info')+' Run screen'}</button></div>
+  <div class="ind" style="grid-template-columns:repeat(4,minmax(0,1fr))">${THEMES.map(t=>{const w=watch(t.id);return `<div><b>${w}</b><span>${t.name}</span><i><em style="width:${w}%;background:${w<=25?'#ad3a2a':'var(--s0)'}"></em></i></div>`;}).join('')}</div>
+  <h2 class="sl">Findings</h2><p>Findings count for 5 years, 7 for corruption and 10 for anticompetitive practices. Set severity after reading the source. Default with no counted finding: ${W_DEFAULT} (assumed).</p>
+  ${fs.length?fs.map((f,k)=>{const c=CRIT.find(x=>x.id===f.c),until=addY(pd(f.dt),LOOK[f.c]||5);
+    return `<div class="find"><div><b>${esc(f.t)}</b><span class="ds">${esc(f.src)} · ${fmt(pd(f.dt))} · ${c.id} ${esc(c.n)} · counts until ${fmt(until)}</span></div>
+     <div><label for="sev-${f.id}">Severity</label><select class="inp sm" id="sev-${f.id}" data-sev="${k}">${Object.entries(SEV).map(([s,v])=>`<option value="${s}" ${s===f.sev?'selected':''}>${v.n}</option>`).join('')}</select></div>
+     <div><label for="fst-${f.id}">Status</label><select class="inp sm" id="fst-${f.id}" data-fst="${k}"><option value="open" ${f.st==='open'?'selected':''}>Open, needs response</option><option value="resolved" ${f.st==='resolved'?'selected':''}>Resolved, evidence on file</option></select></div></div>`;}).join(''):'<p style="color:var(--muted)">No findings yet.</p>'}`;};
+BODY.n5=()=>{const g=gaps(),f=S.flt,list=g.filter(x=>f==='all'||(f==='review'?x.type==='review':x.type!=='review'));
+  const cnt=k=>g.filter(x=>k==='all'||(k==='review'?x.type==='review':x.type!=='review')).length;
+  const TY={review:['Review task','t-ai'],renew:['Renew','t-part'],new:['New work','t-col']};
+  return `<div class="ftabs" role="group" aria-label="Filter actions">${[['all','All'],['review','Review tasks'],['work','New work and renewals']].map(([k,n])=>`<button aria-pressed="${f===k}" data-flt="${k}">${n}<small>${cnt(k)}</small></button>`).join('')}
+   <button class="line-act" id="copyPlan" style="margin-left:auto">Copy action plan</button></div>
+  <p class="meta-line">Gain = change in the overall estimate if this item reached full evidence. Gains are TerraCAP estimates, not EcoVadis points.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px"><table class="lci" id="planTbl"><thead><tr><th>#</th><th>Action</th><th>Indicator</th><th>Type · effort</th><th>Owner</th><th>Due</th><th style="text-align:right">Gain</th></tr></thead><tbody>
+  ${list.map((a,i)=>{const p=S.plan[a.key+a.text]||{};const own=p.own||(a.type==='review'?'Consultant':'Client');const due=p.due||iso(new Date(TODAY.getTime()+DUE[a.eff]*864e5));const[tn,tk]=TY[a.type];const pid='p'+i;
+   return `<tr><td><span class="pr">${String(i+1).padStart(2,'0')}</span></td><td><span class="fn">${esc(a.text)}</span><span class="ds">${esc(a.label)} · ${esc(a.mod)}</span></td><td>${esc(a.ind)}</td>
+    <td><span class="tag ${tk}">${tn}</span><span class="ds">Effort ${a.eff}</span></td>
+    <td><select class="inp sm" id="own-${pid}" data-own="${esc(a.key+a.text)}" aria-label="Owner">${['Client','Consultant','Client + consultant'].map(o=>`<option ${o===own?'selected':''}>${o}</option>`).join('')}</select></td>
+    <td><input type="date" class="inp sm" id="due-${pid}" data-due="${esc(a.key+a.text)}" value="${due}" aria-label="Due date"></td>
+    <td class="gain">${a.gain>=.05?'+'+a.gain.toFixed(1):'<0.1'}</td></tr>`;}).join('')}</tbody></table></div>`;};
+BODY.n6=()=>{
+  const ok=S.docs.filter(d=>d.st==='approved'&&validity(d)[0]!=='Expired'&&d.signed),gl=gaps().filter(a=>a.type!=='review');
+  return `<div class="meta-line"><span class="counter">${ok.length}<small>/ 55 files in pack</small></span> · approved and valid only · ZIP export comes with the SaaS release <button class="solid" id="exportBtn" style="margin-left:auto">${ic('folder')} Export pack</button></div>
+  <div class="packdoc"><div class="sup"><span class="kl"></span>${esc(S.entity)} <i>/</i> FY 2025-26</div><h2 style="margin-top:12px">EcoVadis evidence pack</h2>
+  <p style="color:var(--muted);margin-top:6px">${esc(prof().label)} · ${SIZES[S.size].label} · indicative estimate ${r1(overall())} / 100 · prepared with TerraCAP</p>
+  ${THEMES.map(t=>{const ds=ok.filter(d=>d.m.some(([c])=>CRIT.find(x=>x.id===c).t===t.id));
+   return `<h3>${t.name}</h3>${ds.length?`<div class="scroll"><table class="lci"><thead><tr><th>Document</th><th>Supports</th><th>Valid until</th><th>Question ID in client's questionnaire</th></tr></thead><tbody>${ds.map(d=>`<tr><td>${esc(d.f)}</td><td>${d.m.filter(([c])=>CRIT.find(x=>x.id===c).t===t.id).map(([c,i])=>c+' '+IND.find(x=>x.id===i).n).join(', ')}</td><td>${fmt(validity(d)[2])}</td><td><input class="inp sm" id="q-${d.id}-${t.id}" data-q="${d.id}-${t.id}" value="${esc(S.qid[d.id+'-'+t.id]||'')}" placeholder="e.g. ENV310" aria-label="Question ID"></td></tr>`).join('')}</tbody></table></div>`:'<p style="color:var(--muted)">No approved documents yet.</p>'}`;}).join('')}
+  <h3>Gap list</h3><p style="color:var(--muted);font-size:.85rem;margin-bottom:8px">Kept out of the pack: ${gl.length} items still need new work or renewal, and ${gaps().length-gl.length} documents await review.</p>
+  <div class="scroll"><table class="lci"><thead><tr><th>Gap</th><th>Indicator</th><th>Type</th></tr></thead><tbody>${gl.map(a=>`<tr><td>${esc(a.text)}<span class="ds">${esc(a.label)}</span></td><td>${esc(a.ind)}</td><td>${a.type==='renew'?'Renew':'New work'}</td></tr>`).join('')}</tbody></table></div>
+  <p style="color:var(--muted);font-size:.8rem;margin-top:18px">Indicative estimate only; not an EcoVadis score. EcoVadis is a trademark of EcoVadis SAS; TerraCAP is not affiliated.</p></div>`;};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;render();window.scrollTo(0,0);return;}
+  const tg=e.target.closest('[data-theme-go]');if(tg){S.theme=tg.dataset.themeGo;const fromTabs=!!tg.closest('.wtabs');S.view='n3';render();if(!fromTabs)window.scrollTo(0,0);return;}
+  if(e.target.closest('[data-guide]')){$('guide').showModal();return;}
+  if(e.target.closest('[data-close]')){$('guide').close();return;}
+  const ap=e.target.closest('[data-approve]');if(ap){const d=S.docs[+ap.dataset.approve];d.st='approved';render();toast(`Approved: ${d.f}${d.signed?'':' (still half credit until signed)'}${validity(d)[0]==='Expired'?' (expired, counts nothing)':''}`);return;}
+  const rt=e.target.closest('[data-return]');if(rt){const d=S.docs[+rt.dataset.return];d.st='returned';render();toast('Returned: '+d.f);return;}
+  const fl=e.target.closest('[data-flt]');if(fl){S.flt=fl.dataset.flt;render();return;}
+  const op=e.target.closest('[data-open]');if(op){openDoc(op.dataset.open);return;}
+  if(e.target.closest('[data-dclose]')){$('drawer').close();return;}
+  if(e.target.id==='drawer'){$('drawer').close();return;}
+  const cur=()=>S.docs.find(x=>x.id===OPEN);
+  if(e.target.closest('[data-dapprove]')){const d=cur();d.st='approved';docChanged();toast('Approved: '+d.f);return;}
+  if(e.target.closest('[data-dreturn]')){const d=cur();d.st='returned';docChanged();toast('Returned to client: '+d.f);return;}
+  const ut=e.target.closest('[data-untag]');if(ut){cur().m.splice(+ut.dataset.untag,1);docChanged();return;}
+  if(e.target.closest('#tAdd')){const d=cur(),c=$('tCrit').value,i=$('tInd').value;if(d.m.some(([a,b])=>a===c&&b===i)){toast('That tag is already on this file');return;}d.m.push([c,i,1]);docChanged();toast(`Tagged ${c} ${IND.find(x=>x.id===i).n}`);return;}
+  if(e.target.closest('#pickBtn')){$('fileIn').click();return;}
+  if(e.target.closest('#sampleBtn')){const have=new Set(S.docs.map(d=>d.f));const pick=SAMPLES.filter(x=>!have.has(x.f));if(!pick.length){toast('Sample files are already uploaded');return;}enqueue(pick.map(x=>({name:x.f,size:x.size,sample:x})));return;}
+  if(e.target.closest('#qClear')){Q.length=0;drawQueue();return;}
+  const f2=e.target.closest('[data-flt2]');if(f2){S.flt2=f2.dataset.flt2;render();return;}
+  if(e.target.closest('#screenBtn')){const b=$('screenBtn');b.disabled=true;b.innerHTML='<span class="spin"></span> Screening sources';
+    setTimeout(()=>{S.finds=clone(FIND0);S.screened=true;render();toast('2 findings. Check severity against each source.');},1600);return;}
+  if(e.target.closest('#copyPlan')){const txt=[...document.querySelectorAll('#planTbl tbody tr')].map(r=>[...r.cells].map(c=>{const s=c.querySelector('select,input');return s?s.value:c.innerText.trim();}).join(' | ')).join('\n');
+    navigator.clipboard?.writeText(txt).then(()=>toast('Action plan copied'),()=>toast('Copy is not available here'));return;}
+  if(e.target.closest('#exportBtn')){toast('Demo: ZIP export comes with the SaaS release');return;}
+});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='fileIn'){enqueue([...el.files].map(f=>({name:f.name,size:f.size,file:f})));el.value='';return;}
+  {const d=OPEN&&S.docs.find(x=>x.id===OPEN);if(d&&el.closest('#drawer')){
+    if(el.id==='dKind'){d.k=el.value;if(d.k==='cert'&&!d.exp)d.exp=iso(addY(pd(d.iss),3));docChanged();return;}
+    if(el.id==='dIss'&&el.value){d.iss=el.value;docChanged();return;}
+    if(el.id==='dExp'&&el.value){d.exp=el.value;docChanged();return;}
+    if(el.id==='dSigned'){d.signed=el.checked;docChanged();return;}
+    if(el.dataset.dsite){const all=S.sites.map(x=>x.id);let cur=d.scope==='entity'?[...all]:[...d.scope];cur=el.checked?[...new Set([...cur,el.dataset.dsite])]:cur.filter(x=>x!==el.dataset.dsite);d.scope=cur.length===all.length?'entity':cur;docChanged();return;}}}
+  if(el.id==='profSel'){S.profile=el.value;render();return;}
+  if(el.id==='sizeSel'){S.size=el.value;render();toast('Size set: '+SIZES[S.size].label);return;}
+  if(el.id==='ctySel'){S.country=el.value;render();return;}
+  if(el.id==='riskyOps'){S.riskyOps=el.checked;render();return;}
+  if(el.id==='req'){S.req=el.value;return;}
+  if(el.id==='modeSel'){S.mode=el.value;render();return;}
+  if(el.dataset.site!==undefined){S.sites[+el.dataset.site].in=el.checked;render();return;}
+  if(el.dataset.sev!==undefined){S.finds[+el.dataset.sev].sev=el.value;render();return;}
+  if(el.dataset.fst!==undefined){S.finds[+el.dataset.fst].st=el.value;render();return;}
+  if(el.dataset.own!==undefined){(S.plan[el.dataset.own]??={}).own=el.value;return;}
+  if(el.dataset.due!==undefined){(S.plan[el.dataset.due]??={}).due=el.value;return;}
+});
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='entity'){S.entity=el.value;return;}
+  if(el.id==='parent'){S.parent=el.value;return;}
+  if(el.dataset.q!==undefined){S.qid[el.dataset.q]=el.value;return;}
+  if(el.id==='q2'){S.q2=el.value;const pos=el.selectionStart;render();const n=$('q2');if(n){n.focus();n.setSelectionRange(pos,pos);}}
+});
+document.addEventListener('focusout',e=>{if(e.target.id==='entity')render();});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.help')||!d.open)return;
+  document.querySelectorAll('details.help[open]').forEach(x=>{if(x!==d)x.open=false;});
+  const b=d.querySelector('.help-b');b.style.left='-12px';const r=b.getBoundingClientRect(),over=r.right-(innerWidth-16);if(over>0)b.style.left=(-12-over)+'px';},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('details.help'))document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{const d=e.target.closest?.('#drop');if(d){e.preventDefault();d.classList.add('over');}}));
+document.addEventListener('dragleave',e=>{const d=e.target.closest?.('#drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('over');});
+document.addEventListener('drop',e=>{const d=e.target.closest?.('#drop');if(!d)return;e.preventDefault();d.classList.remove('over');enqueue([...e.dataTransfer.files].map(f=>({name:f.name,size:f.size,file:f})));});
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
