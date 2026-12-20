@@ -107,6 +107,8 @@ body.wm-noadmin .wm-topctl button { display:none; }
 .wm-grp { font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; font-weight:700; color:var(--ink-soft); margin:0.5rem 0.1rem 0.1rem; display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap; }
 .wm-grp:first-child { margin-top:0; }
 .wm-locked input, .wm-locked select, .wm-locked textarea { pointer-events:none; background:#f5f6f4 !important; }
+.wm-lockbar{position:sticky;top:8px;z-index:15;box-shadow:0 2px 10px rgba(23,33,31,.10)}
+.wm-locked .wm-foldhd, .wm-locked .wm-foldtg { cursor:pointer; }
 .wm-locked .ws6-add:not(.wm-allow), .wm-locked .ws6-x, .wm-locked .wm-nofrozen { display:none !important; }
 .wm-locked div, .wm-locked label { cursor:not-allowed; }
 .wm-pulse { animation:wmPulse 0.9s ease 2; }
@@ -3459,11 +3461,14 @@ function wmRender() {
     WM_RENDER[WM_STEP](inner, s);
     inner.classList.toggle('wm-locked', lockedView);
     if (lockedView) inner.addEventListener('mousedown', function(e) {
-        if (e.target.closest('.wm-allow, .ws-tab-btn, summary, a')) return;
+        if (e.target.closest('.wm-allow, .ws-tab-btn, summary, a, .wm-foldtg, .wm-foldhd, .wm-foldbar, .wm-help, abbr, .wm-moreitems')) return;   // folding and help work while locked
         var bar = document.querySelector('.wm-lockbar'); if (!bar) return;
-        bar.classList.remove('wm-pulse'); void bar.offsetWidth; bar.classList.add('wm-pulse');
-        bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        bar.classList.remove('wm-pulse'); void bar.offsetWidth; bar.classList.add('wm-pulse');   // the bar is sticky, so it is already in view: no page jump
     });
+    if (lockedView) inner.addEventListener('click', function(e) {   // a label click must not tick a box in a locked view
+        if (e.target.closest('.wm-allow, .ws-tab-btn, summary, a, .wm-foldtg, .wm-foldhd, .wm-foldbar, .wm-help, abbr, .wm-moreitems')) return;
+        if (e.target.closest('label, input, select, textarea')) e.preventDefault();
+    }, true);
     var nav = document.createElement('div'); nav.className = 'wm-nav';
     nav.innerHTML = '<button class="wm-btn ghost" onclick="wmNext(-1)">← Back</button><span class="ws6-saved" id="ws0-saved">✓ Saved</span><button class="wm-btn" onclick="wmNext(1)">Next →</button>';
     body.appendChild(nav);
@@ -5777,7 +5782,7 @@ function wmFold(box, head, parts, key, dflt, sumText) {
 function wmFoldBar(root, before, label) {
     if (root.querySelector('.wm-foldbar')) return;
     var bar = document.createElement('div'); bar.className = 'wm-foldbar';
-    bar.innerHTML = '<span>' + label + '</span><button type="button" class="ws6-add ws6-sm">Open all</button><button type="button" class="ws6-add ws6-sm">Fold all</button>';
+    bar.innerHTML = '<span>' + label + '</span><button type="button" class="ws6-add ws6-sm wm-allow">Open all</button><button type="button" class="ws6-add ws6-sm wm-allow">Fold all</button>';
     var bs = bar.querySelectorAll('button');
     bs[0].onclick = function() { root.querySelectorAll('.wm-fold.wm-shut > .wm-foldhd .wm-foldtg, .wm-fold.wm-shut .wm-foldhd .wm-foldtg').forEach(function(b) { b.click(); }); };
     bs[1].onclick = function() { root.querySelectorAll('.wm-fold:not(.wm-shut) .wm-foldhd .wm-foldtg').forEach(function(b) { b.click(); }); };
