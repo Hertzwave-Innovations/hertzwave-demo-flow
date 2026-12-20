@@ -1,1283 +1,929 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HWCAP - Analytics & Insights</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --hz-primary: #4A7C59;
-            --hz-primary-700: #355b3f;
-            --hz-primary-50: #E9F1EC;
-            --hz-mint: #A8E6A3;
-            --hz-dark: #2F4F3F;
-            --ink: #22302A;
-            --subtle: #5B6E64;
-            --bg: #F6F7F4;
-            --card: #FFFFFF;
-            --stroke: #E5E9E6;
-            --success: #48BB78;
-            --warning: #F6AD55;
-            --danger: #E53E3E;
-            --info: #4299E1;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            line-height: 1.6;
-        }
-
-        /* Header */
-        .header {
-            background: var(--hz-primary);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            font-size: 1.25rem;
-            letter-spacing: 0.5px;
-        }
-
-        .logo-icon {
-            width: 28px;
-            height: 28px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .nav-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: rgba(255,255,255,0.8);
-            font-size: 0.875rem;
-        }
-
-        .nav-breadcrumb a {
-            color: rgba(255,255,255,0.8);
-            text-decoration: none;
-        }
-
-        .nav-breadcrumb a:hover {
-            color: white;
-        }
-
-        /* Main Container */
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .page-header {
-            margin-bottom: 2.5rem;
-        }
-
-        .page-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .page-subtitle {
-            color: var(--subtle);
-            font-size: 1.1rem;
-            max-width: 700px;
-        }
-
-        /* Dashboard Grid */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Topic Card */
-        .topic-card {
-            background: white;
-            border: 2px solid var(--stroke);
-            border-radius: 16px;
-            padding: 1.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .topic-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-            border-color: var(--hz-primary);
-        }
-
-        .topic-card.expanded {
-            grid-column: 1 / -1;
-            cursor: default;
-            border-color: var(--hz-primary);
-        }
-
-        .topic-card.expanded:hover {
-            transform: none;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .card-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.75rem;
-            color: white;
-            flex-shrink: 0;
-        }
-
-        .card-icon.financial { background: linear-gradient(135deg, #E53E3E, #C53030); }
-        .card-icon.energy { background: linear-gradient(135deg, #F6AD55, #ED8936); }
-        .card-icon.targets { background: linear-gradient(135deg, #4299E1, #3182CE); }
-        .card-icon.suppliers { background: linear-gradient(135deg, #9F7AEA, #805AD5); }
-        .card-icon.trends { background: linear-gradient(135deg, #48BB78, #38A169); }
-        .card-icon.risks { background: linear-gradient(135deg, #EC8C69, #E07B39); }
-
-        .card-header-content {
-            flex: 1;
-        }
-
-        .card-title {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .card-subtitle {
-            color: var(--subtle);
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .expand-indicator {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--hz-primary-50);
-            color: var(--hz-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            transition: all 0.3s ease;
-        }
-
-        .topic-card:hover .expand-indicator {
-            background: var(--hz-primary);
-            color: white;
-        }
-
-        .topic-card.expanded .expand-indicator {
-            transform: rotate(45deg);
-            background: var(--danger);
-            color: white;
-        }
-
-        /* What This Means Section */
-        .what-this-means {
-            background: var(--hz-primary-50);
-            border-left: 4px solid var(--hz-primary);
-            padding: 1.25rem;
-            border-radius: 8px;
-            margin-bottom: 1.25rem;
-        }
-
-        .what-this-means-title {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.5rem;
-        }
-
-        .what-this-means-text {
-            color: var(--ink);
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* Quick Stats */
-        .quick-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.25rem;
-        }
-
-        .quick-stat {
-            text-align: center;
-            padding: 0.75rem;
-            background: var(--bg);
-            border-radius: 8px;
-        }
-
-        .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-value.positive { color: var(--success); }
-        .stat-value.negative { color: var(--danger); }
-        .stat-value.warning { color: var(--warning); }
-        .stat-value.neutral { color: var(--info); }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--subtle);
-            font-weight: 500;
-        }
-
-        .why-it-matters {
-            background: #FFF9E6;
-            border-left: 4px solid var(--warning);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.25rem;
-        }
-
-        .why-it-matters-title {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #8B6914;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.5rem;
-        }
-
-        .why-it-matters-text {
-            color: var(--ink);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        /* Detailed Content (shown when expanded) */
-        .detailed-content {
-            display: none;
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 2px solid var(--stroke);
-        }
-
-        .topic-card.expanded .detailed-content {
-            display: block;
-        }
-
-        .detail-section {
-            margin-bottom: 2rem;
-        }
-
-        .detail-section-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .metric-card {
-            background: var(--bg);
-            padding: 1.25rem;
-            border-radius: 10px;
-            border: 1px solid var(--stroke);
-        }
-
-        .metric-value {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .metric-label {
-            color: var(--subtle);
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .detail-text {
-            color: var(--ink);
-            line-height: 1.7;
-            margin-bottom: 1rem;
-            font-size: 0.95rem;
-        }
-
-        .detail-list {
-            list-style: none;
-            margin-bottom: 1.5rem;
-        }
-
-        .detail-list li {
-            padding: 1rem;
-            background: white;
-            border: 1px solid var(--stroke);
-            border-radius: 8px;
-            margin-bottom: 0.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .list-item-name {
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .list-item-value {
-            font-weight: 700;
-            color: var(--hz-primary);
-            font-size: 1.05rem;
-        }
-
-        /* Action Buttons */
-        .action-buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-            border: none;
-            font-size: 0.9rem;
-        }
-
-        .btn-primary {
-            background: var(--hz-primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--hz-primary-700);
-            transform: translateY(-1px);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--hz-primary);
-            border: 2px solid var(--hz-primary);
-        }
-
-        .btn-secondary:hover {
-            background: var(--hz-primary-50);
-        }
-
-        /* Recommendations */
-        .recommendations {
-            background: white;
-            border: 2px solid var(--hz-primary);
-            border-radius: 16px;
-            padding: 2rem;
-            margin-top: 2rem;
-        }
-
-        .recommendations-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .recommendation-item {
-            background: var(--bg);
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            border-left: 4px solid var(--hz-primary);
-        }
-
-        .recommendation-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-            gap: 1rem;
-        }
-
-        .recommendation-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--ink);
-        }
-
-        .recommendation-impact {
-            padding: 0.35rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .impact-high {
-            background: #E53E3E;
-            color: white;
-        }
-
-        .impact-medium {
-            background: var(--warning);
-            color: white;
-        }
-
-        .impact-low {
-            background: var(--info);
-            color: white;
-        }
-
-        .recommendation-description {
-            color: var(--subtle);
-            line-height: 1.6;
-            font-size: 0.95rem;
-        }
-
-        /* Help Text */
-        .help-banner {
-            background: linear-gradient(135deg, var(--hz-primary), var(--hz-primary-700));
-            color: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .help-icon {
-            font-size: 2rem;
-            flex-shrink: 0;
-        }
-
-        .help-text {
-            flex: 1;
-        }
-
-        .help-title {
-            font-weight: 700;
-            font-size: 1.1rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .help-description {
-            opacity: 0.9;
-            font-size: 0.9rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .metrics-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .quick-stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        /* Animation for expand/collapse */
-        @keyframes expandCard {
-            from {
-                opacity: 0;
-                max-height: 0;
-            }
-            to {
-                opacity: 1;
-                max-height: 2000px;
-            }
-        }
-
-        .topic-card.expanded .detailed-content {
-            animation: expandCard 0.4s ease-out;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182321">
+<title>Analytics &amp; insights | TerraCAP</title>
+<meta name="claude:search" content="TerraCAP Analytics and Insights module demo in the new TerraCAP UI. Answers questions from the carbon ledger: why emissions changed (variance decomposition into production, efficiency, grid factor, data errors and boundary changes), whether the data can be trusted (anomaly and data-quality checks), money at stake in rupees, which levers to pull (abatement cost curve and SBTi path), and role-based briefs with an ask-the-ledger box. Sample Indian pump manufacturer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--display:"Space Grotesk","DM Sans",sans-serif;--body:"DM Sans",Arial,sans-serif;--ink:#17211f;--sub:#465453;--muted:#5c6967;--night:#182321;--acid:#def879;--sky:#c2d9e6;--sand:#ecd4af;--ice:#cde6db;--pine:#214a40;--line:#d6ddd7;--paper:#f7f8f3;--alt:#eff2ec;--s0:#204d48;--s1:#90bbab;--s2:#d99d51;--track:#e3e8df}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #3d6b4f;outline-offset:2px}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:550}
+p{margin:0}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.scroll{overflow-x:auto}
+</style>
 </head>
 <body>
-    <!-- Header -->
-    <div class="header">
-        <div class="logo">
-            <div class="logo-icon">H</div>
-            HWCAP
-        </div>
-        <div class="nav-breadcrumb">
-            <a href="#">Dashboard</a>
-            <span>›</span>
-            <span>Analytics & Insights</span>
-        </div>
-    </div>
-
-    <!-- Main Container -->
-    <div class="container">
-        <div class="page-header">
-            <h1 class="page-title">Analytics & Insights</h1>
-            <p class="page-subtitle">
-                Understand your environmental impact through clear, actionable insights. Click any card below to explore detailed information.
-            </p>
-        </div>
-
-        <div class="help-banner">
-            <div class="help-icon">💡</div>
-            <div class="help-text">
-                <div class="help-title">New to carbon analytics?</div>
-                <div class="help-description">Each section below explains what the data means and why it matters to your business. Click on any card to dive deeper.</div>
-            </div>
-        </div>
-
-        <!-- Dashboard Grid -->
-        <div class="dashboard-grid">
-            <!-- Financial Impact Card -->
-            <div class="topic-card" data-topic="financial">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon financial">💰</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Financial Impact</h2>
-                        <p class="card-subtitle">What carbon emissions cost your business</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This shows how much your carbon emissions could cost in real money through carbon taxes, credits, and compliance fees. Think of it as the "price tag" on your environmental impact.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value negative">$5.41M</div>
-                        <div class="stat-label">Annual Risk</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value warning">216.4K</div>
-                        <div class="stat-label">tCO₂e Total</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value positive">$25</div>
-                        <div class="stat-label">Per Ton</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Carbon pricing is expanding globally. Understanding your financial exposure helps you budget for future costs and identify where to invest in reductions for the biggest savings.
-                    </p>
-                </div>
-
-                <!-- Detailed Content (Hidden by default) -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">📊 Detailed Breakdown</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value negative">$5.41M</div>
-                                <div class="metric-label">Total Carbon Cost Exposure</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value warning">216.4K</div>
-                                <div class="metric-label">Total Emissions (tCO₂e)</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value neutral">$25</div>
-                                <div class="metric-label">Current Carbon Price</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value positive">$2.1M</div>
-                                <div class="metric-label">Potential Savings</div>
-                            </div>
-                        </div>
-
-                        <p class="detail-text">
-                            At current carbon pricing of $25/tCO₂e, your organization faces an annual carbon cost exposure of $5.41M. This represents the direct financial risk from emissions across all scopes.
-                        </p>
-
-                        <h4 class="detail-section-title">💡 Cost by Source</h4>
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">Energy & Electricity (Scope 1 & 2)</span>
-                                <span class="list-item-value">$3.42M (63%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Supply Chain (Scope 3)</span>
-                                <span class="list-item-value">$1.56M (29%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Business Travel & Waste</span>
-                                <span class="list-item-value">$0.43M (8%)</span>
-                            </li>
-                        </ul>
-
-                        <p class="detail-text">
-                            <strong>Opportunity:</strong> Implementing recommended efficiency measures and renewable energy could reduce this exposure by $2.1M annually while improving operational resilience.
-                        </p>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">📈 View Cost Projections</button>
-                        <button class="btn btn-secondary">💸 Savings Calculator</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Energy Consumption Card -->
-            <div class="topic-card" data-topic="energy">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon energy">⚡</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Energy Patterns</h2>
-                        <p class="card-subtitle">Where and how your energy is used</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This breaks down where your business uses energy - from heating and cooling to equipment and lighting. It helps identify which areas consume the most and where you can save.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value warning">342K</div>
-                        <div class="stat-label">MWh Total</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value negative">58%</div>
-                        <div class="stat-label">Fossil Fuel</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value positive">42%</div>
-                        <div class="stat-label">Renewable</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Energy is typically the largest source of emissions and costs. Understanding your patterns helps target improvements that cut both carbon and utility bills.
-                    </p>
-                </div>
-
-                <!-- Detailed Content -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">⚡ Energy Overview</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value warning">342K</div>
-                                <div class="metric-label">Total Consumption (MWh)</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value positive">42%</div>
-                                <div class="metric-label">Renewable Energy</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value negative">58%</div>
-                                <div class="metric-label">Fossil Fuel Based</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value neutral">$0.12</div>
-                                <div class="metric-label">Avg. Cost per kWh</div>
-                            </div>
-                        </div>
-
-                        <p class="detail-text">
-                            Your organization consumed 342,000 MWh of energy in 2024, with 42% from renewable sources. HVAC systems account for 45% of total consumption, representing the largest opportunity for efficiency improvements.
-                        </p>
-
-                        <h4 class="detail-section-title">🏢 Consumption by Category</h4>
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">HVAC & Climate Control</span>
-                                <span class="list-item-value">154K MWh (45%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Manufacturing & Equipment</span>
-                                <span class="list-item-value">137K MWh (40%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Lighting & Office Systems</span>
-                                <span class="list-item-value">34K MWh (10%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Other Operations</span>
-                                <span class="list-item-value">17K MWh (5%)</span>
-                            </li>
-                        </ul>
-
-                        <p class="detail-text">
-                            <strong>Peak Usage:</strong> Energy demand peaks during Q4 due to seasonal heating requirements and increased production schedules. Implementing smart controls could reduce peak consumption by 15-20%.
-                        </p>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">📊 Energy Dashboard</button>
-                        <button class="btn btn-secondary">💡 Efficiency Tips</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Emission Reduction Targets Card -->
-            <div class="topic-card" data-topic="targets">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon targets">🎯</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Reduction Targets</h2>
-                        <p class="card-subtitle">Your progress toward climate goals</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This tracks your progress toward emission reduction goals, showing if you're on track to meet commitments like net-zero by 2030 or 2050. It's like a progress bar for your climate action.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value positive">68%</div>
-                        <div class="stat-label">On Track</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value neutral">2030</div>
-                        <div class="stat-label">Target Year</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value positive">-42%</div>
-                        <div class="stat-label">Reduction Goal</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Meeting targets avoids penalties, improves brand reputation, and keeps you competitive as customers and investors increasingly prioritize sustainability.
-                    </p>
-                </div>
-
-                <!-- Detailed Content -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">🎯 Target Progress</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value positive">68%</div>
-                                <div class="metric-label">Progress to 2030 Target</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value negative">-42%</div>
-                                <div class="metric-label">Required Reduction</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value neutral">150K</div>
-                                <div class="metric-label">2030 Target (tCO₂e)</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value warning">66K</div>
-                                <div class="metric-label">Remaining Gap (tCO₂e)</div>
-                            </div>
-                        </div>
-
-                        <p class="detail-text">
-                            Your organization has committed to reducing emissions by 42% by 2030, aligned with Science Based Targets initiative (SBTi) guidelines. Current progress shows 68% completion of this journey, with 66,000 tCO₂e remaining to eliminate.
-                        </p>
-
-                        <h4 class="detail-section-title">📈 Progress by Scope</h4>
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">Scope 1 (Direct Emissions)</span>
-                                <span class="list-item-value">78% Complete</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Scope 2 (Energy Purchased)</span>
-                                <span class="list-item-value">82% Complete</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Scope 3 (Supply Chain)</span>
-                                <span class="list-item-value">45% Complete</span>
-                            </li>
-                        </ul>
-
-                        <p class="detail-text">
-                            <strong>Current Trajectory:</strong> You're on track to exceed 2030 targets by 12%. Accelerated renewable energy adoption could achieve net-zero 2 years ahead of schedule.
-                        </p>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">🗓️ Roadmap View</button>
-                        <button class="btn btn-secondary">📋 Action Plan</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Supplier Carbon Footprint Card -->
-            <div class="topic-card" data-topic="suppliers">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon suppliers">🏭</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Supply Chain Impact</h2>
-                        <p class="card-subtitle">Emissions from your business partners</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This shows the carbon footprint of companies you buy from - your suppliers, manufacturers, and logistics partners. Often the largest part of your total impact.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value neutral">156</div>
-                        <div class="stat-label">Suppliers</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value warning">68%</div>
-                        <div class="stat-label">High Impact</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value negative">3.2K</div>
-                        <div class="stat-label">tCO₂e Total</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Supply chain emissions (Scope 3) are often 5-10x larger than your direct emissions. Working with suppliers on their carbon footprint is essential for meaningful climate action.
-                    </p>
-                </div>
-
-                <!-- Detailed Content -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">🏭 Supplier Overview</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value neutral">156</div>
-                                <div class="metric-label">Active Suppliers</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value warning">68%</div>
-                                <div class="metric-label">High Impact Suppliers</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value positive">42</div>
-                                <div class="metric-label">Engaged in Program</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value negative">3,198</div>
-                                <div class="metric-label">Total tCO₂e</div>
-                            </div>
-                        </div>
-
-                        <p class="detail-text">
-                            Your supply chain involves 156 active suppliers contributing 3,198 tCO₂e to your Scope 3 emissions. Remarkably, the top 20 suppliers account for 68% of this total, making them prime targets for engagement.
-                        </p>
-
-                        <h4 class="detail-section-title">📊 Top Emission Sources</h4>
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">Manufacturing Partners</span>
-                                <span class="list-item-value">1,245 tCO₂e (39%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Logistics Providers</span>
-                                <span class="list-item-value">987 tCO₂e (31%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Raw Material Suppliers</span>
-                                <span class="list-item-value">765 tCO₂e (24%)</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Other Services</span>
-                                <span class="list-item-value">201 tCO₂e (6%)</span>
-                            </li>
-                        </ul>
-
-                        <p class="detail-text">
-                            <strong>Strategic Focus:</strong> Targeted engagement with your top 20 suppliers could deliver 45% of required supply chain reductions by 2025, significantly accelerating your overall progress.
-                        </p>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">📋 Engagement Plan</button>
-                        <button class="btn btn-secondary">🏭 Supplier Portal</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Emissions Trend Analysis Card -->
-            <div class="topic-card" data-topic="trends">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon trends">📈</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Trend Analysis</h2>
-                        <p class="card-subtitle">Historical patterns and future outlook</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This shows how your emissions have changed over time and projects where you're headed. It's like looking at your company's carbon "weight loss" journey over the years.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value positive">-5.2%</div>
-                        <div class="stat-label">This Year</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value positive">-31%</div>
-                        <div class="stat-label">Since 2019</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value warning">Q4</div>
-                        <div class="stat-label">Peak Season</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Understanding trends helps predict future costs, prove progress to stakeholders, and identify seasonal patterns where you can optimize operations.
-                    </p>
-                </div>
-
-                <!-- Detailed Content -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">📈 Trend Overview</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value positive">-5.2%</div>
-                                <div class="metric-label">Year-over-Year Change</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value positive">-31%</div>
-                                <div class="metric-label">Reduction Since 2019</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value warning">Q4</div>
-                                <div class="metric-label">Peak Season</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value neutral">150K</div>
-                                <div class="metric-label">2030 Target (tCO₂e)</div>
-                            </div>
-                        </div>
-
-                        <p class="detail-text">
-                            Your emissions have followed a consistent downward trend since 2019, achieving a 31% reduction from your baseline. This year shows a 5.2% decrease compared to last year, demonstrating continued progress.
-                        </p>
-
-                        <h4 class="detail-section-title">📊 Seasonal Patterns</h4>
-                        <p class="detail-text">
-                            Analysis reveals clear seasonal patterns with Q4 consistently showing the highest emissions due to increased production schedules and heating requirements in colder months. Q2 typically shows the lowest emissions.
-                        </p>
-
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">Q1 Average</span>
-                                <span class="list-item-value">52K tCO₂e</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Q2 Average (Lowest)</span>
-                                <span class="list-item-value">48K tCO₂e</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Q3 Average</span>
-                                <span class="list-item-value">51K tCO₂e</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Q4 Average (Peak)</span>
-                                <span class="list-item-value">65K tCO₂e</span>
-                            </li>
-                        </ul>
-
-                        <p class="detail-text">
-                            <strong>Future Projection:</strong> Current trajectory positions you to exceed 2030 targets by 12%. Accelerated renewable energy adoption could achieve net-zero 2 years ahead of schedule.
-                        </p>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">🔮 Forecast Model</button>
-                        <button class="btn btn-secondary">📊 Detailed Trends</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Climate Risk Assessment Card -->
-            <div class="topic-card" data-topic="risks">
-                <div class="expand-indicator">+</div>
-                <div class="card-header">
-                    <div class="card-icon risks">⚠️</div>
-                    <div class="card-header-content">
-                        <h2 class="card-title">Risk Assessment</h2>
-                        <p class="card-subtitle">Threats and vulnerabilities to address</p>
-                    </div>
-                </div>
-
-                <div class="what-this-means">
-                    <div class="what-this-means-title">What This Means</div>
-                    <p class="what-this-means-text">
-                        This identifies potential problems your business could face from climate change, new regulations, or market shifts. It's like an early warning system for climate-related business risks.
-                    </p>
-                </div>
-
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <div class="stat-value warning">High</div>
-                        <div class="stat-label">Regulatory</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value neutral">Medium</div>
-                        <div class="stat-label">Physical</div>
-                    </div>
-                    <div class="quick-stat">
-                        <div class="stat-value negative">High</div>
-                        <div class="stat-label">Transition</div>
-                    </div>
-                </div>
-
-                <div class="why-it-matters">
-                    <div class="why-it-matters-title">Why It Matters</div>
-                    <p class="why-it-matters-text">
-                        Being prepared for climate risks protects your business from disruptions, regulatory penalties, and reputational damage while positioning you ahead of competitors.
-                    </p>
-                </div>
-
-                <!-- Detailed Content -->
-                <div class="detailed-content">
-                    <div class="detail-section">
-                        <h3 class="detail-section-title">⚠️ Risk Overview</h3>
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-value warning">High</div>
-                                <div class="metric-label">Regulatory Risk</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value neutral">Medium</div>
-                                <div class="metric-label">Physical Risk</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value negative">High</div>
-                                <div class="metric-label">Transition Risk</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-value positive">Low</div>
-                                <div class="metric-label">Stranded Assets</div>
-                            </div>
-                        </div>
-
-                        <h4 class="detail-section-title">🔍 Key Risk Areas</h4>
-                        
-                        <p class="detail-text">
-                            <strong>Regulatory Risk (High):</strong> High regulatory risk identified across EU operations due to stricter carbon pricing and Corporate Sustainability Reporting Directive (CSRD) requirements. Compliance costs could increase by 40% over the next 3 years without proactive measures.
-                        </p>
-
-                        <p class="detail-text">
-                            <strong>Physical Risk (Medium):</strong> Supply chain disruption risk elevated in Southeast Asian facilities due to increased frequency of extreme weather events. Three key supplier facilities are in flood-prone zones.
-                        </p>
-
-                        <p class="detail-text">
-                            <strong>Transition Risk (High):</strong> Market shift toward low-carbon products could impact 35% of current product portfolio. Competitors are moving faster on renewable energy adoption and product sustainability.
-                        </p>
-
-                        <h4 class="detail-section-title">🛡️ Immediate Actions Required</h4>
-                        <ul class="detail-list">
-                            <li>
-                                <span class="list-item-name">CSRD Compliance Preparation</span>
-                                <span class="list-item-value">Q1 2025</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Carbon Border Adjustment Readiness</span>
-                                <span class="list-item-value">Q2 2025</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Supply Chain Resilience Planning</span>
-                                <span class="list-item-value">Q2 2025</span>
-                            </li>
-                            <li>
-                                <span class="list-item-name">Product Portfolio Assessment</span>
-                                <span class="list-item-value">Q3 2025</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="action-buttons">
-                        <button class="btn btn-primary">🛡️ Mitigation Plan</button>
-                        <button class="btn btn-secondary">🔍 Risk Register</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recommendations Section -->
-        <div class="recommendations">
-            <h3 class="recommendations-title">
-                💡 Strategic Recommendations
-            </h3>
-
-            <div class="recommendation-item">
-                <div class="recommendation-header">
-                    <h4 class="recommendation-title">Accelerate Renewable Energy Transition</h4>
-                    <span class="recommendation-impact impact-high">High Impact</span>
-                </div>
-                <p class="recommendation-description">
-                    Fast-track renewable energy procurement to reach 90% by 2024. Focus on PPAs for major facilities and on-site solar for smaller locations. This could reduce Scope 2 emissions by an additional 45% and decrease carbon cost exposure by $2.1M annually.
-                </p>
-            </div>
-
-            <div class="recommendation-item">
-                <div class="recommendation-header">
-                    <h4 class="recommendation-title">Implement Supplier Engagement Program</h4>
-                    <span class="recommendation-impact impact-high">High Impact</span>
-                </div>
-                <p class="recommendation-description">
-                    Launch comprehensive supplier sustainability program targeting top 20 suppliers. Provide training, set science-based targets, and implement performance incentives. Expected 30% reduction in Scope 3 emissions within 18 months.
-                </p>
-            </div>
-
-            <div class="recommendation-item">
-                <div class="recommendation-header">
-                    <h4 class="recommendation-title">Energy Efficiency Optimization</h4>
-                    <span class="recommendation-impact impact-medium">Medium Impact</span>
-                </div>
-                <p class="recommendation-description">
-                    Deploy AI-powered energy management systems across all facilities. Smart controls for HVAC, lighting, and equipment can reduce energy consumption by 15-20% with 18-month payback period.
-                </p>
-            </div>
-
-            <div class="recommendation-item">
-                <div class="recommendation-header">
-                    <h4 class="recommendation-title">Carbon Offset Strategy</h4>
-                    <span class="recommendation-impact impact-low">Low Impact</span>
-                </div>
-                <p class="recommendation-description">
-                    Develop high-quality carbon offset portfolio for remaining emissions. Focus on nature-based solutions and direct air capture to ensure permanence and additionality while supporting net-zero commitments.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Card expand/collapse functionality
-        document.addEventListener('DOMContentLoaded', function() {
-            const topicCards = document.querySelectorAll('.topic-card');
-            
-            topicCards.forEach(card => {
-                card.addEventListener('click', function(e) {
-                    // Don't toggle if clicking on buttons
-                    if (e.target.closest('.btn')) {
-                        e.stopPropagation();
-                        const action = e.target.textContent.trim();
-                        alert(`"${action}" feature would be implemented in the full application.`);
-                        return;
-                    }
-
-                    // Close all other cards
-                    topicCards.forEach(otherCard => {
-                        if (otherCard !== card) {
-                            otherCard.classList.remove('expanded');
-                        }
-                    });
-
-                    // Toggle current card
-                    this.classList.toggle('expanded');
-
-                    // Smooth scroll to card if expanding
-                    if (this.classList.contains('expanded')) {
-                        setTimeout(() => {
-                            this.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 100);
-                    }
-                });
-            });
-
-            // Add interactivity for buttons
-            const buttons = document.querySelectorAll('.btn');
-            buttons.forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    const action = this.textContent.trim();
-                    alert(`"${action}" feature would be implemented in the full application.`);
-                });
-            });
-        });
-    </script>
-</body>
-</html>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 6h16l2 9v4H2v-4z"/><path d="M2 15h6l2 3h4l2-3h6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5a7.5 7.5 0 0 1 6.5 6.5H15z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h9v3M3 9h19l-3 11H3z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-plant" viewBox="0 0 24 24"><path d="M3 21V10l6 3V8l6 3 1-8h3l2 18zM6 17h2m3 0h2m3 0h2"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.7 3.2-6 6.5-6s5.9 2.3 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2 .8 3.2 2.8 3.5 5.6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="17" cy="6" r="1.6"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v7q0 3 3 3h6m-2-13h4q2 0 2 2v5"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 24 24"><path d="M5 21V4h11v17M3 21h18m-5-10h4v10M8 7h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="m8 6 2-3h4l4 7m-1-4 1 4 4-1M19 13l2 4-2 3h-8m3 2-3-2 3-3M7 19H4l-2-4 4-7m-4 2 4-2 1 4"/></symbol>
+<symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<style>
+.gh{background:var(--night);color:#fff;position:sticky;top:0;z-index:30}
+.gh-in{max-width:1750px;height:66px;margin:0 auto;display:flex;align-items:center;padding:0 clamp(18px,3.7vw,70px);gap:25px}
+.wordmark{display:inline-flex;align-items:center;gap:8px;font:650 1.65rem/1 var(--display);letter-spacing:-.065em}
+.mark{width:33px;height:33px;color:var(--acid)}
+.gh-div{height:22px;width:1px;background:#53605a}
+.gnav{display:flex;align-self:stretch;gap:22px}
+.gnav button{position:relative;color:#d3dbd4;font-size:.91rem;font-weight:550;white-space:nowrap}
+.gnav button:hover,.gnav .sel{color:#fff}
+.gnav .sel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acid)}
+.site-id{margin-left:auto;display:flex;gap:9px;align-items:center;font-weight:550;font-size:.83rem;white-space:nowrap}
+.stamp{font:550 .7rem/1 var(--display);border:1px solid #6b7b73;background:#36453e;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#eaf3df}
+@media(max-width:700px){.gh-in{height:56px;gap:14px;padding:0 15px}.wordmark{font-size:1.4rem}.mark{width:27px;height:27px}.gh-div,.site-id{display:none}.gnav{margin-left:auto;gap:14px}.gnav button{font-size:.8rem}.gnav .g-guide{display:none}}
+</style>
+<header class="gh"><div class="gh-in">
+  <button class="wordmark" data-go="overview" aria-label="TerraCAP overview"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="currentColor" d="M2 11 22 2l16 7-20 9zM2 20l16 7 20-9v-6l-20 9-16-7zM2 29l16 7 20-9v-6l-20 9-16-7z"/></svg><span>TerraCAP</span></button>
+  <span class="gh-div"></span>
+  <nav class="gnav" aria-label="Main"><button id="gn-overview" data-go="overview">Overview</button><button id="gn-flow" data-go="n1">Analyses</button><button class="g-guide" id="gn-guide" data-guide>How insights work</button></nav>
+  <div class="site-id"><span class="stamp">SP</span><span>Sample Pumps &amp; Motors</span></div>
+</div></header>
+
+<style>
+main{max-width:1750px;margin:auto;padding:0 clamp(18px,3.7vw,70px) 20px}
+.ctx{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:.79rem;color:#50605b;flex-wrap:wrap}
+.ctx>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctx button{color:var(--muted);padding:3px 0}.ctx button:hover{text-decoration:underline}
+.ctx i{font-style:normal;color:#9aa7a1}.ctx b{font-weight:630}
+.ctx .fy{gap:6px}.ctx .fy .icon{width:14px;height:14px}
+.role{font-size:.72rem;font-weight:650;padding:2px 7px;border-radius:3px;background:#e3e9dc;color:#354c36}
+.sup{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font:650 .735rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.sup .kl{width:24px;height:2px;background:currentColor}.sup i{font-style:normal;opacity:.52}
+.landing,.chapter{display:grid;isolation:isolate;overflow:hidden}
+.landing{grid-template-columns:.96fr 1.23fr;background:var(--acid);min-height:330px}
+.lcopy,.ccopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.lcopy{padding:clamp(26px,3.25vw,60px)}
+.landing h1,.chapter h1{color:var(--ink);font-weight:550;letter-spacing:-.068em;line-height:.97}
+.landing h1{font-size:clamp(3rem,4.75vw,5.9rem);margin:19px 0 16px}
+.lcopy p,.ccopy p{line-height:1.48;color:#334338;font-size:clamp(.94rem,1.08vw,1.12rem);max-width:43ch}
+.acts{display:flex;align-items:center;gap:23px;margin-top:24px;flex-wrap:wrap}
+.solid{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--night);border:1px solid var(--night);border-radius:4px;padding:10px 16px;font-weight:650;font-size:.9rem;min-height:44px}
+.solid:hover{background:#31443c}.solid .icon{width:16px;height:16px}
+.quiet{padding:4px 0;border-bottom:1px solid #6b8148;font-size:.87rem;font-weight:650}
+.quiet:hover{border-color:var(--ink)}
+.art{position:relative;margin:0;min-height:220px;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art figcaption{position:absolute;bottom:12px;left:14px;color:#fff;background:#12251dde;border:1px solid #ffffff3d;padding:4px 8px;font-size:.735rem;font-weight:550}
+.chapter{grid-template-columns:1.15fr 1fr;min-height:223px}
+.ccopy{background:var(--cc);padding:clamp(25px,2.7vw,50px)}
+.chapter h1{font-size:clamp(2.7rem,4.25vw,5.4rem);margin:14px 0}
+.chapter .ccopy p{color:#334547;max-width:52ch}
+@media(max-width:920px){.landing{grid-template-columns:1.05fr 1fr}.landing h1{font-size:clamp(2.8rem,5.6vw,3.6rem)}.chapter{grid-template-columns:1.2fr 1fr}.chapter h1{font-size:2.8rem}}
+@media(max-width:600px){.landing,.chapter{display:flex;flex-direction:column}.lcopy{padding:23px 20px}.landing h1{font-size:clamp(2.6rem,10.7vw,3.6rem);margin:12px 0 9px}.art{min-height:180px}.ccopy{padding:20px}.chapter h1{font-size:2.25rem;margin:12px 0}}
+</style>
+
+<style>
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0;border-bottom:1px solid #b9c3bb}
+.numbers button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;align-content:center;justify-items:start;padding:0 clamp(12px,2.3vw,40px);text-align:left;border-left:1px solid #c9d0c7;min-height:56px}
+.numbers button:first-child{border:0;padding-left:4px}
+.numbers button:hover{color:#396549}
+.numbers .icon{width:20px;height:20px;grid-row:1/3;align-self:center;color:#53665a}
+.numbers strong{font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.numbers strong small{font-size:.5em;margin-left:2px;letter-spacing:-.02em;color:var(--muted)}
+.numbers button>span{font-size:.81rem;color:var(--sub);margin-top:4px}
+@media(max-width:600px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.numbers button{padding:12px 9px;border-left:0}.numbers button:nth-child(n+3){border-top:1px solid var(--line)}.numbers .icon{display:none}.numbers strong{font-size:1.8rem}}
+.sec{padding:27px 0 23px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:15px;flex-wrap:wrap}
+.shead h2{font:550 clamp(1.5rem,2.1vw,2.2rem)/1.13 var(--display);letter-spacing:-.055em}
+.shead p{color:var(--muted);margin-top:4px;font-size:.88rem;max-width:80ch}
+.line-act{padding:9px 12px;border:1px solid #aebbb0;border-radius:4px;font-size:.8rem;font-weight:650;min-height:38px}
+.line-act:hover{background:#e9eee4}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,28px)}
+@media(max-width:1000px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.themes{grid-template-columns:1fr}}
+.tcard{text-align:left;min-width:0}
+.timg{position:relative;height:clamp(120px,10vw,190px);overflow:hidden;background:var(--tc)}
+.timg svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .3s ease}
+.tcard:hover .timg svg{transform:scale(1.035)}
+.tcard:hover h3{text-decoration:underline;text-underline-offset:4px}
+.grain{position:absolute;bottom:10px;left:12px;color:#fff;background:#18241edb;border:1px solid #ffffff3d;padding:4px 7px;font:650 .65rem/1.3 var(--display);letter-spacing:.03em}
+.tdata{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding:13px 0 0}
+.tdata h3{font:600 clamp(1.12rem,1.4vw,1.45rem)/1.1 var(--display);letter-spacing:-.04em}
+.tdata .ts{font-size:.8rem;color:var(--sub);display:block;margin-top:4px}
+.tval{display:flex;align-items:baseline;gap:4px}
+.tval b{font:560 clamp(1.6rem,2.1vw,2.4rem)/1 var(--display);letter-spacing:-.07em}
+.tval small{font-size:.72rem;color:var(--muted)}
+.scale{height:6px;background:var(--track);grid-column:1/-1;margin-top:4px;display:flex}
+.scale i{display:block;height:100%}
+.q0{background:var(--s0)}.q1{background:var(--s1)}.q2{background:var(--s2)}
+.legend{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:.755rem;color:var(--sub)}
+.legend i{width:9px;height:9px;display:inline-block}
+.legend i.tk{background:var(--track)}
+</style>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:22px}
+.lower>section{border-top:2px solid var(--ink)}
+@media(max-width:800px){.lower{grid-template-columns:1fr}}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 0 12px}
+.phead h2{font:550 1.45rem/1.13 var(--display);letter-spacing:-.055em}
+.phead p{color:var(--muted);margin-top:4px;font-size:.88rem}
+.phead .icon{color:#637668}
+.rrow{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.rrow:first-child{border-top:0;padding-top:6px}
+.ricon{background:#f2f4ed;color:#526a55;width:32px;height:34px;display:grid;place-items:center;flex-shrink:0}
+.ricon .icon{width:16px;height:16px}
+.rtext{flex:1}.rtext b{display:block;font-size:.95rem;font-weight:650}
+.rtext span{display:block;font-size:.83rem;color:var(--sub)}
+.rtext small{display:inline-flex;gap:5px;align-items:center;font-size:.76rem;color:var(--muted);margin-top:4px}
+.rtext small .icon{width:13px;height:13px}
+.tag{font-size:.73rem;font-weight:650;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.t-ok{background:#dfecd3;color:#2c6a33}.t-part{background:#fbe8bd;color:#8a5800}.t-col{background:#f8ddd6;color:#ad3a2a}.t-ai{background:#dce8f2;color:#255f8f}.t-grey{background:#e7ebe5;color:#4c5a53}.t-dark{background:var(--night);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--muted)}
+</style>
+
+<style>
+.stage{display:flex;width:100%;margin:0 0 26px;overflow-x:auto;border-bottom:1px solid #c3cdc4}
+.stage button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:0 9px;position:relative;white-space:nowrap;font-size:.83rem;font-weight:525;color:#58655d}
+.stage small{font-family:var(--display);font-variant-numeric:tabular-nums;color:#697a6e;font-size:.72rem}
+.stage .here{color:var(--ink);font-weight:710;background:#eef2e9}
+.stage .here small{font-weight:700;color:var(--ink);background:var(--acid);border-radius:2px;padding:1px 4px}
+.stage .here:after{content:"";position:absolute;bottom:0;left:5px;right:5px;height:3px;background:var(--ink)}
+.stage button:hover{background:#e9eee4}
+@media(max-width:700px){.stage button{flex:1 0 82px;flex-direction:column;gap:1px;line-height:1.18;font-size:.74rem}}
+.meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:var(--muted);margin-bottom:14px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid var(--s2);background:#fbf1de;color:#5f4214;font-size:.84rem;line-height:1.55;margin-bottom:20px}
+.banner .icon{width:17px;height:17px;margin-top:1px}
+.banner.ai{border-color:#4f85b3;background:#e7f0f7;color:#1f4d73}
+h2.sl{font:550 clamp(1.3rem,1.7vw,1.75rem)/1.15 var(--display);letter-spacing:-.045em;margin-bottom:4px}
+.sl+p{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+</style>
+
+<style>
+.wtabs{display:flex;gap:3px;border-bottom:1px solid #adbcad;overflow-x:auto;margin-bottom:16px}
+.wtabs button{font-size:.91rem;padding:11px 14px;border-radius:4px 4px 0 0;color:#46574e;font-weight:550;white-space:nowrap;min-height:44px}
+.wtabs button[aria-selected=true]{background:var(--night);color:#fff}
+.wtabs small{font-family:var(--display);margin-left:6px;opacity:.75}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,23%);gap:clamp(15px,1.8vw,30px);align-items:start}
+@media(max-width:920px){.bench{grid-template-columns:1fr}}
+.crit{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:14px}
+.crit.na{opacity:.62}
+.chd{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e1e6df;flex-wrap:wrap}
+.chd .cid{font:700 .8rem/1 var(--display);background:var(--alt);padding:4px 6px;border-radius:2px}
+.chd h3{flex:1;font:600 1.05rem/1.2 var(--display);letter-spacing:-.03em;min-width:170px}
+.chd .imp{font-size:.75rem;color:var(--muted);font-weight:600}
+.chd .cs{font:560 1.45rem/1 var(--display);letter-spacing:-.05em}
+.chd .cs small{font-size:.7rem;color:var(--muted);letter-spacing:0;margin-left:2px}
+table.lci{width:100%;border-collapse:collapse;min-width:640px}
+.lci th{background:#e4e9e3;color:#37463d;font-weight:700;letter-spacing:.05em;font-size:.68rem;text-transform:uppercase;padding:10px 12px;text-align:left}
+.lci td{font-size:.87rem;padding:11px 12px;border-top:1px solid #e6eae4;vertical-align:top;line-height:1.45}
+.lci tr:nth-child(even) td{background:#f8f9f5}
+.lci td:first-child{font-weight:650;white-space:nowrap}
+.lci .fn{font-weight:600}.lci .ds{display:block;color:var(--muted);font-size:.8rem}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:650;padding:6px 10px;border-radius:3px;border:1px solid #aebbb0;margin:2px 4px 0 0;min-height:32px}
+.mini.go{background:var(--night);border-color:var(--night);color:#fff}
+.mini:hover{filter:brightness(.95)}
+.side{background:#1c3534;color:#f4f7f0;padding:clamp(17px,1.65vw,28px);border-radius:3px}
+.side .eb{display:flex;align-items:center;gap:6px;color:#d1e4d4;font:650 .7rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.side .eb .icon{width:15px;height:15px}
+.side .tot{font:520 clamp(2.4rem,3.45vw,4rem)/1.05 var(--display);letter-spacing:-.075em;margin:18px 0 12px}
+.side .tot small{font-size:.85rem;letter-spacing:0;color:#d6e2d8;margin-left:4px}
+.side .bar{height:14px;background:#2f4a46;display:flex}
+.side .bar i{display:block;height:100%}
+.side dl{margin:14px 0 14px}
+.side dl div{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:5px 0}
+.side dt{display:flex;align-items:center;gap:7px}.side dt i{width:8px;height:8px}
+.side dd{margin:0;font-variant-numeric:tabular-nums}
+.side>small{border-top:1px solid #536c61;display:block;padding-top:12px;font-size:.74rem;color:#cedbd1;line-height:1.5}
+</style>
+
+<style>
+.pform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.fg label{display:block;font-size:.78rem;font-weight:650;color:var(--sub);margin-bottom:5px}
+.fg select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.wts div{padding:14px clamp(10px,1.6vw,24px) 14px 0}
+.wts div+div{border-left:1px solid #c9d0c7;padding-left:clamp(10px,1.6vw,24px)}
+.wts b{display:block;font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em}
+.wts span{font-size:.82rem;color:var(--sub)}
+.wts i{display:block;height:6px;margin-top:10px}
+@media(max-width:700px){.wts{grid-template-columns:1fr 1fr}.wts div:nth-child(3){border-left:0;padding-left:0}}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px}
+.acrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.drop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border:1.5px dashed #9fb0a2;background:#fff;border-radius:3px;margin-bottom:18px}
+.drop p{flex:1;min-width:220px;color:var(--sub);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.76rem;padding:3px 8px;border-radius:3px;background:var(--alt);border:1px solid #d3dbd2;white-space:nowrap}
+.chip b{font-family:var(--display)}.chip em{font-style:normal;color:var(--muted);margin-left:5px}
+.chip.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.gain{font:560 1.25rem/1 var(--display);letter-spacing:-.04em;color:#2a6346;text-align:right}
+.pr{display:grid;place-items:center;width:26px;height:26px;font:700 .78rem/1 var(--display);background:var(--acid);border-radius:2px}
+.packdoc{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:clamp(18px,3vw,40px)}
+.packdoc h2{font:550 clamp(1.6rem,2.4vw,2.4rem)/1.1 var(--display);letter-spacing:-.055em}
+.packdoc h3{font:600 1.1rem/1.2 var(--display);letter-spacing:-.03em;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:4px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:6px;padding:0;max-width:680px;width:calc(100% - 32px);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#10211d90}
+.dlg-h{background:var(--acid);padding:26px 28px 22px;position:relative}
+.dlg-h h2{font:550 2.3rem/1 var(--display);letter-spacing:-.06em;margin-top:10px}
+.dlg-x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.dlg-b{padding:20px 28px 26px;font-size:.92rem;line-height:1.6}
+.dlg-b h3{font:600 1.05rem/1.2 var(--display);margin:16px 0 4px}
+.dlg-b ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<style>
+.inp{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.inp.sm{min-height:36px;padding:6px 8px;font-size:14px}
+td .inp.sm{min-width:110px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--pine)}
+.adj{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.adj div{padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}
+.adj b{display:block;font:520 clamp(1.7rem,2.3vw,2.5rem)/1 var(--display);letter-spacing:-.06em}
+.adj span{font-size:.8rem;color:var(--sub)}
+.adj small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}
+.counter{display:inline-flex;align-items:baseline;gap:4px;font:560 1.35rem/1 var(--display);letter-spacing:-.04em}
+.counter small{font:600 .75rem var(--body);color:var(--muted);letter-spacing:0}
+.formula{margin:14px 0 4px}
+.formula div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3c5650;font-size:.82rem}
+.formula div:first-child{border-top:0}
+.formula b{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.formula .neg{color:#f3b9a8}.formula .pos{color:var(--acid)}
+.ind{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #cbd3cd;background:#fff;border-radius:3px;margin-bottom:16px}
+.ind div{padding:12px 14px;border-left:1px solid #e1e6df}.ind div:first-child{border-left:0}
+.ind b{display:block;font:560 1.6rem/1 var(--display);letter-spacing:-.05em}
+.ind span{font-size:.76rem;color:var(--sub)}
+.ind i{display:block;height:4px;background:var(--track);margin-top:8px}.ind i em{display:block;height:100%;background:var(--s0)}
+@media(max-width:700px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.ind div:nth-child(odd){border-left:0}.ind div{border-top:1px solid #e1e6df}}
+.warnbox{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid #ad3a2a;background:#f8ddd6;color:#6e2417;font-size:.86rem;margin-bottom:18px}
+.warnbox .icon{width:17px;height:17px;margin-top:1px}
+.find{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 170px 230px;gap:14px;align-items:start}
+.find b{display:block;font-size:.97rem}.find .ds{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.find label{display:block;font-size:.72rem;font-weight:650;color:var(--sub);margin-bottom:4px}
+@media(max-width:760px){.find{grid-template-columns:1fr}}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftabs button{border:1px solid #aebbb0;border-radius:20px;padding:6px 13px;font-size:.82rem;font-weight:600;min-height:36px}
+.ftabs button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.ftabs small{opacity:.7;margin-left:4px}
+.ty{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<style>
+details.help{display:inline-block;vertical-align:middle;margin-left:4px;position:relative}
+details.help summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #7b8a82;color:#46574e;font:700 .7rem/1 var(--display);cursor:pointer;text-transform:none;letter-spacing:0}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:hover,details.help[open] summary{background:var(--night);border-color:var(--night);color:#fff}
+details.help summary::before{content:"";position:absolute;width:44px;height:44px;margin:-12px}
+.help-b,details.help div.help-b{position:absolute;z-index:40;top:28px;left:-12px;width:min(340px,calc(100vw - 32px));font:400 .82rem/1.5 var(--body);color:var(--ink);background:#fff;border:1px solid #cbd3cd;border-left:3px solid var(--acid);padding:10px 12px;letter-spacing:0;text-transform:none;box-shadow:0 8px 24px #10211d26;white-space:normal}
+details.help div.help-b{padding:10px 12px;border:1px solid #cbd3cd;border-left:3px solid var(--acid)}
+h2 .help-b,h3 .help-b{font-size:.84rem}
+.crit-t td{vertical-align:middle}
+.crit-t tr.grp td{background:#e4e9e3;font:600 .9rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);padding:9px 12px}
+.crit-t td.why{color:var(--sub);font-size:.84rem;max-width:56ch;white-space:normal}
+.crit-t td:first-child{white-space:normal;min-width:180px}
+.crit-t tr.ovr td{background:#fbf8e6}
+.crit-t td .inp.sm{min-width:140px}
+.setby{display:inline-block;margin:6px 0 4px;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--acid);color:var(--ink)}
+.crit-t .note{display:block;margin-top:4px;min-width:200px}
+.isic{display:grid;grid-template-columns:minmax(200px,1fr) minmax(220px,1.3fr) minmax(240px,1.5fr);gap:16px;margin-bottom:10px}
+@media (max-width:820px){.isic{grid-template-columns:1fr}}
+.refline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;font-size:.88rem;color:var(--sub)}
+.refline b{color:var(--ink);font-weight:650}
+dialog.wide{max-width:920px}
+.refsel{max-width:520px;margin:16px 0}.refsel label{display:block;font-weight:650;font-size:.85rem;margin-bottom:6px}
+.divl{columns:2;column-gap:24px;padding-left:18px;font-size:.86rem}.divl li{break-inside:avoid;margin-bottom:4px}
+@media (max-width:640px){.divl{columns:1}}
+.refbtns{display:flex;flex-wrap:wrap;gap:10px}
+.lblrow{display:flex;align-items:center;gap:4px;font:600 .92rem/1.2 var(--display);letter-spacing:-.01em;margin:4px 0 8px}
+.adj-h{font:600 1rem/1.2 var(--display);letter-spacing:-.02em;margin:4px 0 8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:22px 24px;border:2px dashed #9fb0a2;background:#fff;border-radius:4px;transition:background .15s,border-color .15s}
+.up.over{background:#eef7d8;border-color:var(--pine)}
+.up-ic{width:52px;height:52px;display:grid;place-items:center;background:var(--acid);border-radius:4px}.up-ic .icon{width:24px;height:24px}
+.up-t b{display:block;font:600 1.2rem/1.2 var(--display);letter-spacing:-.03em}.up-t span{display:block;color:var(--sub);font-size:.86rem;margin-top:3px;max-width:60ch}
+.up-a{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.up{grid-template-columns:auto minmax(0,1fr)}.up-a,.up-n{grid-column:1/-1}}
+.queue{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-top:12px}
+.qh{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #e1e6df;font-size:.85rem}.qh b{font-family:var(--display)}.qh span{color:var(--muted)}.qh button{margin-left:auto}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #eef1ec}
+.qrow:first-of-type{border-top:0}
+.qic{width:34px;height:36px;display:grid;place-items:center;background:#f2f4ed;color:#526a55}.qic .icon{width:16px;height:16px}
+.qtx b{display:block;font-size:.92rem}.qtx>span{display:block;font-size:.8rem;color:var(--sub)}
+.qbar{height:5px;background:var(--track);margin-top:7px}.qbar i{display:block;height:100%;background:var(--pine);transition:width .12s linear}
+.qst{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qst em{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:2px;background:#f0f2ee;color:#8a978f}
+.qst em.on{background:var(--acid);color:var(--ink);font-weight:700}.qst em.ok{background:#dfecd3;color:#2c6a33}
+.evlist{display:grid;gap:8px}
+.evrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:12px 14px;min-height:64px}
+.evrow:hover{border-color:var(--pine);box-shadow:0 1px 0 var(--pine)}
+.evic{width:40px;height:44px;display:grid;place-items:center;border-radius:3px}.evic .icon{width:18px;height:18px}
+.k-policy{background:var(--ice)}.k-action{background:var(--sky)}.k-cert{background:var(--acid)}.k-kpi{background:var(--sand)}.k-endorse{background:#e6dcf2}
+.evtx>b{display:block;font-size:.94rem}.evtx>span{display:block;font-size:.8rem;color:var(--sub);margin:2px 0 6px}.evtx>span.chips{display:flex;margin:0}
+.evst{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.evch{color:#7b8a82}
+@media(max-width:700px){.evrow{grid-template-columns:36px minmax(0,1fr)}.evst{grid-column:2;flex-direction:row;align-items:center}.evch{display:none}}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;max-width:600px;width:100%;border-radius:0;padding:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+#drawerBody{display:flex;flex-direction:column;height:100%}
+.dr-h{background:var(--acid);padding:24px 26px 18px;position:relative}
+.dr-h h2{font:550 1.7rem/1.1 var(--display);letter-spacing:-.05em;margin:10px 44px 10px 0;overflow-wrap:anywhere}
+.row-tags{display:flex;gap:6px;flex-wrap:wrap}
+.dr-b{padding:18px 26px 24px;overflow:auto;flex:1}
+.dr-b h3{font:600 1.02rem/1.2 var(--display);letter-spacing:-.02em;margin:22px 0 8px}.dr-b h3 small{font:500 .74rem var(--body);color:var(--muted);margin-left:6px}
+.pv{border:1px solid #cbd3cd;background:#fff;border-radius:3px;overflow:hidden}
+.pv img{display:block;width:100%;max-height:300px;object-fit:contain;background:#f2f4ed}
+.pv-doc{padding:20px 24px;display:grid;gap:8px}.pv-doc b{font-family:var(--display);font-size:1rem;margin-bottom:4px}.pv-doc i{display:block;height:7px;background:#e3e8df;border-radius:2px}.pv-doc span{font-size:.75rem;color:var(--muted);margin-top:6px}
+.exc{font-size:.88rem;line-height:1.55;background:#f5f7f1;border-left:3px solid var(--acid);padding:10px 12px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ro{min-height:36px;display:flex;align-items:center;gap:4px;font-size:.9rem}.ro small{color:var(--muted)}
+.sites{display:flex;gap:14px;flex-wrap:wrap}
+.tagl{display:flex;flex-direction:column;gap:6px}
+.tagi{display:flex;align-items:center;gap:6px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--alt);border:1px solid #d3dbd2;border-radius:3px}
+.tagi.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.tagi b{font-family:var(--display)}.tagi em{font-style:normal;color:var(--muted);margin-left:auto;font-size:.76rem}
+.tagi button{width:30px;height:30px;display:grid;place-items:center;border-radius:3px}.tagi button:hover{background:#e3e8df}.tagi button .icon{width:14px;height:14px}
+.addtag{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:center}
+.dr-f{display:flex;gap:12px;align-items:center;padding:14px 26px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+@media(max-width:600px){.dgrid,.addtag{grid-template-columns:1fr}.dr-h,.dr-b,.dr-f{padding-left:18px;padding-right:18px}}
+</style>
+
+<style>
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 4px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.opt button{padding:9px 13px;border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.86rem;font-weight:600;min-height:40px}
+.opt button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.tbody{padding:14px 16px 16px;display:grid;gap:10px}
+.tbody .row2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;align-items:end}
+.mini-in{min-height:36px;padding:5px 8px;font-size:.86rem}
+.sens td,.sens th{text-align:right}.sens td:first-child,.sens th:first-child{text-align:left}
+.ctxsel{border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.78rem;padding:3px 6px;min-height:30px}
+.src{display:inline-flex;align-items:center;gap:3px;font:650 .66rem/1 var(--body);padding:3px 6px;border-radius:3px;margin-left:4px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}
+.src .icon{width:11px;height:11px;stroke-width:2}
+.s-led{background:#e3ecf5;color:#255f8f}.s-pro{background:#ece6f3;color:#5b3f86}.s-mod{background:#e3efe6;color:#2c6a33}.s-ent{background:#f3ecdf;color:#7a5a1e}.s-evd{background:#f8ddd6;color:#ad3a2a}.s-evd.ok{background:#dfecd3;color:#2c6a33}
+.mini.att{font-size:.74rem;min-height:30px;padding:4px 8px;white-space:nowrap}.mini.att .icon{width:14px;height:14px}
+.adj.words{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adj.words div{padding-right:16px}
+.adj.words b{font-size:clamp(1.25rem,1.9vw,1.75rem);letter-spacing:-.03em;overflow-wrap:anywhere}
+@media (max-width:720px){.adj.words{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+ .ind{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ind div:nth-child(odd){border-left:0}.ind div:nth-child(n+3){border-top:1px solid #e1e6df}
+ .ind b{font-size:1.3rem}
+ .numbers{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+ .numbers button{padding:0 10px;border-left:0}
+ .numbers strong{font-size:1.6rem;overflow-wrap:anywhere}
+ .numbers strong small{display:block;margin:2px 0 0}}
+.tbody .fg label{display:block;font-size:.8rem;font-weight:650;margin-bottom:5px;color:var(--sub)}
+.big{font:560 1.7rem/1 var(--display);letter-spacing:-.04em}
+.big small{font-size:.5em;color:var(--muted);letter-spacing:0;margin-left:3px}
+.chk2{display:flex;gap:8px;align-items:center;font-size:.88rem;font-weight:600}
+.chk2 input{width:20px;height:20px;accent-color:var(--pine)}
+.stat{display:inline-flex;align-items:center;gap:6px}
+.chart{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px 8px;margin-bottom:18px}
+.chart svg{width:100%;height:auto;display:block}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid #e1e6df;background:#fff}
+.ev:first-child{border-top:0}
+.ev b{display:block;font-weight:650}
+.ev .ds{display:block;color:var(--sub);font-size:.82rem}
+.evs{border:1px solid #cbd3cd;border-radius:3px;margin-bottom:12px}
+.side .formula div span{max-width:70%}
+.sumtbl td:last-child,.sumtbl th:last-child{text-align:right}
+.ph{font-size:.72rem}
+</style>
+<style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:22px}
+.fw{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.fw.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fw h3{font:600 1.02rem/1.2 var(--display);letter-spacing:-.02em}
+.fw p{font-size:.82rem;color:var(--sub);line-height:1.45}
+.fw .lens{font-size:.74rem;font-weight:650;color:var(--ink)}
+.fw .chk2{margin-top:auto}
+.hz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+@media(max-width:640px){.hz{grid-template-columns:1fr}}
+.tcard2{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:10px}
+.tcard2>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;flex-wrap:wrap}
+.tcard2>summary::-webkit-details-marker{display:none}
+.tcard2>summary:hover{background:#f6f8f2}
+.tcard2[open]>summary{border-bottom:1px solid #e1e6df}
+.tcard2 .cid{font:700 .78rem/1 var(--display);background:var(--alt);padding:4px 6px;border-radius:2px}
+.tcard2 h3{flex:1;font:600 1rem/1.25 var(--display);letter-spacing:-.02em;min-width:180px}
+.tcard2 .std{font-size:.74rem;color:var(--muted);font-weight:650}
+.sc{display:inline-flex;flex-direction:column;align-items:flex-end;min-width:58px}
+.sc b{font:560 1.25rem/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sc small{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.sc.hit b{color:#2a6346}
+.cv{width:16px;height:16px;transition:transform .2s}.tcard2[open] .cv{transform:rotate(90deg)}
+.tb{padding:14px;display:grid;gap:12px}
+table.iro{width:100%;border-collapse:collapse;min-width:800px}
+.iro th{background:#e4e9e3;color:#37463d;font-weight:700;letter-spacing:.03em;font-size:.62rem;text-transform:uppercase;padding:8px 5px;text-align:left;white-space:nowrap}
+.iro td{font-size:.84rem;padding:8px 5px;border-top:1px solid #e6eae4;vertical-align:top}
+.iro td.n{text-align:center;font:600 .95rem/1.3 var(--display);font-variant-numeric:tabular-nums}
+.iro td.n.hit{color:#2a6346;background:#eef6e4}
+.iro select.s{min-height:34px;padding:4px 4px;border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.85rem;width:44px}
+.iro select.w{min-height:34px;padding:4px 6px;border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.8rem;width:112px}
+.iro textarea,.tb textarea{width:100%;min-height:64px;padding:7px 9px;border:1px solid #b9c4bb;border-radius:3px;font:inherit;font-size:.85rem;resize:vertical;background:#fff}
+.iro td.na{color:#9aa7a1;text-align:center}
+.typ{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.y-neg{background:#f8ddd6;color:#ad3a2a}.y-pos{background:#dfecd3;color:#2c6a33}.y-risk{background:#fbe8bd;color:#8a5800}.y-opp{background:#dce8f2;color:#255f8f}
+.ovr{display:grid;grid-template-columns:auto minmax(150px,220px) minmax(0,1fr);gap:12px;align-items:start;background:#fbf8e6;border:1px solid #ece3b8;padding:10px 12px;border-radius:3px}
+.ovr .hint{font-size:.8rem;color:var(--muted);grid-column:2/4}
+@media(max-width:700px){.ovr{grid-template-columns:1fr}.ovr .hint{grid-column:auto}}
+.mx{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:12px}
+.mx svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:22px}
+.sign>div{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.sign>div+div{border-left:1px solid #c9d0c7;padding-left:18px}
+.sign b{display:block;font:600 1.05rem/1.2 var(--display)}
+.sign span{display:block;font-size:.82rem;color:var(--sub);margin:3px 0 10px}
+@media(max-width:760px){.sign{grid-template-columns:1fr}.sign>div+div{border-left:0;padding-left:0}}
+.prog{display:grid;gap:0}
+.prog button{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-align:left;width:100%}
+.prog button:first-child{border-top:0}
+.prog .pr{flex-shrink:0}
+.prog .pt{flex:1}.prog .pt b{display:block;font-size:.95rem;font-weight:650}.prog .pt span{display:block;font-size:.82rem;color:var(--sub)}
+.prog button:hover .pt b{text-decoration:underline}
+.pr.done{background:var(--pine);color:#fff}
+.pr.todo{background:#e7ebe5;color:#4c5a53}
+.cnt{font:600 .72rem/1 var(--display);opacity:.7;margin-left:4px}
+.lensb{display:inline-flex;gap:4px}
+.lensb i{font-style:normal;font-size:.66rem;font-weight:700;padding:2px 5px;border-radius:2px}
+.l-i{background:#f3e0f0;color:#7a2f6e}.l-f{background:#dce8f2;color:#255f8f}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px;margin-bottom:16px}
+.addrow .fg{flex:1 1 200px}
+.addrow .fg label{display:block;font-size:.78rem;font-weight:650;color:var(--sub);margin-bottom:5px}
+.iro tr.more td{border-top:0;padding-top:0;background:#fafbf7}
+.mrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;padding:2px 0 6px}
+.mrow label{display:flex;flex-direction:column;gap:3px;font-size:.68rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.mrow label.grow{flex:1 1 220px}
+.mrow .inp.sm{min-height:34px;font-size:.84rem;text-transform:none;letter-spacing:0;font-weight:400}
+.mrow select.w{width:170px}
+.evline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;padding:8px 10px;background:#f6f8f2;border:1px solid #e1e6df;border-radius:3px}
+.evline span{flex:1}.evline .icon{width:16px;height:16px;color:#526a55}
+details.cal{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:14px}
+details.cal>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font:600 .95rem/1.2 var(--display)}
+details.cal>summary::-webkit-details-marker{display:none}
+.calb{padding:0 14px 14px;font-size:.85rem;color:var(--sub)}
+.sens{display:grid;gap:4px;font-size:.78rem;color:#d6e2d8;border-top:1px solid #536c61;padding:10px 0;margin-top:6px}
+.sens b{color:#fff;font-family:var(--display);font-weight:600}
+textarea[readonly]{background:#f1f5f9;color:#33465a}
+select:disabled,input:disabled,textarea:disabled{background:#eef1ec!important;color:#5c6967!important;cursor:not-allowed}
+details.how{background:#fff;border:1px solid #cbd3cd;border-left:4px solid var(--acid);border-radius:3px;margin:-8px 0 24px}
+details.how>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font-size:.9rem}
+details.how>summary::-webkit-details-marker{display:none}
+details.how>summary span{flex:1}details.how>summary b{font-family:var(--display);font-weight:600;margin-right:6px}
+details.how[open] .cv{transform:rotate(90deg)}
+.howb{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:0;border-top:1px solid #e1e6df}
+.howb>div{padding:14px 16px;font-size:.86rem;line-height:1.5}
+.howb>div+div{border-left:1px solid #e1e6df}
+.howb ol,.howb ul{margin:6px 0 0;padding-left:18px}.howb li{margin-bottom:3px}
+.howb .out{background:#f3f8e4}.howb .out p{margin-top:6px;font:600 1rem/1.3 var(--display);letter-spacing:-.02em}
+@media(max-width:760px){.howb{grid-template-columns:1fr}.howb>div+div{border-left:0;border-top:1px solid #e1e6df}}
+</style>
+<style>
+html,body{overflow-x:clip}
+.find.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+@media(max-width:560px){.find.tf{grid-template-columns:1fr}.find.tf>div:last-child{align-items:flex-start!important}}
+.feed{display:grid;gap:12px}
+.ins{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;background:#fff;border:1px solid #cbd3cd;border-left:4px solid var(--c,#214a40);border-radius:3px;padding:14px 16px}
+.ins .k{font:700 .66rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ins h3{font:600 1.08rem/1.3 var(--display);letter-spacing:-.02em;margin:4px 0}
+.ins p{font-size:.86rem;color:var(--sub);line-height:1.5}
+.ins .big{font:520 1.7rem/1 var(--display);letter-spacing:-.05em;text-align:right;white-space:nowrap}
+.ins .big small{display:block;font:600 .66rem/1.3 var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.ins .ricon{margin-top:2px}
+.ins .acts{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:640px){.ins{grid-template-columns:minmax(0,1fr)}.ins .ricon{display:none}.ins .big{text-align:left}}
+.chart{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px}
+.chart svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.qrow:first-child{border-top:0}
+.qrow b{font-size:.93rem}.qrow span{display:block;font-size:.8rem;color:var(--sub)}
+.qbar{height:10px;display:flex;background:#e7ebe5;margin-top:6px;border-radius:2px;overflow:hidden}
+.qbar i{display:block;height:100%}
+.q1{background:#214a40}.q2{background:#8fb8a5}.q3{background:#ecd4af}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font:520 3rem/1 var(--display);letter-spacing:-.06em}
+.lev{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(4,minmax(70px,auto));gap:12px;align-items:center;padding:12px 14px;background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:8px}
+.lev.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--acid)}
+.lev b{font-size:.94rem;display:block}.lev .ds{font-size:.8rem;color:var(--sub);display:block}
+.lev .v{text-align:right;font:600 .95rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.lev .v small{display:block;font:600 .62rem/1.2 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:760px){.lev{grid-template-columns:auto minmax(0,1fr);}.lev .v{text-align:left}}
+.sw{position:relative;width:40px;height:22px;flex-shrink:0}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;background:#c9d1cb;border-radius:11px;transition:.2s;pointer-events:none}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--pine)}.sw input:checked+span:after{left:21px}
+.sw input:focus-visible+span{outline:2px solid #2a6346;outline-offset:2px}
+.roles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.brief{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:20px 22px}
+.brief h3{font:600 1.25rem/1.25 var(--display);letter-spacing:-.03em;margin-bottom:10px}
+.brief p{font-size:.93rem;line-height:1.65;margin-bottom:10px}
+.brief p b{font-weight:650}
+.ask{display:flex;gap:8px;margin-bottom:10px}.ask input{flex:1}
+.ans{background:#fff;border:1px solid #cbd3cd;border-left:4px solid var(--acid);border-radius:3px;padding:16px 18px;margin-top:12px}
+.ans .qq{font-size:.78rem;color:var(--muted);font-weight:650;margin-bottom:6px}
+.ans p{font-size:.92rem;line-height:1.6;margin-bottom:8px}
+.ans .cite{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.expo{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ex{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.ex.none{background:#f6f8f2;border-style:dashed}
+.ex .amt{font:520 1.9rem/1 var(--display);letter-spacing:-.05em}
+.ex .amt small{font-size:.45em;color:var(--muted);letter-spacing:0;margin-left:3px}
+.ex h3{font:600 1rem/1.25 var(--display)}
+.ex p{font-size:.83rem;color:var(--sub);line-height:1.45}
+.ex .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:.86rem}
+.kv span{color:var(--sub)}.kv b{font-family:var(--display);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tgl{display:flex;align-items:center;gap:10px;font-size:.86rem;margin:4px 0 14px}
+</style>
+<main id="main" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="guide" aria-labelledby="gTitle"><div class="dlg-h"><div class="sup"><span class="kl"></span>Reference</div><h2 id="gTitle">How insights work</h2><button class="dlg-x" data-close aria-label="Close">×</button></div>
+<div class="dlg-b">
+<h3>Questions, not charts</h3><p>The carbon ledger already shows totals and charts. This module answers the questions people ask about them: why did the number move, can we trust it, what is it costing us, what should we do, and what do I tell the board.</p>
+<h3>Every number has a source</h3><p>Figures marked <b>Ledger</b> or <b>Module</b> come straight from TerraCAP data and link to the rows behind them. <b>Estimate</b> marks a figure the analysis worked out, with its assumptions shown. <b>Your input</b> marks assumptions you set, such as a capex figure or an internal carbon price. Nothing is presented as fact unless it comes from your data.</p>
+<h3>How the change is split</h3><p>Emissions are split into activity (how much you produced), intensity (energy and fuel used per unit) and emission factor (grid and fuel factors), using the additive log-mean Divisia index, so the parts add up exactly to the total change. Data errors and boundary changes such as acquisitions are shown separately, because they are not performance.</p>
+<h3>What the AI does and does not do</h3><p>Every number is computed by fixed, testable rules from ledger rows. The AI finds patterns, words the result and cites the rows; each answer shows its calculation. When the data needed is not in the ledger, it says so instead of guessing. It never edits the ledger: a flag such as a probable duplicate stays probable until a person confirms it, and every fix is approved by a named person with an audit trail.</p>
+<h3>Grid factor</h3><p>Scope 2 uses the CEA CO2 Baseline Database weighted average: 0.675 tCO2/MWh for FY 2025-26 (version 22.0, August 2026). The FY 2026-27 factor is published next year, so this year uses 0.675 provisionally and is restated when it appears.</p>
+<h3>Forecasts</h3><p>The current year is April to November actuals scaled to twelve months. It switches to actuals when the year closes.</p>
+<h3>This demo</h3><p>Sample company, sample data and pre-computed answers. Regulatory items are as of December 2026 and should be checked before relying on them.</p>
+</div></dialog>
+<script>
+{
+/* ================= sample ledger: Sample Pumps & Motors =================
+   Grid factor: CEA CO2 Baseline Database v22.0 (Aug 2026), weighted average incl. RE:
+   FY 2023-24 0.727 · FY 2024-25 0.710 · FY 2025-26 0.675. FY 2026-27 not yet published. */
+const L={fy0:'FY 2025-26',fy1:'FY 2026-27',ytd:'Apr–Nov 2026',ann:12/8,
+ u0:16000,u1:17200,kw0:1.85,kw1:1.80,melt0:9200,melt1:9650,rev0:580,rev1:640,
+ s10:2850,s11:2720,mwh0:13200,mwh1:12900,roof:300,dup:1080,ef0:0.675,efPrev:0.710,lce1:2950,
+ hrs:1200,life:12,cat1_0:48500,cat1_1:51200,s3o0:11750,s3o1:12100,kolT:7600,tariff:8.6,
+ mMwh:[1050,1110,1120,1060,1080,1070,1090,1020],mPrev:[1120,1150,1110,1080,1090,1100,1110,1060],mon:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov']};
+const EF_SCEN=+(L.ef0*L.ef0/L.efPrev).toFixed(3); /* if the grid improves at last year's pace: 0.642 */
+const FLAGS=[
+ {id:'dup',sev:'High',sc:'s2',t:'Probable duplicate: August electricity bill',d:'Invoice MSEDCL/0826/44871 appears in ledger rows L-2208 and L-2231 with the same amount and meter reading: 1,080 MWh probably counted twice.',risk:()=>L.dup*L.ann*ef1(),act:'Confirm and fix in the ledger',kind:'fix',rows:['L-2208','L-2231'],done:'Confirmed duplicate; L-2231 voided'},
+ {id:'lpg',sev:'Medium',sc:'s1',t:'LPG in October looks ten times too high',d:'12,400 kg against a usual 1,180 to 1,320 kg a month. Possibly a misplaced decimal on the delivery note.',risk:()=>33,act:'Ask the plant to confirm',kind:'ask',rows:['L-2412'],reply:'Plant replied: delivery note says 1,240 kg',done:'Corrected to 1,240 kg with the delivery note attached'},
+ {id:'gap',sev:'Medium',sc:'s1',t:'No diesel entry for September',d:'DG-set diesel has been entered every month since April 2024 at 8 to 10 kL. September is missing.',risk:()=>24,act:'Request the bill from the plant',kind:'ask',rows:[],reply:'Plant sent the September invoice: 9.1 kL',done:'September diesel added with invoice'},
+ {id:'ef',sev:'Low',sc:'s1',t:'LPG emission factor from a 2019 source',d:'A newer version of the same factor set is in the TerraCAP factor library. Assurance providers ask for current factor versions.',risk:()=>18,act:'Approve the factor update',kind:'fix',rows:['F-LPG-19'],done:'Factor version updated, approved by the sustainability lead'},
+ {id:'spend',sev:'High',sc:'s3',t:'62% of purchased goods estimated from spend',d:'Five castings and steel suppliers make up 71% of category 1 spend. Their own data would replace most spend-based estimates, and is needed for CBAM embedded emissions from 2028.',risk:()=>12000,act:'Send data requests to 5 suppliers',kind:'ask',rows:['Category 1'],reply:'5 of 5 suppliers have sent mill certificates and emissions data',done:'Supplier data received; estimated share down to 24%'}];
+const LEV=[
+ {id:'l1',n:'Rooftop solar, +1 MWp at Chakan',g:'s12',mwh:-1400,capex:4.0,om:0.04,save:1.20,life:20,note:'Cuts location-based and market-based scope 2. At 1,400 MWh it stays well under daytime load, so efficiency does not reduce what it can offset.'},
+ {id:'l3',n:'Induction furnace upgrade',g:'s12',mwh:-650,capex:1.6,om:0.03,save:0.56,life:15,note:'Lower kWh per tonne melted.'},
+ {id:'l4',n:'Compressed air leaks and VFDs',g:'s12',mwh:-380,capex:0.35,om:0.02,save:0.33,life:8,note:'Quick payback; often found in energy audits.'},
+ {id:'l5',n:'Electric heat-treatment furnace (replace LPG)',g:'s12',mwh:900,lpg:-410,capex:1.2,om:0.02,save:-0.20,life:15,note:'Valid only with renewable supply. On grid power it adds 608 t of electricity emissions to save 410 t of LPG.'},
+ {id:'l2',n:'Open-access solar PPA, +3,000 MWh',g:'mb',re:3000,capex:0,om:0,save:0.60,life:10,note:'Lowers market-based scope 2 and lifts the renewable share. Does not lower location-based emissions, which the SBTi near-term ambition is measured on.'},
+ {id:'l6',n:'IE5 motors on 40% of pumps sold',g:'s3',s3:()=>-cat11(1)*0.4*0.08,capex:0.9,om:0,save:0.25,life:8,note:'Cuts lifetime electricity use of pumps sold (category 11). Net of a price premium that customers recover in power savings.'},
+ {id:'l7',n:'30% recycled content in castings',g:'s3',s3:()=>-4200,capex:0,om:0,save:-0.80,life:1,note:'Category 1. Counted only once supplier data arrives (see Trust).'}];
+const QA=[
+ {q:'Why is electricity up in August?',a:()=>[`Probably because the August bill was entered twice: invoice MSEDCL/0826/44871 appears in rows L-2208 and L-2231 with the same amount and meter reading. Without the second row, August used ${fmt(L.mMwh[4])} MWh, in line with July.`,S.st.dup==='resolved'?'A person has confirmed the duplicate and voided L-2231, so every analysis now uses the corrected figure.':'It stays “probable” until someone confirms it in Trust.'],calc:'1,080 MWh in L-2231 = 1,080 MWh in L-2208; same invoice number and meter reading',c:['L-2208','L-2231']},
+ {q:'Is our emissions intensity improving?',a:()=>{const b=bridge();return [`Yes. Scopes 1 and 2 per kW of pumps shipped fell from ${f3(b.E0/(L.u0*L.kw0))} t to ${f3(b.clean/(L.u1*L.kw1))} t, ${pc(b.clean/(L.u1*L.kw1)/(b.E0/(L.u0*L.kw0))-1)}. Per pump the fall is ${pc(b.clean/L.u1/(b.E0/L.u0)-1)}, flattered by a shift to smaller pumps.`,'Most of the gain is electricity per kW shipped; fuel per tonne melted also improved.'];},calc:'tCO2e ÷ (units × average kW); same grid factor both years',c:['Ledger: production','Ledger: electricity','Ledger: fuels']},
+ {q:'If production grows 15% next year, where do scopes 1 and 2 land?',a:()=>{const b=bridge(),v=b.clean*1.15*0.98;return [`About ${fmt(v)} tCO2e, ${pc(v/b.clean-1)} on this year's forecast, assuming this year's intensity, a 2% efficiency gain and an unchanged grid factor. That is ${pc(v/b.E0-1)} against the ${L.fy0} base year.`,`Against the SBTi path (${fmt(target(false)*1)} t by FY 2030-31) that widens the gap.`];},calc:'FY 2026-27 forecast × 1.15 × 0.98',c:['Forecast: FY 2026-27','Estimate: growth scenario']},
+ {q:'Which suppliers should we ask for data first?',a:()=>['The five castings and steel suppliers that make up 71% of purchased-goods spend: Shivam Castings, Deccan Alloys, Kolhapur Ferro, Pune Precision Forge and Sahyadri Steels.','Their data replaces most of the 62% of category 1 now estimated from spend, makes the recycled-content lever countable, and gives the embedded-steel figures EU customers will need if CBAM covers pumps from 2028.'],calc:'Category 1 spend ranked by supplier; top 5 = 71%',c:['Ledger: category 1 spend','Supplier module']},
+ {q:'Will the Kolhapur acquisition trigger a base-year recalculation?',a:()=>[`Almost certainly. The foundry adds an estimated ${fmt(L.kolT)} tCO2e a year to scopes 1 and 2, ${Math.round(L.kolT/base12()*100)}% of the base year, against a 5% recalculation threshold.`,'It joins the ledger from January 2027. The SBTi tool runs the test, and the materiality assessment lists it as a review trigger.'],calc:()=>`${fmt(L.kolT)} ÷ ${fmt(base12())} = ${Math.round(L.kolT/base12()*100)}% > 5%`,c:['Estimate: Kolhapur energy audit','SBTi module']},
+ {q:'What were Kolhapur\'s emissions last year?',refuse:true,a:()=>['I can\'t answer that from the ledger. The foundry joins in January 2027, and there are no rows for it before then.','The 7,600 t figure elsewhere is an estimate from the energy audit done at acquisition, not measured data. To answer properly, load the foundry\'s FY 2025-26 electricity and fuel bills into the ledger.'],calc:'No ledger rows for entity “Kolhapur foundry” before 01-Jan-2027',c:[]}];
+const HOW={
+ n1:{q:'Why did our emissions change?',d:['Choose the activity driver that fits each plant','Read the bridge from last year to this year','Switch to the use-phase bridge for the largest part of the footprint'],t:['Splits the change into activity, intensity, grid factor, data errors and boundary changes','Keeps the grid factor edition apart from real performance'],o:'A change explained in one chart, ready for the board'},
+ n2:{q:'Is the data ready to report and assure?',d:['Review each flag','Confirm, fix or ask the person who holds the evidence','Watch the four readiness checks'],t:['Scans every ledger row for duplicates, gaps, unit slips, old factors and estimates','Clears a flag only when the evidence arrives','Never edits the ledger: a person approves every fix'],o:'A ledger ready for BRSR and assurance'},
+ n3:{q:'What is carbon worth to us in rupees?',d:['Check assumptions marked as your input','Watch the items marked Watch for rule changes'],t:['Finds the channels that apply here: customers, energy, finance, regulation','Separates your money from your customers\' savings','Says plainly where there is no exposure'],o:'Money at stake, by channel, with sources'},
+ n4:{q:'What should we do next, and what will it achieve?',d:['Switch levers on and off','Enter your quotes and discount rate','Toggle the Kolhapur foundry into the path'],t:['Costs each lever per tonne, discounted, with O&M','Handles interactions between levers','Checks the path every year to FY 2030-31'],o:'A ranked plan with its cost and effect'},
+ n5:{q:'What do I tell each audience?',d:['Pick the reader','Copy the brief, or ask your own question'],t:['Computes every number first; the AI only words it and cites rows','Refuses when the data is missing'],o:'A brief you can send, and answers you can check'}};
+const HELP={
+ lmdi:'Each scope is split into activity × intensity × grid factor with the log-mean Divisia index, so the parts add up exactly. Data errors and boundary changes are shown on their own because they are not performance.',
+ drv:'Pump units hide the product mix: a shift to smaller pumps looks like efficiency. kW shipped corrects for size. Foundry fuel is better explained by tonnes melted. Plant drivers uses tonnes melted for scope 1 and kW shipped for electricity.',
+ ef:'CEA publishes each year\'s grid factor in the following August. FY 2025-26 is 0.675 tCO2/MWh (v22.0). FY 2026-27 is not out yet, so this year uses 0.675 provisionally and the grid effect is zero. The scenario shows what happens if the grid improves at last year\'s pace (0.710 to 0.675). When CEA publishes, the bridge restates and the edition change is shown on its own.',
+ fc:'FY 2026-27 is a forecast: April to November actuals scaled by 12/8. It switches to actuals when the year closes.',
+ ready:'Four checks an assurance provider looks at: no open high-severity flags, tCO2e at risk under 1% of each scope, every emission factor current, and evidence and monthly approvals in place for every site.',
+ risk:'tCO2e at risk: how much a reported total could change if the flag turns out to be an error.',
+ cpt:'Levelised cost per tonne = (capex × capital recovery factor + O&M − annual saving) ÷ tonnes cut a year, at your discount rate. Below zero means the lever saves money as well as carbon.',
+ path:'Near-term target from the SBTi module: 21% lower scopes 1 and 2 (location-based) by FY 2030-31 against FY 2025-26, checked every year on a straight line. Business as usual: 6% a year production growth, 2% a year efficiency, 3% a year cleaner grid. Levers start in FY 2027-28. With Kolhapur on, the base year is recalculated to include it.',
+ src:'Ledger and Module figures come from TerraCAP data. Forecast is this year\'s actuals scaled to a full year. Estimate is worked out here, with its assumptions shown. Your input is an assumption your team set. Watch marks a rule that may change.'};
+const TX=(x,y,s,w,f,t,a,ex)=>`<text x="${x}" y="${y}" font-family="Space Grotesk,DM Sans,sans-serif" font-size="${s}" font-weight="${w}" fill="${f}"${a?` text-anchor="${a}"`:''}${ex||''}>${t}</text>`;
+const ARTBG={overview:'#214a40',n1:'#ecd4af',n2:'#cde6db',n3:'#c2d9e6',n4:'#def879',n5:'#ecd4af'};
+const ART={
+ overview:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#214a40"/>
+  <rect x="90" y="60" width="330" height="250" rx="4" fill="#2c5a4e"/>${[0,1,2,3,4,5].map(i=>`<rect x="${120+i*48}" y="${270-[90,120,105,150,130,170][i]}" width="28" height="${[90,120,105,150,130,170][i]}" fill="${i===3?'#def879':'#90bbab'}"/>`).join('')}
+  <path d="M440 120h60a20 20 0 0 1 20 20v70a20 20 0 0 1-20 20h-40l-22 22v-22h0a20 20 0 0 1-18-20" fill="#def879"/>${TX(480,170,30,700,'#182321','?','middle')}
+  <rect x="470" y="250" width="160" height="70" rx="4" fill="#cde6db"/>${TX(486,280,13,650,'#182321','Why it moved')}${TX(486,302,13,600,'#182321','−2.8% · explained')}</svg>`,
+ n1:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#ecd4af"/>
+  <rect x="90" y="110" width="70" height="200" fill="#214a40"/><rect x="190" y="70" width="70" height="40" fill="#c2d9e6" stroke="#182321" stroke-width="2"/><rect x="290" y="70" width="70" height="80" fill="#def879" stroke="#182321" stroke-width="2"/><rect x="390" y="150" width="70" height="30" fill="#def879" stroke="#182321" stroke-width="2"/><rect x="490" y="180" width="70" height="130" fill="#214a40"/>
+  <path d="M160 110h30M260 70h30M360 150h30M460 180h30" stroke="#182321" stroke-width="2" stroke-dasharray="4 4"/>${TX(125,340,13,650,'#17211f','Last year','middle')}${TX(525,340,13,650,'#17211f','This year','middle')}</svg>`,
+ n2:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#cde6db"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="170" y="${60+i*54}" width="300" height="38" fill="#fff" stroke="#182321" stroke-width="2"/><path d="M190 ${79+i*54}h${180-i*20}" stroke="#182321" stroke-width="3"/>`).join('')}
+  <circle cx="500" cy="133" r="64" fill="none" stroke="#214a40" stroke-width="10"/><path d="M546 179l60 60" stroke="#214a40" stroke-width="14" stroke-linecap="round"/><rect x="170" y="114" width="300" height="38" fill="#def879" stroke="#182321" stroke-width="2"/>${TX(190,139,15,700,'#17211f','1,080 MWh × 2')}</svg>`,
+ n3:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#c2d9e6"/>
+  ${[[150,'#def879',150],[290,'#fff',110],[430,'#ecd4af',80],[570,'#cde6db',50]].map(([x,c,r])=>`<circle cx="${x}" cy="190" r="${r/1.6+20}" fill="${c}" stroke="#182321" stroke-width="2"/>`).join('')}
+  ${TX(150,198,26,700,'#17211f','₹','middle')}${TX(290,198,20,700,'#17211f','₹','middle')}${TX(430,196,16,700,'#17211f','₹','middle')}${TX(570,195,13,700,'#17211f','0','middle')}</svg>`,
+ n4:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#def879"/>
+  <path d="M80 200h560" stroke="#182321" stroke-width="2"/>${[[90,60,-70],[155,90,-50],[250,70,-25],[325,110,15],[440,80,45],[525,90,90]].map(([x,w,h])=>`<rect x="${x}" y="${h<0?200:200-h}" width="${w-6}" height="${Math.abs(h)}" fill="${h<0?'#214a40':'#fff'}" stroke="#182321" stroke-width="2"/>`).join('')}
+  ${TX(90,300,14,650,'#17211f','Saves money')}${TX(620,110,14,650,'#17211f','Costs money','end')}</svg>`,
+ n5:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#ecd4af"/>
+  <rect x="150" y="60" width="230" height="270" fill="#fff" stroke="#182321" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M175 ${100+i*30}h${i%3===2?110:170}" stroke="#182321" stroke-width="3"/>`).join('')}
+  <path d="M420 120h150a16 16 0 0 1 16 16v60a16 16 0 0 1-16 16h-110l-24 22v-22h-16a16 16 0 0 1-16-16v-60a16 16 0 0 1 16-16z" fill="#214a40"/>${TX(500,172,15,650,'#def879','Ask the ledger','middle')}</svg>`};
+
+/* ================= state & helpers ================= */
+const H=window.claude?.hot;let S;
+function fresh(){return {v:2,view:'overview',st:{},drv:'plant',efMode:'prov',view1:'s12',lev:{l1:true,l3:true,l4:true},kol:false,wacc:10,role:'board',qa:null,hideHow:false,appr:false,
+ capex:Object.fromEntries(LEV.map(l=>[l.id,l.capex])),save:Object.fromEntries(LEV.map(l=>[l.id,l.save]))};}
+function start(d){S=(d&&d.v===2&&d.st)?d:fresh();H?.snapshot?.(()=>S);render();}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const fmt=x=>Math.round(x).toLocaleString('en-IN');
+const f1=x=>(Math.round(x*10)/10).toLocaleString('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=x=>(Math.round(x*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f3=x=>(Math.round(x*1000)/1000).toFixed(3);
+const pc=x=>(x>0?'+':x<0?'−':'')+f1(Math.abs(x*100))+'%';
+const pcu=x=>f1(Math.abs(x*100))+'%';
+const sg=x=>(Math.round(x)>0?'+':Math.round(x)<0?'−':'')+fmt(Math.abs(x));
+const help=(k,l)=>`<details class="help"><summary aria-label="What is ${l}?">i</summary><div class="help-b">${HELP[k]}</div></details>`;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3000);}
+const SRCT={led:['s-led','Ledger',1],mod:['s-mod','Module',1],fc:['s-led','Forecast',0],est:['s-ent','Estimate',0],inp:['s-pro','Your input',0],watch:['s-evd','Watch',0]};
+const src=(k,x)=>{const [c,l,lock]=SRCT[k];return `<span class="src ${c}">${lock?ic('lock'):''}${l}${x?' · '+esc(x):''}</span>`;};
+
+/* ================= analysis (deterministic) ================= */
+const ef1=()=>S.efMode==='scen'?EF_SCEN:L.ef0;
+const base12=()=>L.s10+L.mwh0*L.ef0;
+const fixed=id=>S.st[id]==='resolved';
+const mwhNow=()=>L.mwh1+(fixed('dup')?0:L.dup*L.ann);
+const LM=(a,b)=>Math.abs(a-b)<1e-9?a:(a-b)/Math.log(a/b);
+const DRV={units:{n:'Pump units',e:[L.u0,L.u1],f:[L.u0,L.u1]},kw:{n:'kW shipped',e:[L.u0*L.kw0,L.u1*L.kw1],f:[L.u0*L.kw0,L.u1*L.kw1]},plant:{n:'Plant drivers',e:[L.u0*L.kw0,L.u1*L.kw1],f:[L.melt0,L.melt1]}};
+function bridge(){const d=DRV[S.drv],e1=ef1(),s20=L.mwh0*L.ef0,s21=L.mwh1*e1,l2=LM(s21,s20),l1=LM(L.s11,L.s10);
+ const actE=l2*Math.log(d.e[1]/d.e[0]),actF=l1*Math.log(d.f[1]/d.f[0]),intE=l2*Math.log((L.mwh1/d.e[1])/(L.mwh0/d.e[0])),intF=l1*Math.log((L.s11/d.f[1])/(L.s10/d.f[0])),fac=l2*Math.log(e1/L.ef0);
+ const err=fixed('dup')?0:L.dup*L.ann*e1,E0=base12(),clean=L.s11+s21;
+ return {E0,clean,E1:clean+err,actE,actF,intE,intF,fac,err};}
+const cat11=y=>(y?L.u1*L.kw1:L.u0*L.kw0)*L.hrs*L.life*(y?ef1():L.ef0)/1000;
+function bridge11(){const E0=cat11(0),E1=cat11(1),l=LM(E1,E0);return {E0,E1,u:l*Math.log(L.u1/L.u0),kw:l*Math.log(L.kw1/L.kw0),h:0,life:0,ef:l*Math.log(ef1()/L.ef0)};}
+function foot(y){const s1=y?L.s11:L.s10,s2=y?mwhNow()*ef1():L.mwh0*L.ef0,c11=cat11(y),c1=y?L.cat1_1:L.cat1_0,o=y?L.s3o1:L.s3o0;return {s1,s2,c11,c1,o,s3:c11+c1+o,tot:s1+s2+c11+c1+o};}
+const target=kol=>(base12()+(kol?L.kolT:0))*0.79;
+/* levers */
+function levT(l){const e=L.ef0;if(l.g==='s12'){if(l.id==='l5')return S.lev.l2?l.lpg:l.mwh*e+l.lpg;return l.mwh*e;}if(l.g==='mb')return 0;return l.s3();}
+const levMB=l=>l.g==='mb'?-l.re*L.ef0:0;
+const crf=(r,n)=>r===0?1/n:r/(1-Math.pow(1+r,-n));
+function cpt(l){const t=-(l.g==='mb'?levMB(l):levT(l));if(t<=0)return null;return (S.capex[l.id]*crf(S.wacc/100,l.life)+l.om-S.save[l.id])*1e7/t;}
+const payback=l=>{const n=S.save[l.id]-l.om;return S.capex[l.id]===0?0:n>0?S.capex[l.id]/n:null;};
+function levSum(){const on=LEV.filter(l=>S.lev[l.id]);return {on,s12:on.filter(l=>l.g==='s12').reduce((a,l)=>a+levT(l),0),mb:on.reduce((a,l)=>a+levMB(l),0)+on.filter(l=>l.g==='s12').reduce((a,l)=>a+levT(l),0),s3:on.filter(l=>l.g==='s3').reduce((a,l)=>a+levT(l),0),capex:on.reduce((a,l)=>a+S.capex[l.id],0),net:on.reduce((a,l)=>a+S.save[l.id]-l.om,0)};}
+function reShare(){const re=L.lce1+(S.lev.l1?1400:0)+(S.lev.l2?3000:0),den=L.mwh1+L.roof-(S.lev.l3?650:0)-(S.lev.l4?380:0)+(S.lev.l5?900:0);return {re,den,sh:re/den};}
+function path(){const yrs=['FY 2026-27','FY 2027-28','FY 2028-29','FY 2029-30','FY 2030-31'],b=bridge(),ls=levSum(),k=S.kol,base=base12()+(k?L.kolT:0),g=1.06*0.98*0.97;
+ return yrs.map((y,j)=>{const tgt=base*(1-0.042*(j+1)),bau=b.clean*Math.pow(g,j)+(k?L.kolT*Math.pow(1.06*0.98*0.97,j):0),lev=j===0?bau:bau+ls.s12;return {y,tgt,bau,lev};});}
+/* trust / readiness */
+const flagT=f=>f.risk();
+const SCOPE_T=()=>({s1:L.s11,s2:mwhNow()*ef1(),s3:foot(1).s3});
+function readiness(){const open=FLAGS.filter(f=>S.st[f.id]!=='resolved'),T=SCOPE_T();
+ const riskBy=sc=>open.filter(f=>f.sc===sc).reduce((a,f)=>a+flagT(f),0);
+ const c1=!open.some(f=>f.sev==='High'),share={s1:riskBy('s1')/T.s1,s2:riskBy('s2')/T.s2,s3:riskBy('s3')/T.s3},c2=Object.values(share).every(v=>v<0.01),c3=fixed('ef'),c4=S.appr;
+ return {checks:[['No open high-severity flags',c1],['tCO2e at risk under 1% of each scope',c2],['All emission factors current',c3],['Evidence and monthly approvals for every site',c4]],share,open,pass:[c1,c2,c3,c4].filter(Boolean).length,risk:open.reduce((a,f)=>a+flagT(f),0)};}
+
+/* ================= structure ================= */
+const TABS=[
+ {id:'n1',n:'01',t:'Explain',h:'Why emissions changed',e:'Variance bridge',p:'Last year to this year in one bridge: how much came from producing more, from using energy better, from the grid, from data errors and from changes to what is counted. Plus the use phase of pumps sold, which is most of the footprint.',c:'var(--sand)'},
+ {id:'n2',n:'02',t:'Trust',h:'Assurance readiness',e:'Before you report',p:'Probable duplicates, gaps, unit slips, old factors and heavy estimates across every ledger row, with tCO2e at risk. A flag clears only when the evidence arrives, and a person approves every fix.',c:'var(--ice)'},
+ {id:'n3',n:'03',t:'Exposure',h:'Money at stake',e:'In rupees, by channel',p:'Where carbon touches revenue, cost and finance for this company, what is coming, and where there is no exposure. Customers\' savings are shown apart, because they are not your money.',c:'var(--sky)'},
+ {id:'n4',n:'04',t:'Decide',h:'Levers and their effect',e:'Discounted cost, path to target',p:'The levers this company has, costed per tonne at your discount rate, with interactions between them and the effect on the SBTi path checked every year to FY 2030-31.',c:'var(--acid)'},
+ {id:'n5',n:'05',t:'Brief',h:'Briefs and questions',e:'For each reader',p:'Briefs for the board, CFO, plant head, sales, auditor and a key customer, written from computed numbers. Ask the ledger anything: answers show the calculation and the rows, and say so when the data is missing.',c:'var(--sand)'}];
+const ctxLine=page=>`<div class="ctx"><div><button data-go="overview">Analytics &amp; insights</button><i>/</i><b>${page}</b></div><span class="fy">${ic('calendar')} <b>Sample Pumps &amp; Motors</b> <span>${L.fy1} forecast · ${L.ytd} actuals</span></span></div>`;
+const DISF=()=>`<div class="banner">${ic('info')}<div><b>Sample data, pre-computed answers.</b> Every number is calculated by fixed rules from the ledger; the AI only words the result and cites the rows. It never edits ledger data. Regulatory items are as of December 2026. <button class="quiet" data-guide style="font-size:.84rem">How insights work</button></div></div>`;
+function howto(id){const h=HOW[id];return `<details class="how" ${S.hideHow?'':'open'}><summary>${ic('book')}<span><b>What this answers</b> ${esc(h.q)}</span><svg class="icon cv" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+ <div class="howb"><div><span class="ty">You do</span><ol>${h.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div><span class="ty">TerraCAP does</span><ul>${h.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="out"><span class="ty">Outcome</span><p>${esc(h.o)}</p></div></div></details>`;}
+
+/* ================= insights feed ================= */
+function insights(){const b=bridge(),ls=levSum(),P=path(),end=P[4],F=foot(0),R=[];
+ if(!fixed('dup'))R.push({c:'#ad3a2a',i:'check',k:'Trust',h:`Ledger shows scopes 1 and 2 up ${pcu(b.E1/b.E0-1)}. A probable duplicate bill explains it.`,p:`The August electricity invoice appears twice. Without it, emissions are down ${pcu(b.clean/b.E0-1)} while production rose ${pcu(L.u1/L.u0-1)}. A person needs to confirm it.`,big:'+'+fmt(b.err)+' t',bs:'probably not real',go:'n2',act:'Review the flag'});
+ R.push({c:'#2a6346',i:'chart',k:'Explain',h:`Efficiency beat growth: ${pc(b.clean/b.E0-1)} emissions on ${pc((L.u1*L.kw1)/(L.u0*L.kw0)-1)} kW shipped`,p:`Electricity per kW shipped fell ${pcu((L.mwh1/(L.u1*L.kw1))/(L.mwh0/(L.u0*L.kw0))-1)} and fuel per tonne melted ${pcu((L.s11/L.melt1)/(L.s10/L.melt0)-1)}. The grid effect is zero until CEA publishes the FY 2026-27 factor.`,big:pc(b.clean/b.E0-1),bs:'scopes 1 and 2, forecast',go:'n1',act:'Open the bridge'});
+ R.push({c:'#5b3f86',i:'layers',k:'Explain',h:`Scopes 1 and 2 are ${pcu((F.s1+F.s2)/F.tot)} of the footprint. Pumps in use are ${pcu(F.c11/F.tot)}.`,p:`Use-phase emissions of pumps sold rose ${fmt(bridge11().E1-bridge11().E0)} t: more units added ${fmt(bridge11().u)} t, a shift to smaller pumps took off ${fmt(-bridge11().kw)} t. Motor efficiency is the lever that matters most.`,big:fmt(F.c11/1000)+'k t',bs:'category 11, base year',go:'n1',act:'See the use-phase bridge',v1:'c11'});
+ R.push({c:'#8a5800',i:'watch',k:'Exposure · watch',h:'EU CBAM may cover pumps from January 2028',p:'EU institutions agreed in December 2026 to add 417 steel and aluminium downstream goods. The final list is not published. EU customers would need embedded-steel data from you, which depends on supplier data.',big:'₹38 cr',bs:'EU export revenue',go:'n3',act:'See exposure'});
+ R.push({c:'#255f8f',i:'target',k:'Decide',h:'A solar PPA will not move your SBTi emissions target',p:`It lowers market-based scope 2 only. The location-based path misses FY 2030-31 by about ${fmt(Math.max(0,end.lev-end.tgt))} t with today's levers selected; efficiency and rooftop solar close ${fmt(-ls.s12)} t.`,big:fmt(Math.max(0,end.lev-end.tgt))+' t',bs:'gap in FY 2030-31',go:'n4',act:'Plan levers'});
+ return R;}
+
+/* ================= pages ================= */
+function render(){$('gn-overview').classList.toggle('sel',S.view==='overview');$('gn-flow').classList.toggle('sel',S.view!=='overview');$('main').innerHTML=S.view==='overview'?overview():tabPage();}
+function overview(){const b=bridge(),rd=readiness(),F=foot(0);
+ return `${ctxLine('Overview')}
+ <header class="landing"><div class="lcopy"><div class="sup"><span class="kl"></span>Sample Pumps &amp; Motors <i>/</i> ${L.fy1}</div>
+  <h1>Analytics &amp; <br>insights</h1>
+  <p>Why the numbers moved, whether they are ready to report, what they cost, and what to do next. Calculated from your ledger, with sources.</p>
+  <div class="acts"><button class="solid" data-go="n1">${ic('chev')} Start: why emissions changed</button><button class="quiet" data-go="n5">Ask the ledger</button></div></div>
+  <figure class="art" style="background:${ARTBG.overview}">${ART.overview}<figcaption>Questions answered from the ledger · illustrative</figcaption></figure></header>
+ <nav class="stage" aria-label="Analyses">${TABS.map(x=>`<button title="${esc(HOW[x.id].q)}" data-go="${x.id}"><small>${x.n}</small> ${x.t}</button>`).join('')}</nav>
+ <div class="numbers">
+  <button data-go="n1">${ic('chart')}<strong>${pc(b.E1/b.E0-1)}</strong><span>Scopes 1 and 2, forecast vs ${L.fy0}${fixed('dup')?'':' · ledger as it stands'}</span></button>
+  <button data-go="n1">${ic('layers')}<strong>${pcu((F.s1+F.s2)/F.tot)}</strong><span>Of the footprint is scopes 1 and 2 · use phase ${pcu(F.c11/F.tot)}</span></button>
+  <button data-go="n2">${ic('check')}<strong>${rd.pass}<small> of 4</small></strong><span>Assurance checks passed · ${fmt(rd.risk)} t at risk</span></button>
+  <button data-go="n3">${ic('file')}<strong>₹112<small> cr</small></strong><span>Revenue asking for carbon data</span></button></div>
+ <section class="sec"><header class="shead"><div><h2>What you should know this month</h2><p>Ranked by consequence. Each opens the analysis behind it.</p></div></header>
+  <div class="feed">${insights().map(x=>`<article class="ins" style="--c:${x.c}"><span class="ricon">${ic(x.i==='watch'?'info':x.i)}</span><div><span class="k">${x.k}</span><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p><div class="acts"><button class="mini go" data-go="${x.go}"${x.v1?` data-v1="${x.v1}"`:''}>${x.act}</button></div></div><div class="big">${x.big}<small>${x.bs}</small></div></article>`).join('')}</div></section>
+ <section class="sec"><header class="shead"><div><h2>Where the numbers come from ${help('src','sources')}</h2><p>Analyses read the ledger and other modules. Forecasts, estimates and assumptions are marked.</p></div></header>
+  <div class="ind" style="grid-template-columns:repeat(5,minmax(0,1fr))"><div><b>1,248</b><span>${src('led')} Ledger rows read this year</span></div><div><b>4</b><span>${src('mod')} SBTi, materiality, CMC, supplier modules</span></div><div><b>1</b><span>${src('fc')} This year scaled from 8 months</span></div><div><b>7</b><span>${src('est')} Estimates with assumptions shown</span></div><div><b>11</b><span>${src('inp')} Team assumptions: capex, loan, contracts</span></div></div></section>
+ ${DISF()}
+ <div class="foot"><span>TerraCAP <span style="color:#9aa7a1">/</span> Analytics &amp; insights v0.2</span><span>Illustrative data · sample company</span></div>`;}
+function tabPage(){const t=TABS.find(x=>x.id===S.view),i=TABS.indexOf(t);
+ return `${ctxLine(t.h)}
+ <header class="chapter"><div class="ccopy" style="--cc:${t.c}"><div class="sup"><span class="kl"></span>Analysis ${t.n} / 05 <i>·</i> ${t.e}</div><h1>${t.h}</h1><p>${t.p}</p></div>
+  <figure class="art" style="background:${ARTBG[t.id]}">${ART[t.id]}<figcaption>${t.t} · illustrative</figcaption></figure></header>
+ <nav class="stage" aria-label="Analyses">${TABS.map(s=>`<button title="${esc(HOW[s.id].q)}" class="${s.id===S.view?'here':''}" data-go="${s.id}" ${s.id===S.view?'aria-current="page"':''}><small>${s.n}</small> ${s.t}</button>`).join('')}</nav>
+ ${howto(t.id)}
+ ${BODY[t.id]()}
+ <div class="foot"><span>${i>0?`<button class="line-act" data-go="${TABS[i-1].id}">Back: ${TABS[i-1].t}</button>`:`<button class="line-act" data-go="overview">Back: overview</button>`}</span><span>${i<4?`<button class="solid" data-go="${TABS[i+1].id}">Next: ${TABS[i+1].t} ${ic('chev')}</button>`:`<button class="solid" data-go="overview">Back to overview</button>`}</span></div>`;}
+const BODY={};
+
+/* ---------- charts ---------- */
+function wf(steps,lo,hi,unit,label){const W=760,Hh=330,pl=64,pb=60,pt=18,n=steps.length,bw=(W-pl-20)/n,Y=v=>pt+(hi-v)/(hi-lo)*(Hh-pt-pb);
+ let run=0,out='';steps.forEach(([l,v,k],j)=>{const x=pl+j*bw+8,w=bw-16;let y0,y1,fill;
+  if(k==='tot'){y0=Y(v);y1=Y(lo);run=v;fill='#214a40';}else{const a=run,z=run+v;y0=Y(Math.max(a,z));y1=Y(Math.min(a,z));run=z;fill=k==='err'?'#e9a493':k==='zero'?'#fff':v<0?'#def879':'#ecd4af';}
+  out+=`<rect x="${x}" y="${y0}" width="${w}" height="${Math.max(2,y1-y0)}" fill="${fill}" stroke="#182321" stroke-width="1.4"${k==='err'||k==='zero'?' stroke-dasharray="5 3"':''}><title>${l}: ${k==='tot'?fmt(v):sg(v)} ${unit}</title></rect>`;
+  out+=TX(x+w/2,y0-6,12,650,'#17211f',k==='tot'?fmt(v):sg(v),'middle');
+  const wd=l.split(' ');out+=TX(x+w/2,Hh-pb+18,11,600,'#3c4a44',wd.slice(0,2).join(' '),'middle')+(wd.length>2?TX(x+w/2,Hh-pb+32,11,600,'#3c4a44',wd.slice(2).join(' '),'middle'):'');
+  if(j<n-1)out+=`<path d="M${x+w} ${Y(run)}h16" stroke="#182321" stroke-width="1" stroke-dasharray="3 3"/>`;});
+ const stp=[500,1000,5000,10000,20000].find(s=>(hi-lo)/s<=5)||20000,tv=[];for(let v=Math.ceil(lo/stp)*stp;v<hi;v+=stp)if(v>lo)tv.push(v);const tk=tv.map(v=>`<path d="M${pl} ${Y(v)}h${W-pl-12}" stroke="#e1e6df"/>${TX(pl-8,Y(v)+4,11,500,'#5c6967',fmt(v),'end')}`).join('');
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(label)}">${tk}${out}${TX(pl,Hh-6,11,600,'#5c6967',esc(label))}</svg>`;}
+function monthly(){const W=760,Hh=230,pl=50,pb=34,pt=12,n=8,bw=(W-pl-12)/n,hi=2300,Y=v=>pt+(hi-v)/hi*(Hh-pt-pb);
+ let o=[0,1000,2000].map(v=>`<path d="M${pl} ${Y(v)}h${W-pl-10}" stroke="#e1e6df"/>${TX(pl-8,Y(v)+4,11,500,'#5c6967',fmt(v),'end')}`).join('');
+ L.mMwh.forEach((v,j)=>{const x=pl+j*bw,raw=v+(j===4&&!fixed('dup')?L.dup:0);
+  o+=`<rect x="${x+bw*.18}" y="${Y(L.mPrev[j])}" width="${bw*.26}" height="${Y(0)-Y(L.mPrev[j])}" fill="#c9d1cb"><title>${L.mon[j]} last year: ${fmt(L.mPrev[j])} MWh</title></rect>`;
+  o+=`<rect x="${x+bw*.48}" y="${Y(raw)}" width="${bw*.32}" height="${Y(0)-Y(raw)}" fill="${raw>v?'#e9a493':'#214a40'}"><title>${L.mon[j]}: ${fmt(raw)} MWh</title></rect>`;
+  if(raw>v)o+=`<rect x="${x+bw*.48}" y="${Y(v)}" width="${bw*.32}" height="${Y(0)-Y(v)}" fill="#214a40"/>`+TX(x+bw*.64,Y(raw)-6,11,700,'#ad3a2a','Probable duplicate','middle');
+  o+=TX(x+bw/2,Hh-12,11,600,'#3c4a44',L.mon[j],'middle');});
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Monthly grid electricity, MWh">${o}</svg>`;}
+function footBar(){const F=foot(0),parts=[['Scope 1',F.s1,'#182321'],['Scope 2',F.s2,'#214a40'],['Cat. 1 purchased goods',F.c1,'#8fb8a5'],['Cat. 11 use of pumps sold',F.c11,'#def879'],['Other scope 3',F.o,'#ecd4af']];
+ return `<div class="mx" style="padding:16px"><div style="display:flex;height:28px;border:1px solid #182321">${parts.map(([l,v,c])=>`<i style="display:block;width:${v/F.tot*100}%;background:${c}" title="${l}: ${fmt(v)} t (${pcu(v/F.tot)})"></i>`).join('')}</div>
+ <div class="legend" style="justify-content:flex-start;margin-top:10px">${parts.map(([l,v,c])=>`<span><i style="background:${c};border:1px solid #182321"></i>${l}: ${fmt(v)} t · ${pcu(v/F.tot)}</span>`).join('')}</div></div>`;}
+
+/* ---------- 01 Explain ---------- */
+BODY.n1=()=>{const b=bridge(),F=foot(0),v=S.view1;
+ const toggle=`<div class="roles" role="group" aria-label="Which bridge">${[['s12','Scopes 1 and 2'],['c11','Use of pumps sold (cat. 11)']].map(([k,l])=>`<button class="mini ${v===k?'go':''}" data-v1="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>`;
+ const ctx=`<h2 class="sl">Footprint in context</h2><p>${L.fy0}, location-based. The bridge below is about ${pcu((F.s1+F.s2)/F.tot)} of the total; pumps in use are ${pcu(F.c11/F.tot)}.</p>${footBar()}`;
+ if(v==='c11'){const c=bridge11(),steps=[['Last year',c.E0,'tot'],['More pumps sold',c.u,'d'],['Average kW (mix)',c.kw,'d'],['Running hours',c.h,'zero'],['Product life',c.life,'zero'],['Grid factor',c.ef,c.ef?'d':'zero'],['This year',c.E1,'tot']];
+  return `${ctx}<h2 class="sl" style="margin-top:24px">Bridge ${help('lmdi','the bridge')}</h2>${toggle}
+  <div class="two"><div class="chart">${wf(steps,270000,310000,'tCO2e','tCO2e, category 11: units × kW × hours × life × grid factor ÷ 1,000; axis starts at 270,000')}</div>
+  <div><h2 class="sl">What drives it</h2><div class="kv"><span>Pumps sold</span><b>${fmt(L.u0)} → ${fmt(L.u1)} ${src('led')}</b><span>Average rated kW</span><b>${L.kw0} → ${L.kw1} ${src('led','product master')}</b><span>Running hours a year</span><b>${fmt(L.hrs)} ${src('est','application study')}</b><span>Product life, years</span><b>${L.life} ${src('est')}</b><span>Grid factor, t/MWh</span><b>${L.ef0} → ${f3(ef1())} ${src(S.efMode==='scen'?'est':'led','CEA v22.0')}</b></div>
+  <div class="brief" style="padding:14px 16px;margin-top:14px"><p>More pumps added <b>${fmt(c.u)} t</b>, but the shift to smaller pumps took off <b>${fmt(-c.kw)} t</b>. Hours and life are fixed assumptions, so they show zero. Motor efficiency would enter through average kW: an IE5 range on 40% of sales cuts about <b>${fmt(cat11(1)*0.032)} t</b> (see Decide).</p></div></div></div>`;}
+ const d=DRV[S.drv],steps=[['Last year',b.E0,'tot'],['More output (power)',b.actE,'d'],['More output (fuel)',b.actF,'d'],['Power per unit',b.intE,'d'],['Fuel per unit',b.intF,'d'],['Grid factor',b.fac,b.fac?'d':'zero']];if(b.err)steps.push(['Probable duplicate',b.err,'err']);steps.push(['This year (forecast)',b.E1,'tot']);
+ return `${ctx}
+ ${!fixed('dup')?`<div class="warnbox" style="margin-top:20px">${ic('info')}<div><b>The ledger as it stands shows ${pc(b.E1/b.E0-1)}.</b> A probable duplicate August bill adds ${fmt(b.err)} t. It has its own bar until a person confirms or rejects it in Trust. <button class="quiet" data-go="n2" style="font-size:.84rem">Open Trust</button></div></div>`:''}
+ <h2 class="sl" style="margin-top:24px">Bridge: ${L.fy0} to ${L.fy1} ${help('lmdi','the bridge')}</h2>${toggle}
+ <div class="tgl"><label for="drv">Activity driver ${help('drv','activity drivers')}</label><select class="inp sm" id="drv" style="max-width:300px">${Object.entries(DRV).map(([k,x])=>`<option value="${k}" ${S.drv===k?'selected':''}>${x.n}${k==='plant'?' (recommended)':''}</option>`).join('')}</select>
+  <label for="efm" style="margin-left:10px">Grid factor ${help('ef','the grid factor')}</label><select class="inp sm" id="efm" style="max-width:340px"><option value="prov" ${S.efMode==='prov'?'selected':''}>FY 2025-26 factor, provisional (0.675)</option><option value="scen" ${S.efMode==='scen'?'selected':''}>Scenario: grid improves at last year's pace (${EF_SCEN})</option></select></div>
+ <div class="two"><div><div class="chart">${wf(steps,10800,12800,'tCO2e',`tCO2e, scopes 1 and 2 (location-based); axis starts at 10,800; this year is a forecast`)}</div>
+  <div class="legend"><span><i style="background:#214a40"></i>Total</span><span><i style="background:#ecd4af;border:1px solid #182321"></i>Increase</span><span><i style="background:#def879;border:1px solid #182321"></i>Decrease</span><span><i style="background:#fff;border:1px dashed #182321"></i>Zero until data exists</span>${b.err?'<span><i style="background:#e9a493"></i>Probable data error</span>':''}</div></div>
+ <div><h2 class="sl">In one paragraph ${help('fc','the forecast')}</h2><div class="brief" style="padding:16px 18px"><p>Scopes 1 and 2 are forecast to ${b.clean<b.E0?'fall':'rise'} <b>${pcu(b.clean/b.E0-1)}</b> to <b>${fmt(b.clean)} tCO2e</b>${b.err?', once the probable duplicate is removed':''}. Making more added <b>${fmt(b.actE+b.actF)} t</b>. Using less electricity per ${S.drv==='units'?'pump':'kW shipped'} saved <b>${fmt(-b.intE)} t</b> and less fuel per ${S.drv==='plant'?'tonne melted':S.drv==='kw'?'kW shipped':'pump'} <b>${fmt(-b.intF)} t</b>. ${b.fac?`The grid scenario takes off <b>${fmt(-b.fac)} t</b>, an estimate that is not the company's doing.`:'The grid effect is zero until CEA publishes the FY 2026-27 factor; when it does, the change shows as its own bar.'}</p></div>
+  <h2 class="sl" style="margin-top:18px">Behind the bars</h2><div class="kv"><span>${d.n==='Plant drivers'?'kW shipped (electricity)':d.n}</span><b>${fmt(d.e[0])} → ${fmt(d.e[1])} ${src('led')}</b>${S.drv==='plant'?`<span>Tonnes melted (fuel)</span><b>${fmt(L.melt0)} → ${fmt(L.melt1)} ${src('led')}</b>`:''}<span>Grid electricity, MWh</span><b>${fmt(L.mwh0)} → ${fmt(mwhNow())} ${src('fc')}</b><span>Grid factor, t/MWh</span><b>${L.ef0} → ${f3(ef1())} ${src(S.efMode==='scen'?'est':'led','CEA v22.0')}</b><span>Scope 1, tCO2e</span><b>${fmt(L.s10)} → ${fmt(L.s11)} ${src('fc')}</b></div></div></div>
+ <h2 class="sl" style="margin-top:26px">Monthly grid electricity</h2><p>This year (dark) against the same month last year (grey).</p><div class="chart">${monthly()}</div>
+ <h2 class="sl" style="margin-top:26px">Not in the bridge yet</h2><div class="evs"><div class="ev"><span class="ricon">${ic('calendar')}</span><div style="flex:1"><b>Kolhapur foundry from January 2027: about +${fmt(L.kolT/4)} t in Q4, ${fmt(L.kolT)} t a full year</b><span class="ds">A boundary change: it will show as its own bar. At ${Math.round(L.kolT/base12()*100)}% of the base year it is far above the 5% SBTi recalculation threshold. ${src('est','energy audit at acquisition')}</span></div></div></div>`;};
+
+/* ---------- 02 Trust ---------- */
+BODY.n2=()=>{const rd=readiness(),q=[['Scope 1',fixed('gap')&&fixed('lpg')?[96,4,0]:[88,6,6]],['Scope 2',[100,0,0]],['Scope 3',fixed('spend')?[34,42,24]:[8,30,62]]];
+ const card=f=>{const s=S.st[f.id]||'open',t=flagT(f),scT=SCOPE_T()[f.sc];return `<div class="find tf" style="${s==='resolved'?'opacity:.62':''}"><div><span class="ty">${f.sc.replace('s','Scope ')} · ${f.sev}</span><b>${esc(f.t)}</b><span class="ds">${esc(f.d)}</span>
+  <div class="chips" style="margin-top:8px;align-items:center">${f.rows.map(r=>src('led',r)).join('')}<span style="font-size:.78rem;color:var(--sub)">At risk: ${fmt(t)} t, ${f2(t/scT*100)}% of ${f.sc.replace('s','scope ')} ${help('risk','tCO2e at risk')}</span></div>
+  ${s==='sent'?`<p class="meta-line" style="margin-top:6px">Request sent. The flag stays open until the evidence arrives.</p>`:''}${s==='resolved'?`<p class="meta-line" style="margin-top:6px">${esc(f.done)} · approved by sustainability lead · audit trail kept</p>`:''}</div>
+  <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${s==='open'?`<button class="mini go" data-act="${f.id}">${esc(f.act)}</button>`:s==='sent'?`<span class="tag t-part">Awaiting evidence</span><button class="mini" data-reply="${f.id}" title="Demo only">Demo: ${esc(f.reply.split(':')[0])}</button>`:`<span class="tag t-ok">Resolved</span><button class="quiet" data-undo="${f.id}" style="font-size:.78rem">Undo</button>`}</div></div>`;};
+ return `<div class="two"><div><h2 class="sl">Flags</h2><p>${rd.open.length?`${rd.open.length} open, largest risk first. A person confirms each fix in the ledger; TerraCAP records who and when.`:'All flags resolved with evidence.'}</p>
+ ${[...FLAGS].sort((a,b)=>flagT(b)/SCOPE_T()[b.sc]-flagT(a)/SCOPE_T()[a.sc]).map(card).join('')}</div>
+ <aside class="side"><div class="eb">${ic('check')} Assurance readiness ${help('ready','the readiness checks')}</div><div class="score"><b>${rd.pass}</b><span>of 4 checks</span></div>
+  <div class="formula">${rd.checks.map(([l,ok])=>`<div><span>${l}</span><b class="${ok?'pos':'neg'}">${ok?'Yes':'No'}</b></div>`).join('')}</div>
+  <div class="formula"><div><span>At risk, scope 1</span><b>${f2(rd.share.s1*100)}%</b></div><div><span>At risk, scope 2</span><b>${f2(rd.share.s2*100)}%</b></div><div><span>At risk, scope 3</span><b>${f2(rd.share.s3*100)}%</b></div></div>
+  <small>Evidence and approvals by site</small><div class="formula"><div><span>Chakan plant</span><b class="pos">96% · to Oct</b></div><div><span>Pune head office</span><b class="${S.appr?'pos':'neg'}">${S.appr?'100% · to Oct':'71% · to Aug'}</b></div></div>
+  ${S.appr?'':'<button class="mini" data-appr style="margin-top:8px">Demo: Pune approvals received</button>'}
+  ${fixed('dup')?'<small style="margin-top:10px;display:block">The duplicate fix has been passed to the SBTi progress check and the materiality IRO data.</small>':''}</aside></div>
+ <h2 class="sl" style="margin-top:26px">Data quality by scope</h2><p>Share of each scope's emissions by how the number was obtained.</p>
+ <div class="mx" style="padding:6px 16px">${q.map(([s,v])=>`<div class="qrow"><div><b>${s}</b><span>${v[0]}% measured · ${v[1]}% calculated · ${v[2]}% estimated</span><div class="qbar"><i class="q1" style="width:${v[0]}%"></i><i class="q2" style="width:${v[1]}%"></i><i class="q3" style="width:${v[2]}%"></i></div></div><span class="tag ${v[2]>30?'t-col':v[2]>0?'t-part':'t-ok'}">${v[2]>30?'Weak':v[2]>0?'Fair':'Strong'}</span></div>`).join('')}</div>
+ <div class="legend"><span><i class="q1"></i>Measured</span><span><i class="q2"></i>Calculated</span><span><i class="q3"></i>Estimated</span></div>`;};
+
+/* ---------- 03 Exposure ---------- */
+const EXPO=()=>[
+ {k:'Revenue',amt:'₹112',u:'crore a year',h:'Revenue that depends on carbon data',p:'Three OEM and export customers, 17.5% of forecast revenue, ask for product carbon footprints and reduction targets in contracts renewing by FY 2027-28.',s:'inp',x:'Contracts and customer questionnaires',feed:'Materiality T01 risk IRO'},
+ {k:'Cost',amt:'₹14.5',u:'crore a year',h:'Energy spend and tariff sensitivity',p:'Grid electricity ₹11.1 crore and fuels ₹3.4 crore. A 5% power tariff rise costs about ₹0.55 crore; a 5% fuel price rise about ₹0.17 crore.',s:'led',x:'Energy cost rows',feed:'Materiality T02 risk IRO'},
+ {k:'Finance',amt:'₹10',u:'lakh a year',h:'Sustainability-linked loan step-down',p:`The ₹40 crore term loan drops 25 basis points at 30% renewable electricity. Today: ${pcu(L.lce1/(L.mwh1+L.roof))} of ${fmt(L.mwh1+L.roof)} MWh consumed, about ${fmt(0.3*(L.mwh1+L.roof)-L.lce1)} MWh short.`,s:'inp',x:'Loan terms from finance'},
+ {k:'Watch · from 2028',amt:'₹0.5–0.7',u:'crore a year',h:'EU CBAM on downstream steel goods',p:'Provisionally agreed on 1 December 2026: 417 steel and aluminium downstream goods from 1 January 2028. The final list is not yet published: check whether pumps (CN 8413) and electric motors (CN 8501) are on it. EU exports are ₹38 crore, about 2,100 pumps. The cost falls on EU importers and comes back in price, and they will need embedded-steel data from you.',s:'watch',x:'Estimate: 2,100 pumps × 0.15 t steel × 2.3 tCO2/t × €75',watch:true},
+ {k:'Watch · suppliers',amt:'Unpriced',u:'',h:'Steel mills entering India\'s CCTS',p:'Draft emission-intensity targets cover 255 iron and steel units from FY 2026-27. Not final, and not your obligation, but compliance costs can pass through in steel and castings prices.',s:'watch',x:'Draft notification, 2026',watch:true},
+ {k:'No exposure',amt:'None',u:'today',h:'Your own CCTS obligation',p:'Pump manufacturing is not an obligated sector. Tracked in the CMC module in case the notified sectors widen.',s:'mod',x:'CMC module',none:true}];
+BODY.n3=()=>`<h2 class="sl">Your money ${help('src','sources')}</h2><p>Channels where carbon moves the company's own revenue, cost or financing, and what to watch.</p>
+ <div class="expo">${EXPO().map(e=>`<div class="ex${e.none?' none':''}"${e.watch?' style="border-color:#d9b35b;background:#fffaf0"':''}><span class="ty">${e.k}</span><div class="amt">${e.amt}<small>${e.u}</small></div><h3>${esc(e.h)}</h3><p>${esc(e.p)}</p><div class="meta">${src(e.s)}<span class="chip lo">${esc(e.x)}</span>${e.feed?`<span class="chip">Feeds ${esc(e.feed)}</span>`:''}</div></div>`).join('')}</div>
+ <h2 class="sl" style="margin-top:26px">Your customers' money</h2><p>Not your exposure, but the strongest sales argument you have.</p>
+ <div class="expo"><div class="ex"><span class="ty">Customer value</span><div class="amt">₹${f1(L.u1*L.kw1*L.hrs*6/1e7)}<small>crore a year</small></div><h3>Electricity customers pay to run one year's pumps</h3><p>${fmt(L.u1)} pumps × ${L.kw1} kW × ${fmt(L.hrs)} hours × ₹6/kWh. Every year of a 12-year life. An IE5 range on 40% of sales would save customers about ₹${f2(L.u1*L.kw1*L.hrs*6/1e7*0.4*0.08)} crore a year, per year of sales.</p><div class="meta">${src('est','application study, ₹6/kWh farm and industrial tariff')}</div></div></div>
+ <h2 class="sl" style="margin-top:26px">Why there is no carbon price here</h2><div class="banner">${ic('info')}<div>A global carbon price times total emissions makes a large number nobody pays. This company has no compliance carbon cost today, so the module shows where money actually moves. Set an internal carbon price in Decide if you want it used to rank levers.</div></div>`;
+
+/* ---------- 04 Decide ---------- */
+function macc(){const ls=LEV.filter(l=>l.g==='s12'&&levT(l)<0).map(l=>({l,c:cpt(l),t:-levT(l)})).sort((a,b)=>a.c-b.c);const tot=ls.reduce((a,x)=>a+x.t,0)||1;
+ const W=760,Hh=260,pl=76,pb=44,pt=16,mn=Math.min(...ls.map(x=>x.c),0),mx=Math.max(...ls.map(x=>x.c),2000),Y=v=>pt+(mx-v)/(mx-mn)*(Hh-pt-pb),X=v=>pl+v/tot*(W-pl-14);
+ let run=0,o=`<path d="M${pl} ${Y(0)}h${W-pl-14}" stroke="#182321" stroke-width="1.4"/>`;[mn,0,mx].forEach(v=>{o+=TX(pl-8,Y(v)+4,11,500,'#5c6967',(v<0?'−₹':'₹')+fmt(Math.abs(v)),'end');});
+ ls.forEach(({l,c,t})=>{const x0=X(run),x1=X(run+t);run+=t;
+  o+=`<rect x="${x0+1}" y="${Math.min(Y(c),Y(0))}" width="${Math.max(2,x1-x0-2)}" height="${Math.max(2,Math.abs(Y(c)-Y(0)))}" fill="${S.lev[l.id]?'#214a40':'#fff'}" stroke="#182321" stroke-width="1.4"><title>${esc(l.n)}: ${c<0?'−₹':'₹'}${fmt(Math.abs(c))} per t, ${fmt(t)} t a year</title></rect>`;
+  o+=`<text x="${(x0+x1)/2}" y="${c<0?Y(0)-8:Y(0)+16}" font-family="Space Grotesk,DM Sans,sans-serif" font-size="11" font-weight="650" fill="#17211f" text-anchor="middle" paint-order="stroke" stroke="#f7f8f3" stroke-width="4">${esc(l.n.split(',')[0].split(' (')[0])}</text>`;});
+ o+=TX(pl,Hh-8,11,600,'#5c6967',`Width: tCO2e a year · height: levelised ₹ per tonne at ${S.wacc}% (below the line saves money)`);
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Levelised cost per tonne of operational levers">${o}</svg>`;}
+function pathChart(){const P=path(),W=760,Hh=260,pl=64,pb=40,pt=16,all=P.flatMap(p=>[p.tgt,p.bau,p.lev]),lo=Math.floor(Math.min(...all)*0.95/500)*500,hi=Math.ceil(Math.max(...all)*1.03/500)*500,X=j=>pl+j*(W-pl-40)/4,Y=v=>pt+(hi-v)/(hi-lo)*(Hh-pt-pb);
+ const line=(k,c,d)=>`<path d="${P.map((p,j)=>(j?'L':'M')+X(j)+' '+Y(p[k])).join('')}" fill="none" stroke="${c}" stroke-width="2.4"${d?' stroke-dasharray="6 5"':''}/>`;
+ let o=[lo,(lo+hi)/2,hi].map(v=>`<path d="M${pl} ${Y(v)}h${W-pl-30}" stroke="#e1e6df"/>${TX(pl-8,Y(v)+4,11,500,'#5c6967',fmt(v),'end')}`).join('');
+ o+=line('tgt','#ad3a2a',1)+line('bau','#9aa7a1')+line('lev','#214a40');
+ P.forEach((p,j)=>{const ok=p.lev<=p.tgt;o+=`<circle cx="${X(j)}" cy="${Y(p.lev)}" r="6" fill="${ok?'#def879':'#fff'}" stroke="#182321" stroke-width="1.6"><title>${p.y}: ${fmt(p.lev)} t vs target ${fmt(p.tgt)} t, ${ok?'on track':'off track by '+fmt(p.lev-p.tgt)+' t'}</title></circle>`+TX(X(j),Hh-14,11,600,'#3c4a44',p.y.replace('FY ',''),'middle');});
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Scopes 1 and 2 path against the SBTi target, FY 2026-27 to FY 2030-31">${o}</svg>`;}
+BODY.n4=()=>{const ls=levSum(),re=reShare(),P=path(),end=P[4];
+ const row=l=>{const c=cpt(l),t=l.g==='mb'?levMB(l):levT(l),pb=payback(l);return `<div class="lev ${S.lev[l.id]?'on':''}"><label class="sw"><input type="checkbox" data-lev="${l.id}" ${S.lev[l.id]?'checked':''} aria-label="Include ${esc(l.n)}"><span></span></label><div><b>${esc(l.n)}${l.id==='l5'?` <span class="tag ${S.lev.l2?'t-ok':'t-col'}">${S.lev.l2?'With PPA power':'Needs renewables'}</span>`:''}</b><span class="ds">${esc(l.note)}</span></div>
+  <div class="v">${sg(t)}<small>t a year${l.g==='mb'?' (market)':''}</small></div><div class="v"><input class="inp sm" type="number" step="0.05" min="0" data-capex="${l.id}" value="${S.capex[l.id]}" style="width:70px;min-width:0;text-align:right" aria-label="Capex, ₹ crore"><small>Capex ₹ cr</small></div><div class="v"><input class="inp sm" type="number" step="0.05" data-save="${l.id}" value="${S.save[l.id]}" style="width:70px;min-width:0;text-align:right" aria-label="Annual saving, ₹ crore"><small>Saving ₹ cr/yr</small></div><div class="v">${c==null?(t>0?'<span style="color:#ad3a2a">Adds CO2</span>':'–'):(c<0?'−₹':'₹')+fmt(Math.abs(c))}<small>per t · ${pb==null?'no payback':pb===0?'no capex':f1(pb)+' yr payback'}</small></div></div>`;};
+ return `<div class="bench"><div><h2 class="sl">Levers ${help('cpt','levelised cost per tonne')}</h2><p>Tonnes at the FY 2025-26 grid factor (0.675). O&M included. Change capex and savings to your quotes ${src('inp')}.</p>
+ ${[['s12','Scopes 1 and 2 (location-based)'],['mb','Market-based only'],['s3','Scope 3: products and suppliers']].map(([g,h])=>`<h3 class="ty" style="margin:16px 0 8px">${h}</h3>${LEV.filter(l=>l.g===g).map(row).join('')}`).join('')}
+ <h2 class="sl" style="margin-top:24px">Cost curve: operational levers</h2><p>Filled bars are selected. A cleaner grid in future years will shrink the tonnes from electricity levers and raise their cost per tonne.</p><div class="chart">${macc()}</div></div>
+ <aside class="side"><div class="eb">${ic('target')} Selected levers</div>
+  <div class="formula"><div><span>Discount rate</span><b><input class="inp sm" type="number" id="wacc" min="0" max="25" step="0.5" value="${S.wacc}" style="width:64px;min-width:0;background:#fff;color:var(--ink);text-align:right"> %</b></div></div>
+  <div class="formula"><div><span>Scopes 1 and 2</span><b class="pos">${sg(ls.s12)} t</b></div><div><span>Market-based scope 2, incl. the above</span><b>${sg(ls.mb)} t</b></div><div><span>Scope 3</span><b class="pos">${sg(ls.s3)} t</b></div><div><span>Capex</span><b>₹${f1(ls.capex)} cr</b></div><div><span>Net saving after O&M</span><b class="${ls.net>=0?'pos':'neg'}">₹${f2(ls.net)} cr/yr</b></div><div><span>Renewable share</span><b class="${re.sh>=.3?'pos':''}">${pcu(re.sh)}</b></div></div>
+  <small>${fmt(re.re)} of ${fmt(re.den)} MWh. ${S.lev.l3||S.lev.l4?'Efficiency lowers total demand, which lifts the share. ':''}${re.sh>=.3?'Clears the 30% loan step-down.':`${fmt(0.3*re.den-re.re)} MWh short of the 30% loan step-down.`}</small></aside></div>
+ <h2 class="sl" style="margin-top:26px">Path to the SBTi target ${help('path','the path')}</h2>
+ <div class="tgl"><label class="sw"><input type="checkbox" id="kol" ${S.kol?'checked':''} aria-label="Include Kolhapur foundry"><span></span></label><span>Include the Kolhapur foundry, like-for-like as if owned all year (recalculated base year ${fmt(base12()+L.kolT)} t, target ${fmt(target(true))} t)</span></div>
+ <div class="two"><div class="chart">${pathChart()}<div class="legend"><span><i style="background:#ad3a2a"></i>Target, straight line</span><span><i style="background:#9aa7a1"></i>Business as usual</span><span><i style="background:#214a40"></i>With selected levers</span><span><i style="background:#def879;border:1px solid #182321"></i>On track that year</span></div></div>
+ <div><div class="scroll"><table class="lci"><thead><tr><th>Year</th><th>Target</th><th>With levers</th><th>Status</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.y}</td><td style="font-weight:400">${fmt(p.tgt)}</td><td style="font-weight:400">${fmt(p.lev)}</td><td>${p.lev<=p.tgt?'<span class="tag t-ok">On track</span>':`<span class="tag t-col">${fmt(p.lev-p.tgt)} t over</span>`}</td></tr>`).join('')}</tbody></table></div>
+ ${S.lev.l2?`<p class="meta-line" style="margin-top:8px">The PPA's ${fmt(-levMB(LEV.find(l=>l.id==='l2')))} t is market-based and is not on this path.</p>`:''}</div></div>`;};
+
+/* ---------- 05 Brief ---------- */
+const ROLES={board:'Board',cfo:'CFO',plant:'Plant head',sales:'Sales',auditor:'Auditor',customer:'Key customer'};
+function brief(r){const b=bridge(),ls=levSum(),P=path(),end=P[4],rd=readiness(),F=foot(0),P2=[];
+ const gap=Math.max(0,end.lev-end.tgt),firstOff=P.find(p=>p.lev>p.tgt);
+ const hd={board:'Climate performance, FY 2026-27 forecast',cfo:'Carbon, cost and finance',plant:'What the plant can do next',sales:'What customers will ask, and what we can show',auditor:'State of the data for assurance',customer:'Our carbon data for your supply chain'}[r];
+ if(r==='board'){P2.push(`Scopes 1 and 2 are forecast at <b>${fmt(b.clean)} tCO2e</b>, <b>${pc(b.clean/b.E0-1)}</b> on last year, while kW shipped grew <b>${pc((L.u1*L.kw1)/(L.u0*L.kw0)-1)}</b>. Efficiency did the work; the grid factor for this year is not yet published.`);
+  P2.push(`These are only ${pcu((F.s1+F.s2)/F.tot)} of the footprint. Pumps in use are ${pcu(F.c11/F.tot)}, so product efficiency is the board-level lever.`);
+  P2.push(`${firstOff?`The near-term SBTi path is off track from ${firstOff.y}, ending ${fmt(gap)} t over in FY 2030-31 with the levers under review.`:'The near-term SBTi path is on track every year with the levers under review.'} Kolhapur will restate the base year. Assurance readiness: <b>${rd.pass} of 4</b> checks.`);}
+ if(r==='cfo'){P2.push(`Energy costs <b>₹14.5 crore</b> a year; a 5% power tariff rise is about ₹0.55 crore. The selected levers need <b>₹${f1(ls.capex)} crore</b> and return <b>₹${f2(ls.net)} crore</b> a year after O&M, at ${S.wacc}% discount rate.`);
+  P2.push(`Renewable electricity would reach <b>${pcu(reShare().sh)}</b>; 30% unlocks about ₹10 lakh a year on the ₹40 crore loan.`);
+  P2.push(`₹112 crore of revenue sits with customers asking for footprints by FY 2027-28. Watch EU CBAM from 2028 on ₹38 crore of EU exports, and steel price pass-through from CCTS. No compliance carbon cost today.`);}
+ if(r==='plant'){P2.push(`Electricity per kW shipped is down <b>${pcu((L.mwh1/(L.u1*L.kw1))/(L.mwh0/(L.u0*L.kw0))-1)}</b>, fuel per tonne melted down <b>${pcu((L.s11/L.melt1)/(L.s10/L.melt0)-1)}</b>. The furnace and compressed-air projects add about ${fmt(-(levT(LEV[1])+levT(LEV[2])))} t and pay back in under three years.`);
+  P2.push(`Please confirm three ledger items: the probable duplicate August bill, October LPG at 12,400 kg, and the missing September diesel bill. Pune office approvals are ${S.appr?'up to date':'two months behind'}.`);
+  P2.push(`Kolhapur joins in January: meter melting energy from day one, in tonnes melted, so it can be compared with Chakan.`);}
+ if(r==='sales'){P2.push(`Three customers worth <b>₹112 crore</b> want product footprints and targets. A pump's use phase is about <b>${f1(cat11(1)/L.u1)} tCO2e</b> over its life, far more than making it, so efficiency is the story.`);
+  P2.push(`Customers spend about ₹${f1(L.u1*L.kw1*L.hrs*6/1e7)} crore a year running one year's sales. An IE5 range on 40% of pumps cuts their lifetime emissions by about ${fmt(cat11(1)*0.032)} t per year of sales and saves them money.`);
+  P2.push(`EU buyers may need embedded-steel data if CBAM covers pumps from 2028. Supplier data requests are ${fixed('spend')?'answered':S.st.spend==='sent'?'out':'ready to send'}.`);}
+ if(r==='auditor'){P2.push(`Readiness: <b>${rd.pass} of 4</b> checks. ${rd.open.length} flag${rd.open.length===1?'':'s'} open, ${fmt(rd.risk)} tCO2e at risk in total. Every fix is approved by a named person; the ledger keeps the audit trail.`);
+  P2.push(`Factors: CEA v22.0 grid factor 0.675 for FY 2025-26; FY 2026-27 uses it provisionally and will be restated. ${fixed('ef')?'All fuel factors current.':'One fuel factor (LPG) is from a 2019 source.'}`);
+  P2.push(`Scope 3 category 1 is ${fixed('spend')?'24%':'62%'} spend-based. Category 11 uses running hours and life from an application study.`);}
+ if(r==='customer'){P2.push(`Our scopes 1 and 2 are forecast at ${fmt(b.clean)} tCO2e for FY 2026-27, ${pc(b.clean/b.E0-1)} on last year, calculated with the CEA grid factor and ${rd.pass===4?'ready for assurance':'being prepared for assurance'}.`);
+  P2.push(`Per kW of pumps supplied: <b>${f3(b.clean/(L.u1*L.kw1))} t</b> from our operations. Most of a pump's footprint is the electricity it uses in your system: about ${f1(cat11(1)/L.u1)} t over 12 years for an average pump.`);
+  P2.push(`We have near-term targets in preparation with SBTi, and supplier steel data ${fixed('spend')?'in hand':'being collected'} for product footprints.`);}
+ return {h:hd,P:P2};}
+BODY.n5=()=>{const br=brief(S.role),a=S.qa!=null?QA[S.qa]:null;
+ const cite=c=>c.startsWith('L-')?src('led',c):c.startsWith('Ledger')?src('led',c.replace('Ledger: ','')):c.startsWith('Forecast')?src('fc',c.replace('Forecast: ','')):c.startsWith('Estimate')?src('est',c.replace('Estimate: ','')):src('mod',c);
+ return `<div class="two"><div><h2 class="sl">Brief</h2><p>Every number is computed first; the wording follows. It changes when the data or your choices change.</p>
+ <div class="roles" role="group" aria-label="Reader">${Object.entries(ROLES).map(([k,v])=>`<button class="mini ${S.role===k?'go':''}" data-role="${k}" aria-pressed="${S.role===k}">${v}</button>`).join('')}</div>
+ <div class="brief"><span class="ty">For the ${ROLES[S.role].toLowerCase()}</span><h3>${br.h}</h3>${br.P.map(p=>`<p>${p}</p>`).join('')}<div class="chips">${src('led')}${src('fc')}${src('mod','SBTi')}${src('est')}${src('inp')}</div></div>
+ <div style="margin-top:10px"><button class="mini" id="copyBrief">${ic('book')} Copy brief</button></div></div>
+ <div><h2 class="sl">Ask the ledger</h2><p>Answers show the calculation and the rows used, and say so when data is missing.</p>
+ <form class="ask" id="askF"><input class="inp" id="askQ" placeholder="e.g. Why did scope 1 fall in Q2?" aria-label="Your question"><button class="solid" type="submit">Ask</button></form>
+ <div class="chips">${QA.map((x,j)=>`<button class="chip" data-q="${j}" style="cursor:pointer">${esc(x.q)}</button>`).join('')}</div>
+ ${a?`<div class="ans"${a.refuse?' style="border-left-color:#ad3a2a"':''}><div class="qq">${esc(a.q)}${a.refuse?' · <span style="color:#ad3a2a">Not enough data</span>':''}</div>${a.a().map(p=>`<p>${esc(p)}</p>`).join('')}<p style="font-size:.8rem;color:var(--sub);font-family:ui-monospace,Menlo,monospace;background:#f6f8f2;padding:6px 8px;border-radius:3px">Calculation: ${esc(typeof a.calc==='function'?a.calc():a.calc)}</p>${a.c.length?`<div class="cite">${a.c.map(cite).join('')}</div>`:''}</div>`:''}</div></div>`;};
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;if(g.dataset.v1)S.view1=g.dataset.v1;render();window.scrollTo(0,0);return;}
+ const v1=e.target.closest('[data-v1]');if(v1){S.view1=v1.dataset.v1;render();return;}
+ const q=e.target.closest('[data-q]');if(q){S.qa=+q.dataset.q;render();return;}
+ if(e.target.closest('[data-guide]')){$('guide').showModal();return;}
+ if(e.target.closest('[data-close]')){$('guide').close();return;}
+ const ac=e.target.closest('[data-act]');if(ac){const f=FLAGS.find(x=>x.id===ac.dataset.act);S.st[f.id]=f.kind==='fix'?'resolved':'sent';render();toast(f.kind==='fix'?`${f.done}. Recorded in the audit trail.`:'Request sent. The flag clears when the evidence arrives.');return;}
+ const rp=e.target.closest('[data-reply]');if(rp){const f=FLAGS.find(x=>x.id===rp.dataset.reply);S.st[f.id]='resolved';render();toast(f.reply);return;}
+ const ud=e.target.closest('[data-undo]');if(ud){delete S.st[ud.dataset.undo];render();toast('Undone');return;}
+ if(e.target.closest('[data-appr]')){S.appr=true;render();toast('Pune office evidence and approvals received up to October');return;}
+ const ro=e.target.closest('[data-role]');if(ro){S.role=ro.dataset.role;render();return;}
+ if(e.target.closest('#copyBrief')){const b=brief(S.role),t=b.h+'\n\n'+b.P.map(p=>p.replace(/<[^>]+>/g,'')).join('\n\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Brief copied')).catch(()=>toast('Copy is not available in this view'));return;}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='askF')return;e.preventDefault();const v=$('askQ').value.trim().toLowerCase();
+ const j=QA.findIndex(x=>x.q.toLowerCase().split(/\W+/).filter(w=>w.length>4).some(w=>v.includes(w.slice(0,6))));
+ if(v&&j>=0){S.qa=j;render();}else toast('In this demo, pick one of the sample questions. The live product answers any question over your ledger, or says what data is missing.');});
+document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
+ if(d.lev){S.lev[d.lev]=el.checked;render();return;}
+ if(d.capex||d.save){const v=parseFloat(el.value);if(!isNaN(v)){S[d.capex?'capex':'save'][d.capex||d.save]=v;render();}return;}
+ if(el.id==='drv'){S.drv=el.value;render();return;}
+ if(el.id==='efm'){S.efMode=el.value;render();return;}
+ if(el.id==='kol'){S.kol=el.checked;render();return;}
+ if(el.id==='wacc'){const v=parseFloat(el.value);if(!isNaN(v)&&v>=0&&v<=25){S.wacc=v;render();}return;}});
+document.addEventListener('toggle',e=>{const dd=e.target;if(dd.matches?.('details.how')){S.hideHow=!dd.open;return;}
+ if(!dd.matches?.('details.help')||!dd.open)return;document.querySelectorAll('details.help[open]').forEach(x=>{if(x!==dd)x.open=false;});
+ const b=dd.querySelector('.help-b');b.style.left='-12px';const r=b.getBoundingClientRect(),over=r.right-(innerWidth-16);if(over>0)b.style.left=(-12-over)+'px';},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('details.help'))document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script></body></html>
