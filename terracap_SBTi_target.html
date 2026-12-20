@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182321">
+<title>SBTi target &amp; progress | TerraCAP</title>
+<meta name="claude:search" content="TerraCAP SBTi Target and Progress tool demo, styled like the TerraCAP EcoVadis readiness and PCF tools. Follows the SBTi Corporate Net-Zero Standard V2.0 (June 2026), with V1 still selectable: company Category A or B, base-year inventory with scope 3 significance at 5 percent, limited assurance, scope 1, 2 and 3 near-term targets, a submission readiness check and annual progress with the 5 percent base-year recalculation trigger. Uses a sample Indian pump manufacturer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--display:"Space Grotesk","DM Sans",sans-serif;--body:"DM Sans",Arial,sans-serif;--ink:#17211f;--sub:#465453;--muted:#5c6967;--night:#182321;--acid:#def879;--sky:#c2d9e6;--sand:#ecd4af;--ice:#cde6db;--pine:#214a40;--line:#d6ddd7;--paper:#f7f8f3;--alt:#eff2ec;--s0:#204d48;--s1:#90bbab;--s2:#d99d51;--track:#e3e8df}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #3d6b4f;outline-offset:2px}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:550}
+p{margin:0}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 6h16l2 9v4H2v-4z"/><path d="M2 15h6l2 3h4l2-3h6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5a7.5 7.5 0 0 1 6.5 6.5H15z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h9v3M3 9h19l-3 11H3z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-plant" viewBox="0 0 24 24"><path d="M3 21V10l6 3V8l6 3 1-8h3l2 18zM6 17h2m3 0h2m3 0h2"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v7q0 3 3 3h6m-2-13h4q2 0 2 2v5"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 24 24"><path d="M5 21V4h11v17M3 21h18m-5-10h4v10M8 7h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="m8 6 2-3h4l4 7m-1-4 1 4 4-1M19 13l2 4-2 3h-8m3 2-3-2 3-3M7 19H4l-2-4 4-7m-4 2 4-2 1 4"/></symbol>
+<symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<style>
+.gh{background:var(--night);color:#fff;position:sticky;top:0;z-index:30}
+.gh-in{max-width:1750px;height:66px;margin:0 auto;display:flex;align-items:center;padding:0 clamp(18px,3.7vw,70px);gap:25px}
+.wordmark{display:inline-flex;align-items:center;gap:8px;font:650 1.65rem/1 var(--display);letter-spacing:-.065em}
+.mark{width:33px;height:33px;color:var(--acid)}
+.gh-div{height:22px;width:1px;background:#53605a}
+.gnav{display:flex;align-self:stretch;gap:22px}
+.gnav button{position:relative;color:#d3dbd4;font-size:.91rem;font-weight:550;white-space:nowrap}
+.gnav button:hover,.gnav .sel{color:#fff}
+.gnav .sel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acid)}
+.site-id{margin-left:auto;display:flex;gap:9px;align-items:center;font-weight:550;font-size:.83rem;white-space:nowrap}
+.stamp{font:550 .7rem/1 var(--display);border:1px solid #6b7b73;background:#36453e;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#eaf3df}
+@media(max-width:700px){.gh-in{height:56px;gap:14px;padding:0 15px}.wordmark{font-size:1.4rem}.mark{width:27px;height:27px}.gh-div,.site-id{display:none}.gnav{margin-left:auto;gap:14px}.gnav button{font-size:.8rem}.gnav .g-guide{display:none}}
+</style>
+<header class="gh"><div class="gh-in">
+  <button class="wordmark" data-go="overview" aria-label="TerraCAP overview"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="currentColor" d="M2 11 22 2l16 7-20 9zM2 20l16 7 20-9v-6l-20 9-16-7zM2 29l16 7 20-9v-6l-20 9-16-7z"/></svg><span>TerraCAP</span></button>
+  <span class="gh-div"></span>
+  <nav class="gnav" aria-label="Main"><button id="gn-overview" data-go="overview">Overview</button><button id="gn-flow" data-go="n1">Target workflow</button><button class="g-guide" id="gn-guide" data-guide>SBTi guide</button></nav>
+  <div class="site-id"><span class="stamp">SP</span><span>Sample Pumps &amp; Motors</span></div>
+</div></header>
+
+<style>
+main{max-width:1750px;margin:auto;padding:0 clamp(18px,3.7vw,70px) 20px}
+.ctx{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:.79rem;color:#50605b;flex-wrap:wrap}
+.ctx>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctx button{color:var(--muted);padding:3px 0}.ctx button:hover{text-decoration:underline}
+.ctx i{font-style:normal;color:#9aa7a1}.ctx b{font-weight:630}
+.ctx .fy{gap:6px}.ctx .fy .icon{width:14px;height:14px}
+.role{font-size:.72rem;font-weight:650;padding:2px 7px;border-radius:3px;background:#e3e9dc;color:#354c36}
+.sup{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font:650 .735rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.sup .kl{width:24px;height:2px;background:currentColor}.sup i{font-style:normal;opacity:.52}
+.landing,.chapter{display:grid;isolation:isolate;overflow:hidden}
+.landing{grid-template-columns:.96fr 1.23fr;background:var(--acid);min-height:330px}
+.lcopy,.ccopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.lcopy{padding:clamp(26px,3.25vw,60px)}
+.landing h1,.chapter h1{color:var(--ink);font-weight:550;letter-spacing:-.068em;line-height:.97}
+.landing h1{font-size:clamp(3rem,4.75vw,5.9rem);margin:19px 0 16px}
+.lcopy p,.ccopy p{line-height:1.48;color:#334338;font-size:clamp(.94rem,1.08vw,1.12rem);max-width:43ch}
+.acts{display:flex;align-items:center;gap:23px;margin-top:24px;flex-wrap:wrap}
+.solid{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--night);border:1px solid var(--night);border-radius:4px;padding:10px 16px;font-weight:650;font-size:.9rem;min-height:44px}
+.solid:hover{background:#31443c}.solid .icon{width:16px;height:16px}
+.quiet{padding:4px 0;border-bottom:1px solid #6b8148;font-size:.87rem;font-weight:650}
+.quiet:hover{border-color:var(--ink)}
+.art{position:relative;margin:0;min-height:220px;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art figcaption{position:absolute;bottom:12px;left:14px;color:#fff;background:#12251dde;border:1px solid #ffffff3d;padding:4px 8px;font-size:.735rem;font-weight:550}
+.chapter{grid-template-columns:1.15fr 1fr;min-height:223px}
+.ccopy{background:var(--cc);padding:clamp(25px,2.7vw,50px)}
+.chapter h1{font-size:clamp(2.7rem,4.25vw,5.4rem);margin:14px 0}
+.chapter .ccopy p{color:#334547;max-width:52ch}
+@media(max-width:920px){.landing{grid-template-columns:1.05fr 1fr}.landing h1{font-size:clamp(2.8rem,5.6vw,3.6rem)}.chapter{grid-template-columns:1.2fr 1fr}.chapter h1{font-size:2.8rem}}
+@media(max-width:600px){.landing,.chapter{display:flex;flex-direction:column}.lcopy{padding:23px 20px}.landing h1{font-size:clamp(2.6rem,10.7vw,3.6rem);margin:12px 0 9px}.art{min-height:180px}.ccopy{padding:20px}.chapter h1{font-size:2.25rem;margin:12px 0}}
+</style>
+
+<style>
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0;border-bottom:1px solid #b9c3bb}
+.numbers button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;align-content:center;justify-items:start;padding:0 clamp(12px,2.3vw,40px);text-align:left;border-left:1px solid #c9d0c7;min-height:56px}
+.numbers button:first-child{border:0;padding-left:4px}
+.numbers button:hover{color:#396549}
+.numbers .icon{width:20px;height:20px;grid-row:1/3;align-self:center;color:#53665a}
+.numbers strong{font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.numbers strong small{font-size:.5em;margin-left:2px;letter-spacing:-.02em;color:var(--muted)}
+.numbers button>span{font-size:.81rem;color:var(--sub);margin-top:4px}
+@media(max-width:600px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.numbers button{padding:12px 9px;border-left:0}.numbers button:nth-child(n+3){border-top:1px solid var(--line)}.numbers .icon{display:none}.numbers strong{font-size:1.8rem}}
+.sec{padding:27px 0 23px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:15px;flex-wrap:wrap}
+.shead h2{font:550 clamp(1.5rem,2.1vw,2.2rem)/1.13 var(--display);letter-spacing:-.055em}
+.shead p{color:var(--muted);margin-top:4px;font-size:.88rem;max-width:80ch}
+.line-act{padding:9px 12px;border:1px solid #aebbb0;border-radius:4px;font-size:.8rem;font-weight:650;min-height:38px}
+.line-act:hover{background:#e9eee4}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,28px)}
+@media(max-width:1000px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.themes{grid-template-columns:1fr}}
+.tcard{text-align:left;min-width:0}
+.timg{position:relative;height:clamp(120px,10vw,190px);overflow:hidden;background:var(--tc)}
+.timg svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .3s ease}
+.tcard:hover .timg svg{transform:scale(1.035)}
+.tcard:hover h3{text-decoration:underline;text-underline-offset:4px}
+.grain{position:absolute;bottom:10px;left:12px;color:#fff;background:#18241edb;border:1px solid #ffffff3d;padding:4px 7px;font:650 .65rem/1.3 var(--display);letter-spacing:.03em}
+.tdata{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding:13px 0 0}
+.tdata h3{font:600 clamp(1.12rem,1.4vw,1.45rem)/1.1 var(--display);letter-spacing:-.04em}
+.tdata .ts{font-size:.8rem;color:var(--sub);display:block;margin-top:4px}
+.tval{display:flex;align-items:baseline;gap:4px}
+.tval b{font:560 clamp(1.6rem,2.1vw,2.4rem)/1 var(--display);letter-spacing:-.07em}
+.tval small{font-size:.72rem;color:var(--muted)}
+.scale{height:6px;background:var(--track);grid-column:1/-1;margin-top:4px;display:flex}
+.scale i{display:block;height:100%}
+.q0{background:var(--s0)}.q1{background:var(--s1)}.q2{background:var(--s2)}
+.legend{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:.755rem;color:var(--sub)}
+.legend i{width:9px;height:9px;display:inline-block}
+.legend i.tk{background:var(--track)}
+</style>
+
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:22px}
+.lower>section{border-top:2px solid var(--ink)}
+@media(max-width:800px){.lower{grid-template-columns:1fr}}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 0 12px}
+.phead h2{font:550 1.45rem/1.13 var(--display);letter-spacing:-.055em}
+.phead p{color:var(--muted);margin-top:4px;font-size:.88rem}
+.phead .icon{color:#637668}
+.rrow{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.rrow:first-child{border-top:0;padding-top:6px}
+.ricon{background:#f2f4ed;color:#526a55;width:32px;height:34px;display:grid;place-items:center;flex-shrink:0}
+.ricon .icon{width:16px;height:16px}
+.rtext{flex:1}.rtext b{display:block;font-size:.95rem;font-weight:650}
+.rtext span{display:block;font-size:.83rem;color:var(--sub)}
+.rtext small{display:inline-flex;gap:5px;align-items:center;font-size:.76rem;color:var(--muted);margin-top:4px}
+.rtext small .icon{width:13px;height:13px}
+.tag{font-size:.73rem;font-weight:650;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.t-ok{background:#dfecd3;color:#2c6a33}.t-part{background:#fbe8bd;color:#8a5800}.t-col{background:#f8ddd6;color:#ad3a2a}.t-ai{background:#dce8f2;color:#255f8f}.t-grey{background:#e7ebe5;color:#4c5a53}.t-dark{background:var(--night);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--muted)}
+</style>
+
+<style>
+.stage{display:flex;width:100%;margin:0 0 26px;overflow-x:auto;border-bottom:1px solid #c3cdc4}
+.stage button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:0 9px;position:relative;white-space:nowrap;font-size:.83rem;font-weight:525;color:#58655d}
+.stage small{font-family:var(--display);font-variant-numeric:tabular-nums;color:#697a6e;font-size:.72rem}
+.stage .here{color:var(--ink);font-weight:710;background:#eef2e9}
+.stage .here small{font-weight:700;color:var(--ink);background:var(--acid);border-radius:2px;padding:1px 4px}
+.stage .here:after{content:"";position:absolute;bottom:0;left:5px;right:5px;height:3px;background:var(--ink)}
+.stage button:hover{background:#e9eee4}
+@media(max-width:700px){.stage button{flex:1 0 82px;flex-direction:column;gap:1px;line-height:1.18;font-size:.74rem}}
+.meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:var(--muted);margin-bottom:14px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid var(--s2);background:#fbf1de;color:#5f4214;font-size:.84rem;line-height:1.55;margin-bottom:20px}
+.banner .icon{width:17px;height:17px;margin-top:1px}
+.banner.ai{border-color:#4f85b3;background:#e7f0f7;color:#1f4d73}
+h2.sl{font:550 clamp(1.3rem,1.7vw,1.75rem)/1.15 var(--display);letter-spacing:-.045em;margin-bottom:4px}
+.sl+p{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+</style>
+
+<style>
+.wtabs{display:flex;gap:3px;border-bottom:1px solid #adbcad;overflow-x:auto;margin-bottom:16px}
+.wtabs button{font-size:.91rem;padding:11px 14px;border-radius:4px 4px 0 0;color:#46574e;font-weight:550;white-space:nowrap;min-height:44px}
+.wtabs button[aria-selected=true]{background:var(--night);color:#fff}
+.wtabs small{font-family:var(--display);margin-left:6px;opacity:.75}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,23%);gap:clamp(15px,1.8vw,30px);align-items:start}
+@media(max-width:920px){.bench{grid-template-columns:1fr}}
+.crit{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:14px}
+.crit.na{opacity:.62}
+.chd{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e1e6df;flex-wrap:wrap}
+.chd .cid{font:700 .8rem/1 var(--display);background:var(--alt);padding:4px 6px;border-radius:2px}
+.chd h3{flex:1;font:600 1.05rem/1.2 var(--display);letter-spacing:-.03em;min-width:170px}
+.chd .imp{font-size:.75rem;color:var(--muted);font-weight:600}
+.chd .cs{font:560 1.45rem/1 var(--display);letter-spacing:-.05em}
+.chd .cs small{font-size:.7rem;color:var(--muted);letter-spacing:0;margin-left:2px}
+table.lci{width:100%;border-collapse:collapse;min-width:640px}
+.lci th{background:#e4e9e3;color:#37463d;font-weight:700;letter-spacing:.05em;font-size:.68rem;text-transform:uppercase;padding:10px 12px;text-align:left}
+.lci td{font-size:.87rem;padding:11px 12px;border-top:1px solid #e6eae4;vertical-align:top;line-height:1.45}
+.lci tr:nth-child(even) td{background:#f8f9f5}
+.lci td:first-child{font-weight:650;white-space:nowrap}
+.lci .fn{font-weight:600}.lci .ds{display:block;color:var(--muted);font-size:.8rem}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:650;padding:6px 10px;border-radius:3px;border:1px solid #aebbb0;margin:2px 4px 0 0;min-height:32px}
+.mini.go{background:var(--night);border-color:var(--night);color:#fff}
+.mini:hover{filter:brightness(.95)}
+.side{background:#1c3534;color:#f4f7f0;padding:clamp(17px,1.65vw,28px);border-radius:3px}
+.side .eb{display:flex;align-items:center;gap:6px;color:#d1e4d4;font:650 .7rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.side .eb .icon{width:15px;height:15px}
+.side .tot{font:520 clamp(2.4rem,3.45vw,4rem)/1.05 var(--display);letter-spacing:-.075em;margin:18px 0 12px}
+.side .tot small{font-size:.85rem;letter-spacing:0;color:#d6e2d8;margin-left:4px}
+.side .bar{height:14px;background:#2f4a46;display:flex}
+.side .bar i{display:block;height:100%}
+.side dl{margin:14px 0 14px}
+.side dl div{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:5px 0}
+.side dt{display:flex;align-items:center;gap:7px}.side dt i{width:8px;height:8px}
+.side dd{margin:0;font-variant-numeric:tabular-nums}
+.side>small{border-top:1px solid #536c61;display:block;padding-top:12px;font-size:.74rem;color:#cedbd1;line-height:1.5}
+</style>
+
+<style>
+.pform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.fg label{display:block;font-size:.78rem;font-weight:650;color:var(--sub);margin-bottom:5px}
+.fg select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.wts div{padding:14px clamp(10px,1.6vw,24px) 14px 0}
+.wts div+div{border-left:1px solid #c9d0c7;padding-left:clamp(10px,1.6vw,24px)}
+.wts b{display:block;font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em}
+.wts span{font-size:.82rem;color:var(--sub)}
+.wts i{display:block;height:6px;margin-top:10px}
+@media(max-width:700px){.wts{grid-template-columns:1fr 1fr}.wts div:nth-child(3){border-left:0;padding-left:0}}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px}
+.acrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.drop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border:1.5px dashed #9fb0a2;background:#fff;border-radius:3px;margin-bottom:18px}
+.drop p{flex:1;min-width:220px;color:var(--sub);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.76rem;padding:3px 8px;border-radius:3px;background:var(--alt);border:1px solid #d3dbd2;white-space:nowrap}
+.chip b{font-family:var(--display)}.chip em{font-style:normal;color:var(--muted);margin-left:5px}
+.chip.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.gain{font:560 1.25rem/1 var(--display);letter-spacing:-.04em;color:#2a6346;text-align:right}
+.pr{display:grid;place-items:center;width:26px;height:26px;font:700 .78rem/1 var(--display);background:var(--acid);border-radius:2px}
+.packdoc{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:clamp(18px,3vw,40px)}
+.packdoc h2{font:550 clamp(1.6rem,2.4vw,2.4rem)/1.1 var(--display);letter-spacing:-.055em}
+.packdoc h3{font:600 1.1rem/1.2 var(--display);letter-spacing:-.03em;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:4px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:6px;padding:0;max-width:680px;width:calc(100% - 32px);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#10211d90}
+.dlg-h{background:var(--acid);padding:26px 28px 22px;position:relative}
+.dlg-h h2{font:550 2.3rem/1 var(--display);letter-spacing:-.06em;margin-top:10px}
+.dlg-x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.dlg-b{padding:20px 28px 26px;font-size:.92rem;line-height:1.6}
+.dlg-b h3{font:600 1.05rem/1.2 var(--display);margin:16px 0 4px}
+.dlg-b ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<style>
+.inp{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.inp.sm{min-height:36px;padding:6px 8px;font-size:14px}
+td .inp.sm{min-width:110px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--pine)}
+.adj{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.adj div{padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}
+.adj b{display:block;font:520 clamp(1.7rem,2.3vw,2.5rem)/1 var(--display);letter-spacing:-.06em}
+.adj span{font-size:.8rem;color:var(--sub)}
+.adj small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}
+.counter{display:inline-flex;align-items:baseline;gap:4px;font:560 1.35rem/1 var(--display);letter-spacing:-.04em}
+.counter small{font:600 .75rem var(--body);color:var(--muted);letter-spacing:0}
+.formula{margin:14px 0 4px}
+.formula div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3c5650;font-size:.82rem}
+.formula div:first-child{border-top:0}
+.formula b{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.formula .neg{color:#f3b9a8}.formula .pos{color:var(--acid)}
+.ind{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #cbd3cd;background:#fff;border-radius:3px;margin-bottom:16px}
+.ind div{padding:12px 14px;border-left:1px solid #e1e6df}.ind div:first-child{border-left:0}
+.ind b{display:block;font:560 1.6rem/1 var(--display);letter-spacing:-.05em}
+.ind span{font-size:.76rem;color:var(--sub)}
+.ind i{display:block;height:4px;background:var(--track);margin-top:8px}.ind i em{display:block;height:100%;background:var(--s0)}
+@media(max-width:700px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.ind div:nth-child(odd){border-left:0}.ind div{border-top:1px solid #e1e6df}}
+.warnbox{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid #ad3a2a;background:#f8ddd6;color:#6e2417;font-size:.86rem;margin-bottom:18px}
+.warnbox .icon{width:17px;height:17px;margin-top:1px}
+.find{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 170px 230px;gap:14px;align-items:start}
+.find b{display:block;font-size:.97rem}.find .ds{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.find label{display:block;font-size:.72rem;font-weight:650;color:var(--sub);margin-bottom:4px}
+@media(max-width:760px){.find{grid-template-columns:1fr}}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftabs button{border:1px solid #aebbb0;border-radius:20px;padding:6px 13px;font-size:.82rem;font-weight:600;min-height:36px}
+.ftabs button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.ftabs small{opacity:.7;margin-left:4px}
+.ty{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<style>
+details.help{display:inline-block;vertical-align:middle;margin-left:4px;position:relative}
+details.help summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #7b8a82;color:#46574e;font:700 .7rem/1 var(--display);cursor:pointer;text-transform:none;letter-spacing:0}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:hover,details.help[open] summary{background:var(--night);border-color:var(--night);color:#fff}
+details.help summary::before{content:"";position:absolute;width:44px;height:44px;margin:-12px}
+.help-b,details.help div.help-b{position:absolute;z-index:40;top:28px;left:-12px;width:min(340px,calc(100vw - 32px));font:400 .82rem/1.5 var(--body);color:var(--ink);background:#fff;border:1px solid #cbd3cd;border-left:3px solid var(--acid);padding:10px 12px;letter-spacing:0;text-transform:none;box-shadow:0 8px 24px #10211d26;white-space:normal}
+details.help div.help-b{padding:10px 12px;border:1px solid #cbd3cd;border-left:3px solid var(--acid)}
+h2 .help-b,h3 .help-b{font-size:.84rem}
+.crit-t td{vertical-align:middle}
+.crit-t tr.grp td{background:#e4e9e3;font:600 .9rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);padding:9px 12px}
+.crit-t td.why{color:var(--sub);font-size:.84rem;max-width:56ch;white-space:normal}
+.crit-t td:first-child{white-space:normal;min-width:180px}
+.crit-t tr.ovr td{background:#fbf8e6}
+.crit-t td .inp.sm{min-width:140px}
+.setby{display:inline-block;margin:6px 0 4px;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--acid);color:var(--ink)}
+.crit-t .note{display:block;margin-top:4px;min-width:200px}
+.isic{display:grid;grid-template-columns:minmax(200px,1fr) minmax(220px,1.3fr) minmax(240px,1.5fr);gap:16px;margin-bottom:10px}
+@media (max-width:820px){.isic{grid-template-columns:1fr}}
+.refline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;font-size:.88rem;color:var(--sub)}
+.refline b{color:var(--ink);font-weight:650}
+dialog.wide{max-width:920px}
+.refsel{max-width:520px;margin:16px 0}.refsel label{display:block;font-weight:650;font-size:.85rem;margin-bottom:6px}
+.divl{columns:2;column-gap:24px;padding-left:18px;font-size:.86rem}.divl li{break-inside:avoid;margin-bottom:4px}
+@media (max-width:640px){.divl{columns:1}}
+.refbtns{display:flex;flex-wrap:wrap;gap:10px}
+.lblrow{display:flex;align-items:center;gap:4px;font:600 .92rem/1.2 var(--display);letter-spacing:-.01em;margin:4px 0 8px}
+.adj-h{font:600 1rem/1.2 var(--display);letter-spacing:-.02em;margin:4px 0 8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:22px 24px;border:2px dashed #9fb0a2;background:#fff;border-radius:4px;transition:background .15s,border-color .15s}
+.up.over{background:#eef7d8;border-color:var(--pine)}
+.up-ic{width:52px;height:52px;display:grid;place-items:center;background:var(--acid);border-radius:4px}.up-ic .icon{width:24px;height:24px}
+.up-t b{display:block;font:600 1.2rem/1.2 var(--display);letter-spacing:-.03em}.up-t span{display:block;color:var(--sub);font-size:.86rem;margin-top:3px;max-width:60ch}
+.up-a{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.up{grid-template-columns:auto minmax(0,1fr)}.up-a,.up-n{grid-column:1/-1}}
+.queue{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-top:12px}
+.qh{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #e1e6df;font-size:.85rem}.qh b{font-family:var(--display)}.qh span{color:var(--muted)}.qh button{margin-left:auto}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #eef1ec}
+.qrow:first-of-type{border-top:0}
+.qic{width:34px;height:36px;display:grid;place-items:center;background:#f2f4ed;color:#526a55}.qic .icon{width:16px;height:16px}
+.qtx b{display:block;font-size:.92rem}.qtx>span{display:block;font-size:.8rem;color:var(--sub)}
+.qbar{height:5px;background:var(--track);margin-top:7px}.qbar i{display:block;height:100%;background:var(--pine);transition:width .12s linear}
+.qst{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qst em{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:2px;background:#f0f2ee;color:#8a978f}
+.qst em.on{background:var(--acid);color:var(--ink);font-weight:700}.qst em.ok{background:#dfecd3;color:#2c6a33}
+.evlist{display:grid;gap:8px}
+.evrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:12px 14px;min-height:64px}
+.evrow:hover{border-color:var(--pine);box-shadow:0 1px 0 var(--pine)}
+.evic{width:40px;height:44px;display:grid;place-items:center;border-radius:3px}.evic .icon{width:18px;height:18px}
+.k-policy{background:var(--ice)}.k-action{background:var(--sky)}.k-cert{background:var(--acid)}.k-kpi{background:var(--sand)}.k-endorse{background:#e6dcf2}
+.evtx>b{display:block;font-size:.94rem}.evtx>span{display:block;font-size:.8rem;color:var(--sub);margin:2px 0 6px}.evtx>span.chips{display:flex;margin:0}
+.evst{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.evch{color:#7b8a82}
+@media(max-width:700px){.evrow{grid-template-columns:36px minmax(0,1fr)}.evst{grid-column:2;flex-direction:row;align-items:center}.evch{display:none}}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;max-width:600px;width:100%;border-radius:0;padding:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+#drawerBody{display:flex;flex-direction:column;height:100%}
+.dr-h{background:var(--acid);padding:24px 26px 18px;position:relative}
+.dr-h h2{font:550 1.7rem/1.1 var(--display);letter-spacing:-.05em;margin:10px 44px 10px 0;overflow-wrap:anywhere}
+.row-tags{display:flex;gap:6px;flex-wrap:wrap}
+.dr-b{padding:18px 26px 24px;overflow:auto;flex:1}
+.dr-b h3{font:600 1.02rem/1.2 var(--display);letter-spacing:-.02em;margin:22px 0 8px}.dr-b h3 small{font:500 .74rem var(--body);color:var(--muted);margin-left:6px}
+.pv{border:1px solid #cbd3cd;background:#fff;border-radius:3px;overflow:hidden}
+.pv img{display:block;width:100%;max-height:300px;object-fit:contain;background:#f2f4ed}
+.pv-doc{padding:20px 24px;display:grid;gap:8px}.pv-doc b{font-family:var(--display);font-size:1rem;margin-bottom:4px}.pv-doc i{display:block;height:7px;background:#e3e8df;border-radius:2px}.pv-doc span{font-size:.75rem;color:var(--muted);margin-top:6px}
+.exc{font-size:.88rem;line-height:1.55;background:#f5f7f1;border-left:3px solid var(--acid);padding:10px 12px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ro{min-height:36px;display:flex;align-items:center;gap:4px;font-size:.9rem}.ro small{color:var(--muted)}
+.sites{display:flex;gap:14px;flex-wrap:wrap}
+.tagl{display:flex;flex-direction:column;gap:6px}
+.tagi{display:flex;align-items:center;gap:6px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--alt);border:1px solid #d3dbd2;border-radius:3px}
+.tagi.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.tagi b{font-family:var(--display)}.tagi em{font-style:normal;color:var(--muted);margin-left:auto;font-size:.76rem}
+.tagi button{width:30px;height:30px;display:grid;place-items:center;border-radius:3px}.tagi button:hover{background:#e3e8df}.tagi button .icon{width:14px;height:14px}
+.addtag{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:center}
+.dr-f{display:flex;gap:12px;align-items:center;padding:14px 26px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+@media(max-width:600px){.dgrid,.addtag{grid-template-columns:1fr}.dr-h,.dr-b,.dr-f{padding-left:18px;padding-right:18px}}
+</style>
+
+<style>
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 4px}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.opt button{padding:9px 13px;border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.86rem;font-weight:600;min-height:40px}
+.opt button[aria-pressed="true"]{background:var(--night);border-color:var(--night);color:#fff}
+.tbody{padding:14px 16px 16px;display:grid;gap:10px}
+.tbody .row2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;align-items:end}
+.mini-in{min-height:36px;padding:5px 8px;font-size:.86rem}
+.sens td,.sens th{text-align:right}.sens td:first-child,.sens th:first-child{text-align:left}
+.ctxsel{border:1px solid #b9c4bb;border-radius:3px;background:#fff;font-size:.78rem;padding:3px 6px;min-height:30px}
+.src{display:inline-flex;align-items:center;gap:3px;font:650 .66rem/1 var(--body);padding:3px 6px;border-radius:3px;margin-left:4px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}
+.src .icon{width:11px;height:11px;stroke-width:2}
+.s-led{background:#e3ecf5;color:#255f8f}.s-mod{background:#e3efe6;color:#2c6a33}.s-ent{background:#f3ecdf;color:#7a5a1e}.s-evd{background:#f8ddd6;color:#ad3a2a}.s-evd.ok{background:#dfecd3;color:#2c6a33}
+.mini.att{font-size:.74rem;min-height:30px;padding:4px 8px;white-space:nowrap}.mini.att .icon{width:14px;height:14px}
+.adj.words{grid-template-columns:repeat(4,minmax(0,1fr))}
+.adj.words div{padding-right:16px}
+.adj.words b{font-size:clamp(1.25rem,1.9vw,1.75rem);letter-spacing:-.03em;overflow-wrap:anywhere}
+@media (max-width:720px){.adj.words{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+ .ind{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ind div:nth-child(odd){border-left:0}.ind div:nth-child(n+3){border-top:1px solid #e1e6df}
+ .ind b{font-size:1.3rem}
+ .numbers{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+ .numbers button{padding:0 10px;border-left:0}
+ .numbers strong{font-size:1.6rem;overflow-wrap:anywhere}
+ .numbers strong small{display:block;margin:2px 0 0}}
+.tbody .fg label{display:block;font-size:.8rem;font-weight:650;margin-bottom:5px;color:var(--sub)}
+.big{font:560 1.7rem/1 var(--display);letter-spacing:-.04em}
+.big small{font-size:.5em;color:var(--muted);letter-spacing:0;margin-left:3px}
+.chk2{display:flex;gap:8px;align-items:center;font-size:.88rem;font-weight:600}
+.chk2 input{width:20px;height:20px;accent-color:var(--pine)}
+.stat{display:inline-flex;align-items:center;gap:6px}
+.chart{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px 8px;margin-bottom:18px}
+.chart svg{width:100%;height:auto;display:block}
+.ev{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid #e1e6df;background:#fff}
+.ev:first-child{border-top:0}
+.ev b{display:block;font-weight:650}
+.ev .ds{display:block;color:var(--sub);font-size:.82rem}
+.evs{border:1px solid #cbd3cd;border-radius:3px;margin-bottom:12px}
+.side .formula div span{max-width:70%}
+.sumtbl td:last-child,.sumtbl th:last-child{text-align:right}
+.ph{font-size:.72rem}
+</style>
+<main id="main" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="guide" aria-labelledby="gTitle"><div class="dlg-h"><div class="sup"><span class="kl"></span>Reference</div><h2 id="gTitle">How this tool follows SBTi</h2><button class="dlg-x" data-close aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+<div class="dlg-b">
+<p>TerraCAP prepares the data, checks and documents for a science-based target. Only an SBTi-recognized validation body can validate a target, so nothing here is an SBTi validation or approval.</p>
+<h3>Standard used</h3>
+<ul><li>SBTi Corporate Net-Zero Standard V2.0, published June 2026. V2.0 is in effect from 31 January 2027 and opens for validation from February 2027. Version 1 stays open for target setting until the end of 2027.</li>
+<li>The V1 option in this tool uses the published V1 near-term minimums: scope 1+2 absolute reduction of 4.2% a year, scope 3 of 2.5% a year covering at least 67% of scope 3 when scope 3 is 40% or more of total emissions.</li></ul>
+<h3>What TerraCAP does and does not calculate</h3>
+<ul><li>Does: company category, base-year inventory and scope 3 significance, coverage checks, the readiness checklist, progress against the target path and the 5% recalculation trigger.</li>
+<li>Scope 2 ambition and emission reduction claims rest on the physical inventory, with scope 2 location-based (C9.4, C37.10). Market instruments count toward a low-carbon electricity target only if they pass the deliverability, 15-year and 12-month tests (C25, C30, C31); otherwise they are reported separately.</li>
+<li>Does not: set the V2.0 ambition levels. These come from SBTi's Target-Setting Tool, which applies SBTi's methods, metrics and pathways. TerraCAP exports a tool-ready input sheet and records each tool run (version, date, input file, outputs). A target shows as Ready only when the entered value matches the recorded tool output.</li></ul>
+<h3>Category rules (Table 2)</h3>
+<ul><li>Category A in any country: net turnover of €450 million or more, or 1,000 or more full-time equivalents.</li>
+<li>Category A in high-income countries also: scope 1 and 2 of 10,000 tCO2e or more, or at least two of balance sheet €25 million or more, net turnover €50 million or more, 250 or more full-time equivalents.</li>
+<li>Everyone else is Category B. Country is the ultimate parent's country of incorporation, by World Bank income group. Figures are group figures averaged over the last two financial statements.</li></ul>
+<p style="margin-top:12px;color:var(--muted);font-size:.82rem">SBTi and Science Based Targets initiative are names of the Science Based Targets initiative; TerraCAP is not affiliated with SBTi. Sample company and figures are illustrative.</p>
+</div></dialog>
+<script>
+{
+/* ---------- sample data (fictional company; base year FY 2025-26 from the TerraCAP carbon ledger) ---------- */
+const S1SRC=[['Natural gas, foundry and heat treatment furnaces',1420],['Furnace oil, heat treatment',610],['Diesel, DG sets and forklifts',380],['LPG, canteen',90],['Refrigerant top-ups (R-32, R-410A)',350]];
+const GRID=0.727,GRID_MWH=13200,ROOF_MWH=300,USE_MWH=GRID_MWH+ROOF_MWH; /* grid factor used for this sample */
+const INST=[
+ {id:'ppa',n:'Open-access solar PPA',gen:'Solar park, Dhule, Maharashtra',com:2019,reg:'Maharashtra, Western grid · same pool',per:'Apr 2025 – Mar 2026',mwh:1500,del:'ok',age:'ok',tm:'ok'},
+ {id:'irec',n:'I-RECs, hydro',gen:'Hydro plant, Himachal Pradesh',com:1998,reg:'Northern grid · different pool',per:'Jan – Dec 2024',mwh:500,del:'chk',age:'no',tm:'no'},
+ {id:'roof',n:'Rooftop solar, Chakan',gen:'Behind the meter, own plant',com:2022,reg:'On site',per:'FY 2025-26',mwh:ROOF_MWH,del:'na',age:'na',tm:'ok'}];
+const S3SRC=[
+ [1,'Purchased goods and services',48500,'Spend-based from GST invoices. Plan: supplier-specific data for castings and steel (top 10 suppliers, 62% of spend) by FY 2027-28'],
+ [2,'Capital goods',3100,'Spend-based'],[3,'Fuel- and energy-related activities',2700,'From fuel and electricity data'],
+ [4,'Upstream transport and distribution',2400,'Distance-based, inbound freight'],[5,'Waste generated in operations',300,'TerraCAP waste module'],
+ [6,'Business travel',250,'Travel desk data'],[7,'Employee commuting',600,'Survey, 780 FTE'],[8,'Upstream leased assets',0,'Not relevant: no leased assets'],
+ [9,'Downstream transport and distribution',1500,'Distance-based, dealer deliveries'],[10,'Processing of sold products',0,'Not relevant: pumps are finished products'],
+ [11,'Use of sold products',310000,'Direct use-phase: 16,000 pumps × 1.85 kW × 1,200 h a year × 12 years × grid factor'],[12,'End-of-life treatment of sold products',900,'Mass-based, metals recycled'],
+ [13,'Downstream leased assets',0,'Not relevant'],[14,'Franchises',0,'Not relevant']];
+const C11={units:16000,kw:1.85,h:1200,life:12};
+const YRS=[{fy:'FY 2024-25',turn:540,bs:410,fte:760,fx:89.2,pub:'2025-08-20'},{fy:'FY 2025-26',turn:580,bs:440,fte:800,fx:91.5,pub:'2026-08-18'}];
+const INCOME={high:'High income',um:'Upper-middle income',lm:'Lower-middle income',low:'Low income'};
+const EVENTS=[
+ {id:'acq',t:'Acquired a foundry in Kolhapur (January 2027)',why:'Structural change: acquisition',s1:1650,s2:1100,s3:{1:2400},part:0.25},
+ {id:'log',t:'Acquired a dealer logistics company (October 2026)',why:'Structural change: acquisition',s1:900,s2:60,s3:{9:19000},part:0.5},
+ {id:'ref',t:'Corrected refrigerant emission factors',why:'Error correction',s1:40,s2:0,s3:{},part:1},
+ {id:'cat1',t:'Category 1 moved from spend-based to supplier-specific data',why:'Methodology change',s1:0,s2:0,s3:{1:-6200},part:0}];
+const ACT={s1:2720,gridMwh:12900,lceMwh:2950}; /* FY 2026-27 April-December, annualised, sample, before acquisitions */
+const HELP={
+ cat:'SBTi V2.0 sorts companies into Category A or B (Table 2). Category A must set scope 3 near-term targets, have the base year assured and publish a transition plan within 15 months of validation (C2.4). Category B must set scope 1 and 2 near-term targets; scope 3 targets, assurance and the transition plan are optional or recommended. The category is set at registration, confirmed at validation and holds for the five-year cycle.',
+ income:'SBTi uses the World Bank income group of the country where the ultimate parent is incorporated. India is lower-middle income, so an Indian group is Category A only if its turnover is €450 million or more, or it has 1,000 or more FTEs. In a high-income country the lower thresholds also apply.',
+ avg:'Table 2 uses consolidated group figures averaged over the two most recent financial statements, converted to euro at the Reuters rate on each statement\'s publication date. Enter each year in rupees crore with its rate; TerraCAP converts and averages.',
+ sub:'The base year must be the most recent year with complete data (C4.1), and the five-year timeframe starts at the beginning of the most recent reporting period at submission (C9.2). If submission slips into the next financial year, the target year moves out by a year and the base year should roll forward once that year\'s inventory is complete.',
+ base:'Inventories follow the GHG Protocol, with the organisational boundary at the ultimate parent. Target ambition is set on the physical inventory, with scope 2 location-based (C9.4). Market-based scope 2 is reported, not used for ambition.',
+ sig:'A scope 3 category (1 to 14) is significant when it is 5% or more of total scope 3. Near-term scope 3 targets must cover every significant category (C5.7, C14). Categories below 5% stay in the inventory.',
+ inst:'A market instrument counts toward a low-carbon electricity target only if it passes three tests: the generator is in the same deliverability region or an interconnected pool that qualifies (C30); it was commissioned or re-powered within 15 years (C31.3); and it matches consumption within 12 months (C25.5). Behind-the-meter generation counts at activity level, not as a certificate (C29.2, C31.2). Sites using 10 GWh or more in one pool must also calculate and report hourly matching (C32.1).',
+ c11:'Pumps use electricity directly, so their lifetime use is direct use-phase emissions under the GHG Protocol and must be in the inventory. The total rests on four assumptions, each of which should be documented and checked by the assurer. Grid decarbonisation, which the company does not control, should be reported apart from product efficiency gains.',
+ eia:'Emissions-intensive activities: Category A companies must identify activities that are 5% or more of scope 3 (C6.3), such as steel and castings bought, or electricity used by sold pumps.',
+ assur:'Third-party limited assurance of the base-year inventory, as a minimum, by an accredited independent body (C7). Required for Category A, recommended for Category B. Any recalculated inventory also needs limited assurance for Category A (C8.6).',
+ recalc:'Recalculate the base year when changes add up to 5% or more of total emissions in any single scope (C8.3): acquisitions, divestments, error corrections and method changes all count; organic growth does not. Also re-check whether any scope 3 category now crosses the 5% significance line. For Category A, assure the recalculated inventory (C8.6). Revise targets that no longer conform (C20).',
+ s1:'Scope 1 targets cover 100% of scope 1 (C10.1), over a five-year near-term timeframe (C9.2). Options: absolute reduction, intensity reduction or asset transition. Intensity and asset transition also need a long-term scope 1 target for Category A.',
+ s2:'Scope 2 targets cover 100% of scope 2 (C12.1). Option (a) raises the share of low-carbon electricity used, contracted or matched, counting only instruments that pass the tests in step 02. Option (b) cuts absolute scope 2 emissions, set on the location-based inventory (C9.4).',
+ s3:'Three options (C15): 1. one overarching absolute reduction; 2. supplier or customer alignment, measured by the share of emissions from suppliers or customers with aligned targets; 3. category- or activity-specific targets. Confirm the metric for each in the SBTi Target-Setting Tool. Required for Category A; optional for Category B.',
+ tool:'V2.0 ambition levels come from SBTi\'s Target-Setting Tool. Export the input sheet, run the tool, then record the run and its output for each scope. A target counts as Ready only when the value entered matches the recorded output, so a placeholder cannot pass by mistake.',
+ nz:'Optional for every company. A net-zero target needs near- and long-term targets over 100% of scopes 1, 2 and 3, reaching residual levels by 2050 at the latest, and neutralising the residual emissions with removals (C17). Scope 3 residual is about 10% or less of base-year emissions.'};
+const help=(k,l)=>`<details class="help"><summary aria-label="What is ${l}?">i</summary><div class="help-b">${HELP[k]}</div></details>`;
+/* ---------- data sources ---------- */
+const EVK={gov:['Board resolution','Board_resolution_SBTi_targets.pdf'],policy:['Recalculation policy','Base_year_recalculation_policy.pdf'],ppa:['PPA contract','Open_access_PPA_Dhule_solar.pdf'],irec:['I-REC statements','IREC_retirement_statements_2024.pdf'],roof:['Rooftop meter data','Rooftop_solar_meter_FY2025-26.xlsx'],eia:['EIA note','Emissions_intensive_activities_note.docx'],tp:['Transition plan','Transition_plan_draft.docx']};
+const LED=()=>S.data==='import'?'Imported':'Ledger';
+function src(t,label,k){
+  if(t==='led')return `<span class="src s-led" title="${S.data==='import'?'Imported for this assessment, not built from activity data in TerraCAP':'Read-only here: change it in the carbon ledger'}">${ic('lock')}${LED()}</span>`;
+  if(t==='mod')return `<span class="src s-mod" title="Read-only here: from ${esc(label)}">${ic('lock')}${esc(label)}</span>`;
+  if(t==='ent'){const m=S.meta[k];return `<span class="src s-ent" title="${m?`Entered by ${m.by}, ${m.at}`:'Sample value, not yet entered'}">Entered${m?' · '+m.at:''}</span>`;}
+  if(t==='evd'){const f=S.evd[k];return `<span class="src s-evd${f?' ok':''}">${f?'Evidence attached':'Needs evidence'}</span>`;}
+  return '';}
+const att=k=>`<button class="mini att" data-att="${k}" title="${S.evd[k]?'Remove '+esc(S.evd[k]):'Attach '+esc(EVK[k][0])}">${S.evd[k]?ic('check')+esc(S.evd[k])+' ×':ic('file')+'Attach '+esc(EVK[k][0].replace(/^(\w)/,c=>c.toLowerCase()).replace(/^(ppa|i-rec)/i,m=>m.toUpperCase()))}</button>`;
+const s3src=n=>n===5?'Waste module':n===11?'PCF tool':'Scope 3 module';
+function fields(){const A=catA(),L=[];
+  S1SRC.forEach(([n])=>L.push(['led','Scope 1: '+n]));
+  ['Scope 2 location-based','Scope 2 market-based','Grid electricity','Rooftop solar generation','FY 2026-27 scope 1 to date','FY 2026-27 grid electricity','FY 2026-27 low-carbon electricity'].forEach(n=>L.push(['led',n]));
+  S3SRC.forEach(x=>L.push(['mod','Scope 3 category '+x[0],s3src(x[0])]));
+  ['Units sold','Rated power','Operating hours','Product life'].forEach(n=>L.push(['mod','Category 11: '+n,'PCF tool']));
+  L.push(['mod','FTE, two years','Workforce forms'],['mod','Base-year assurance status','Audit & Assurance']);
+  ['Net turnover, two years','Balance sheet, two years','Euro rates and dates','Country income group','Standard version','Submission date','Target options and values','SBTi tool run','SBTi tool outputs','Recalculation events'].forEach(n=>L.push(['ent',n]));
+  Object.keys(EVK).filter(k=>k!=='irec'&&(A||!['eia','tp'].includes(k))).forEach(k=>L.push(['evd',EVK[k][0],k]));
+  return L;}
+
+/* ---------- state ---------- */
+const H=window.claude?.hot;
+let S;
+function fresh(){return {v:2,view:'overview',mode:'consultant',entity:'Sample Pumps & Motors Pvt. Ltd.',ver:'v2',income:'lm',yrs:JSON.parse(JSON.stringify(YRS)),sub:'2027-03-15',assured:'none',policy:false,eia:true,gov:false,
+  run:{ver:'',date:'',file:''},out:{s1:'',s2:'',s3:''},s1r:21,s2opt:'lce',s2share:60,s2r:21,s3on:false,s3opt:'o3',s3r:12.5,s3align:40,s3int:15,nz:false,nzy:2050,ev:{},raAssured:false,flt:'all',data:'ledger',evd:{},meta:{}};}
+function start(d){S=(d&&d.v===2)?d:fresh();S.evd=S.evd||{};S.meta=S.meta||{};S.data=S.data||'ledger';H?.snapshot(()=>S);render();}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const N=x=>Math.round(x).toLocaleString('en-IN');
+const P=x=>(Math.round(x*10)/10)+'%';
+const sg=x=>(x>=0?'+':'')+P(x);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800);}
+const mode=()=>S.mode||'consultant';
+const v2=()=>S.ver==='v2';
+
+/* ---------- calculations ---------- */
+const S1=S1SRC.reduce((a,x)=>a+x[1],0);
+const S2L=GRID_MWH*GRID;
+const CLAIM_MWH=INST.reduce((a,x)=>a+x.mwh,0);
+const instOk=i=>i.age!=='no'&&i.tm!=='no'&&i.del!=='no'&&i.del!=='chk';
+const ELIG_MWH=INST.filter(instOk).reduce((a,x)=>a+x.mwh,0);
+const S2M=(GRID_MWH-INST.filter(i=>i.id!=='roof').reduce((a,x)=>a+x.mwh,0))*GRID; /* reported market-based, all contracts as claimed */
+const LCE0=ELIG_MWH/USE_MWH,LCEC=CLAIM_MWH/USE_MWH;
+const S3=S3SRC.reduce((a,x)=>a+x[2],0);
+const TOT=S1+S2L+S3;
+const sig=(rows=S3SRC)=>{const t=rows.reduce((a,x)=>a+x[2],0);return rows.filter(x=>x[2]/t>=0.05);};
+const sigShare=()=>sig().reduce((a,x)=>a+x[2],0)/S3;
+const c11=(h,life)=>C11.units*C11.kw*h*life*GRID/1000;
+const eur=(cr,fx)=>cr*10/fx;
+function avgs(){const y=S.yrs;return {turn:(eur(y[0].turn,y[0].fx)+eur(y[1].turn,y[1].fx))/2,bs:(eur(y[0].bs,y[0].fx)+eur(y[1].bs,y[1].fx))/2,fte:(y[0].fte+y[1].fte)/2};}
+function category(){
+  const a=avgs(),t=a.turn,f=a.fte,b=a.bs,e=S1+S2L;
+  if(t>=450||f>=1000)return {c:'A',why:t>=450?'Net turnover of €450 million or more':'1,000 or more full-time equivalents'};
+  if(S.income==='high'){if(e>=10000)return {c:'A',why:'High-income country and scope 1+2 of 10,000 tCO2e or more'};
+    const n=[b>=25,t>=50,f>=250].filter(Boolean).length;if(n>=2)return {c:'A',why:'High-income country and at least two of the balance sheet, turnover and FTE thresholds'};}
+  return {c:'B',why:S.income==='high'?'Below every Category A threshold':`${INCOME[S.income]} country, turnover below €450 million and under 1,000 FTEs`};}
+const catA=()=>category().c==='A';
+const s3set=()=>(v2()?catA():S3/(S1+S2L+S3)>=0.4)||S.s3on;
+/* submission timing */
+function subFY(){const d=new Date(S.sub+'T00:00:00');return isNaN(d)?2026:(d.getMonth()>=3?d.getFullYear():d.getFullYear()-1);}
+const FYL=y=>`FY ${y}-${String(y+1).slice(2)}`;
+const TY=()=>FYL(subFY()+4);
+const BASEY=2025;
+/* tool traceability */
+const entered=k=>k==='s1'?S.s1r:k==='s2'?(S.s2opt==='lce'?S.s2share:S.s2r):(S.s3opt==='o1'?S.s3r:S.s3opt==='o2'?S.s3align:S.s3int);
+const runOk=()=>v2()&&S.run.ver&&S.run.date&&S.run.file;
+function tstat(k){if(!v2())return 'v1';if(!runOk()||S.out[k]==='')return 'ph';return Math.abs(parseFloat(S.out[k])-entered(k))<0.05?'ok':'diff';}
+const TST={ph:['Placeholder','t-part'],ok:['Matches tool output','t-ok'],diff:['Differs from tool output','t-col'],v1:['V1 minimum','t-ok']};
+const ttag=k=>{const[n,c]=TST[tstat(k)];return `<span class="tag ${c} ph">${n}</span>`;};
+function targets(){
+  if(!v2())return {v1:true,s12b:S1+S2L,s12t:(S1+S2L)*0.79,r:21};
+  return {s1t:S1*(1-S.s1r/100),s2t:S.s2opt==='abs'?S2L*(1-S.s2r/100):null};}
+/* recalculation */
+function recalc(){const d={s1:0,s2:0},c3={};EVENTS.forEach(e=>{if(!S.ev[e.id])return;d.s1+=e.s1;d.s2+=e.s2;Object.entries(e.s3).forEach(([k,v])=>c3[k]=(c3[k]||0)+v);});
+  const d3=Object.values(c3).reduce((a,v)=>a+v,0);
+  const r={s1:d.s1/S1,s2:d.s2/S2L,s3:d3/S3};
+  const rows=S3SRC.map(x=>[x[0],x[1],x[2]+(c3[x[0]]||0)]);
+  const before=new Set(sig().map(x=>x[0])),after=new Set(sig(rows).map(x=>x[0]));
+  const newly=[...after].filter(x=>!before.has(x)),ceased=[...before].filter(x=>!after.has(x));
+  const hit=['s1','s2','s3'].filter(k=>Math.abs(r[k])>=0.05);
+  return {d,d3,r,hit,newly,ceased,rows,trig:hit.length>0};}
+
+/* ---------- readiness checks ---------- */
+function checks(){
+  const A=catA(),out=[],rc=recalc();
+  const add=(o)=>out.push(o);
+  const ttxt=k=>({ph:'Placeholder: no recorded tool output',ok:'Matches the recorded SBTi tool output',diff:'Entered value differs from the recorded tool output'})[tstat(k)];
+  if(!v2()){
+    add({n:'Scope 1, 2 and 3 inventory, GHG Protocol',crit:'V1',applies:'Required',ok:true,doing:'From the carbon ledger',mod:'Carbon ledger'});
+    add({n:'Scope 1+2 target covering at least 95%, 4.2% a year',crit:'V1 near-term',applies:'Required',ok:true,doing:`21% absolute reduction by ${TY()}`,mod:'Net Zero Modeller'});
+    add({n:'Scope 3 target covering at least 67%, 2.5% a year',crit:'V1 near-term',applies:'Required (scope 3 is 40% or more)',ok:true,doing:`Covers ${P(sigShare()*100)} of scope 3`,mod:'Net Zero Modeller'});
+    add({n:'Base-year recalculation policy',crit:'V1',applies:'Required',ok:S.policy,doing:S.policy?'Adopted':'Not yet adopted',act:'Adopt a recalculation policy',mod:'Audit & Assurance',ctl:'policy'});
+    return out;}
+  add({n:'Board approval and oversight of SBTi targets',crit:'C1',applies:'All'+(A?'; governance disclosure for Category A':''),ok:S.gov&&!!S.evd.gov,doing:S.gov?(S.evd.gov?'Approved; resolution attached':'Approved; resolution not attached'):'No board approval yet',act:'Attach the board resolution approving the targets and their oversight',mod:'Evidence folder',ctl:'gov',src:['evd','','gov']});
+  add({n:'Company category determined',crit:'Table 2',applies:'All',ok:true,doing:`Category ${category().c}: ${category().why}`,mod:'',src:['ent','','fin']});
+  add({n:'Organisational boundary at ultimate parent',crit:'C3',applies:'All',ok:true,doing:'Standalone company, operational control',mod:'Carbon ledger',src:['led']});
+  const late=subFY()>BASEY+1;
+  add({n:'Base year is the latest complete year',crit:'C4.1',applies:'All',ok:!late,doing:late?`Submission in ${FYL(subFY())}: roll the base year forward to ${FYL(subFY()-1)} once complete`:'FY 2025-26, all scopes complete',act:'Roll the base year forward',mod:'Carbon ledger',src:['led']});
+  add({n:'Scope 1 and 2 inventory, location- and market-based',crit:'C5',applies:'All',ok:true,doing:`Scope 1 ${N(S1)}; scope 2 ${N(S2L)} location-based (ambition basis), ${N(S2M)} market-based (reported)`,mod:'Carbon ledger',src:['led']});
+  add({n:'Electricity instruments tested',crit:'C25.5, C30, C31',applies:'If counting instruments',ok:!!(S.evd.ppa&&S.evd.roof),doing:`${N(ELIG_MWH)} of ${N(CLAIM_MWH)} MWh pass; hydro I-RECs fail and are not counted. Evidence for counted instruments: ${(S.evd.ppa?1:0)+(S.evd.roof?1:0)} of 2`,act:'Attach the PPA contract and rooftop meter data',mod:'Instrument register',ctl:'inst',src:['evd','','ppa']});
+  add({n:'Hourly matching calculated and reported',crit:'C32',applies:'10 GWh or more in one pool',ok:false,doing:`${N(USE_MWH/1000*10)/10} GWh in the Western pool, so it applies`,act:'Load hourly meter and generation data',mod:'IoT and meter data',src:['mod','IoT and meter data']});
+  add({n:'Scope 3 screening of categories 1–14, significance at 5%',crit:'C5.7',applies:A?'Category A':'Category B, if setting scope 3',ok:true,doing:`Categories ${sig().map(x=>x[0]).join(' and ')} significant, ${P(sigShare()*100)} of scope 3`,mod:'Scope 3 · PCF',src:['mod','Scope 3 module']});
+  add({n:'Emissions-intensive activities identified',crit:'C6.3',applies:A?'Category A':'Not required for Category B',ok:A?(S.eia&&!!S.evd.eia):null,doing:S.eia?'Castings and steel bought; electricity used by sold pumps'+(S.evd.eia?'; note attached':'; note not attached'):'Not identified',act:'Identify activities at 5% or more of scope 3 and attach the note',mod:'Industry Intelligence',ctl:A?'eia':null,src:['evd','','eia']});
+  add({n:'Limited assurance of the base year',crit:'C7',applies:A?'Required for Category A':'Recommended for Category B',ok:A?S.assured==='done':(S.assured==='done'?true:null),doing:{none:'Not started',booked:'Assurer engaged, in progress',done:'Limited assurance statement on file'}[S.assured],act:'Engage an accredited assurer',mod:'Audit & Assurance',ctl:'assured',src:['mod','Audit & Assurance']});
+  add({n:'Recalculation policy with 5% threshold',crit:'C8.3',applies:'All',ok:S.policy&&!!S.evd.policy,doing:S.policy?(S.evd.policy?'Adopted; policy attached':'Adopted; policy not attached'):'Not yet adopted',act:'Adopt a recalculation policy and attach it',mod:'Audit & Assurance',ctl:'policy',src:['evd','','policy']});
+  if(rc.trig)add({n:'Recalculated inventory assured',crit:'C8.6',applies:A?'Required for Category A':'Recommended for Category B',ok:A?S.raAssured:(S.raAssured?true:null),doing:S.raAssured?'Assured':'Recalculation triggered on step 05; not yet assured',act:'Assure the recalculated inventory',mod:'Audit & Assurance',ctl:'raAssured',src:['mod','Audit & Assurance']});
+  add({n:'SBTi tool run recorded',crit:'Traceability',applies:'All',ok:!!runOk(),doing:runOk()?`${S.run.ver} · ${S.run.date} · ${S.run.file}`:'No tool run recorded',act:'Export the input sheet, run the tool, record the run',mod:'Step 03',src:['ent','','tool']});
+  add({n:`Scope 1 near-term target, 100% coverage, to ${TY()}`,crit:'C9.2, C10',applies:'All',ok:tstat('s1')==='ok',doing:`${P(S.s1r)} absolute · ${ttxt('s1')}`,act:'Enter the tool output for scope 1',mod:'Step 03',src:['ent','','tool']});
+  add({n:'Scope 2 near-term target, 100% coverage',crit:'C12',applies:'All',ok:tstat('s2')==='ok',doing:`${S.s2opt==='lce'?S.s2share+'% low-carbon electricity':P(S.s2r)+' absolute, location-based'} · ${ttxt('s2')}`,act:'Enter the tool output for scope 2',mod:'Step 03',src:['ent','','tool']});
+  add({n:'Scope 3 near-term target covering significant categories',crit:'C14, C15',applies:A?'Required for Category A':'Optional for Category B',ok:s3set()?tstat('s3')==='ok':(A?false:null),doing:s3set()?`Option ${S.s3opt.slice(1)} · ${ttxt('s3')}`:'Not set',act:s3set()?'Enter the tool output for scope 3':'Set a scope 3 target covering categories 1 and 11',mod:'Step 03',src:['ent','','tool']});
+  add({n:'Transition plan published',crit:'C2.4',applies:A?'Category A, within 15 months of validation':'Optional for Category B',ok:A?!!S.evd.tp:(S.evd.tp?true:null),doing:S.evd.tp?'Draft attached':'Not yet drafted',act:'Draft the transition plan from the reduction pathway and attach it',mod:'Net Zero Modeller',ctl:'tp',src:['evd','','tp']});
+  add({n:'Ongoing emissions responsibility',crit:'Chapter 4',applies:'Voluntary now; mandatory from 2035',ok:null,doing:'Not started',mod:'Carbon credits',src:['ent','','oer']});
+  add({n:'Net-zero target with neutralisation',crit:'C17',applies:'Optional',ok:null,doing:S.nz?`Selected, net zero by ${S.nzy}`:'Not selected',mod:'Net Zero Modeller · Carbon credits',src:['ent','','tgt']});
+  return out;}
+const stOf=c=>c.ok===true?['Ready','t-ok']:c.ok===false?['Action needed','t-col']:['Optional','t-grey'];
+const ctlHtml=k=>!k?'':k==='assured'?`<select class="inp sm mini-in" data-set="assured" aria-label="Assurance status"><option value="none" ${S.assured==='none'?'selected':''}>Not started</option><option value="booked" ${S.assured==='booked'?'selected':''}>Assurer engaged</option><option value="done" ${S.assured==='done'?'selected':''}>Statement on file</option></select>`
+  :k==='inst'?att('ppa')+att('roof'):k==='tp'?att('tp')
+  :`<label class="chk2" style="font-size:.8rem"><input type="checkbox" data-tog="${k}" ${S[k]?'checked':''}> Done</label>${EVK[k]?att(k):''}`;
+
+/* ---------- steps ---------- */
+const STEPS=[
+ {id:'n1',n:'01',t:'Company',h:'Company & category',e:'Who the targets are for',p:'Set the parent, its country income group and two years of group figures. These decide Category A or B, and with it which targets, assurance and disclosures are required.',c:'var(--sand)'},
+ {id:'n2',n:'02',t:'Base year',h:'Base-year inventory',e:'From the carbon ledger',p:'Scope 1, scope 2 location- and market-based, electricity instruments tested against SBTi rules, and scope 3 categories 1 to 14 with the 5% significance test.',c:'var(--ice)'},
+ {id:'n3',n:'03',t:'Targets',h:'Near-term targets',e:'Five-year cycle',p:'Export the input sheet, run the SBTi Target-Setting Tool, record its output, and choose the option for each scope. TerraCAP checks coverage and traceability.',c:'var(--sky)'},
+ {id:'n4',n:'04',t:'Submission',h:'Submission check',e:'Before validation',p:'Every requirement that applies to this company, with its status, the evidence behind it and the step or module that closes the gap. Edit status here directly.',c:'var(--acid)'},
+ {id:'n5',n:'05',t:'Progress',h:'Progress & recalculation',e:'Annual tracking',p:'Actuals against each target path on the physical inventory, changes that force a base-year recalculation, and like-for-like progress after one.',c:'var(--sand)'}];
+const ctxLine=page=>`<div class="ctx"><div><button data-go="overview">SBTi target &amp; progress</button><i>/</i><b>${page}</b></div><span class="fy" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${ic('calendar')} <b>${esc(S.entity)}</b>
+  <label class="sr" for="viewAs">View as</label><select class="ctxsel" id="viewAs"><option value="consultant" ${mode()==='consultant'?'selected':''}>Consultant · delegated access</option><option value="enterprise" ${mode()==='enterprise'?'selected':''}>Company team</option></select>
+  <span>Base year FY 2025–26 · ${v2()?'CNZS V2.0':'V1'}</span></span></div>`;
+const DISF=()=>`<div class="banner">${ic('info')}<div><b>Preparation tool, not validation.</b> TerraCAP prepares the data, checks and documents. Only an SBTi-recognized validation body validates targets.${v2()?' V2.0 ambition values count only once they match a recorded SBTi Target-Setting Tool run.':''} <button class="quiet" data-guide style="font-size:.84rem">How this follows SBTi</button></div></div>`;
+
+/* ---------- illustrations ---------- */
+const T=(x,y,s,w,f,t,a)=>`<text x="${x}" y="${y}" font-family="Space Grotesk, sans-serif" font-size="${s}" font-weight="${w}" fill="${f}"${a?` text-anchor="${a}"`:''}>${t}</text>`;
+const ARTBG={overview:'#214a40',n1:'#ecd4af',n2:'#cde6db',n3:'#c2d9e6',n4:'#def879',n5:'#ecd4af'};
+const ART={
+ overview:`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#214a40"/>
+  <path d="M70 70v250h580" stroke="#90bbab" stroke-width="2" fill="none"/>
+  ${[0,1,2,3,4,5].map(i=>`<rect x="${110+i*88}" y="${110+i*30}" width="54" height="${210-i*30}" fill="${i?'#cde6db':'#ecd4af'}" stroke="#182321" stroke-width="2"/>`).join('')}
+  <path d="M137 104 L577 254" stroke="#def879" stroke-width="5" stroke-dasharray="12 9"/>
+  ${T(120,96,15,600,'#ecd4af','Base year')}${T(560,232,15,600,'#def879','Target','end')}
+  ${T(640,60,48,600,'#def879','5 years','end')}${T(640,84,13,400,'#e8f1df','one target cycle','end')}</svg>`,
+ n1:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="300" fill="#ecd4af"/>
+  <g transform="translate(90 60)"><rect width="190" height="180" fill="#fff" stroke="#182321" stroke-width="2"/>${T(95,92,96,600,'#214a40','A','middle')}${T(95,150,14,500,'#465453','Scope 3 required','middle')}</g>
+  <g transform="translate(320 60)"><rect width="190" height="180" fill="#214a40" stroke="#182321" stroke-width="2"/>${T(95,92,96,600,'#def879','B','middle')}${T(95,150,14,500,'#e8f1df','Scope 1 and 2 required','middle')}</g></svg>`,
+ n2:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="300" fill="#cde6db"/>
+  <g transform="translate(70 70)">${[['Scope 1',40,'#214a40'],['Scope 2',110,'#90bbab'],['Scope 3',440,'#ecd4af']].map(([n,w,c],i)=>`<rect y="${i*58}" width="${w}" height="40" fill="${c}" stroke="#182321" stroke-width="2"/>${T(w+12,i*58+26,15,600,'#17211f',n)}`).join('')}
+  <path d="M396 -12v190" stroke="#ad3a2a" stroke-width="2" stroke-dasharray="6 5"/>${T(400,196,12,600,'#ad3a2a','5% significance')}</g></svg>`,
+ n3:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="300" fill="#c2d9e6"/>
+  <path d="M70 250h470M70 250V50" stroke="#214a40" stroke-width="2"/>
+  <path d="M90 80 L500 200" stroke="#214a40" stroke-width="5"/><circle cx="90" cy="80" r="9" fill="#ecd4af" stroke="#182321" stroke-width="2"/><circle cx="500" cy="200" r="9" fill="#def879" stroke="#182321" stroke-width="2"/>
+  ${T(100,66,14,600,'#17211f','Base year')}${T(500,226,14,600,'#17211f','Target year','middle')}</svg>`,
+ n4:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="300" fill="#def879"/>
+  <g transform="translate(150 40)"><rect width="300" height="220" fill="#fff" stroke="#182321" stroke-width="2"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="24" y="${26+i*38}" width="20" height="20" fill="${i<3?'#214a40':'#fff'}" stroke="#182321" stroke-width="2"/><rect x="58" y="${32+i*38}" width="${190-i*18}" height="8" fill="#90bbab"/>`).join('')}</g></svg>`,
+ n5:`<svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="600" height="300" fill="#ecd4af"/>
+  <path d="M70 250h470" stroke="#214a40" stroke-width="2"/><path d="M90 80 L520 210" stroke="#214a40" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M90 80 L176 104 L262 118" stroke="#ad3a2a" stroke-width="5" fill="none"/><circle cx="262" cy="118" r="9" fill="#def879" stroke="#182321" stroke-width="2"/>
+  ${T(276,112,14,600,'#17211f','Actual, year 1')}${T(520,232,14,600,'#17211f','Target path','end')}</svg>`};
+
+/* ---------- pages ---------- */
+function render(){
+  $('gn-overview').classList.toggle('sel',S.view==='overview');$('gn-flow').classList.toggle('sel',S.view!=='overview');
+  $('main').innerHTML=S.view==='overview'?overview():stepPage();}
+function overview(){
+  const c=category(),ch=checks(),rd=ch.filter(x=>x.ok===true).length,need=ch.filter(x=>x.ok!==null).length,gap=ch.filter(x=>x.ok===false);
+  const t=targets(),cov12=(S1+S2L)/TOT;
+  return `${ctxLine('Overview')}
+  <header class="landing"><div class="lcopy"><div class="sup"><span class="kl"></span>${esc(S.entity.split(' Pvt')[0])} <i>/</i> Draft v0.3</div>
+   <h1>SBTi target <br>&amp; progress</h1>
+   <p>From the carbon ledger to a target submission SBTi can validate, then tracked every year against the path.</p>
+   <div class="acts"><button class="solid" data-go="n1">${ic('bldg')} Start: company &amp; category</button><button class="quiet" data-go="n4">Submission check</button></div></div>
+   <figure class="art" style="background:${ARTBG.overview}">${ART.overview}<figcaption>Base year to target year · illustrative</figcaption></figure></header>
+  <nav class="stage" aria-label="Workflow steps">${STEPS.map(x=>`<button data-go="${x.id}"><small>${x.n}</small> ${x.t}</button>`).join('')}</nav>
+  <div class="numbers">
+   <button data-go="n1">${ic('bldg')}<strong>${v2()?c.c:'–'}<small>${v2()?' category':''}</small></strong><span>${v2()?(c.c==='A'?'Scope 3 targets and assurance required':'Scope 1 and 2 targets required; scope 3 optional'):'Version 1: no categories'}</span></button>
+   <button data-go="n2">${ic('bolt')}<strong>${N(S1+S2L)}<small> tCO2e</small></strong><span>Scope 1+2, location-based · ${P(cov12*100)} of total emissions</span></button>
+   <button data-go="n2">${ic('layers')}<strong>${N(S3/1000)}k<small> tCO2e</small></strong><span>Scope 3 · ${sig().length} significant categories, ${P(sigShare()*100)}</span></button>
+   <button data-go="n4">${ic('check')}<strong>${rd}<small>/ ${need}</small></strong><span>Requirements ready · ${gap.length} need action</span></button></div>
+  ${DISF()}
+  <div class="lower">
+   <section><div class="phead"><div><h2>Targets at a glance</h2><p>Five-year cycle to ${TY()}</p></div>${ic('target')}</div>
+    ${t.v1?`<div class="rrow"><span class="ricon">${ic('bolt')}</span><div class="rtext"><b>Scope 1+2: −21%</b><span>${N(t.s12b)} to ${N(t.s12t)} tCO2e · V1 minimum 4.2% a year</span></div><span class="tag t-ok">V1 minimum</span></div>
+     <div class="rrow"><span class="ricon">${ic('layers')}</span><div class="rtext"><b>Scope 3: −12.5%</b><span>Categories 1 and 11, ${P(sigShare()*100)} of scope 3 · V1 minimum 2.5% a year</span></div><span class="tag t-ok">V1 minimum</span></div>`
+    :`<div class="rrow"><span class="ricon">${ic('bolt')}</span><div class="rtext"><b>Scope 1: −${P(S.s1r)}</b><span>${N(S1)} to ${N(t.s1t)} tCO2e · absolute</span></div>${ttag('s1')}</div>
+     <div class="rrow"><span class="ricon">${ic('bolt')}</span><div class="rtext"><b>Scope 2: ${S.s2opt==='lce'?`${S.s2share}% low-carbon electricity`:`−${P(S.s2r)} location-based`}</b><span>${S.s2opt==='lce'?`Today ${P(LCE0*100)} counts under SBTi rules (${P(LCEC*100)} claimed)`:`${N(S2L)} to ${N(t.s2t)} tCO2e`}</span></div>${ttag('s2')}</div>
+     <div class="rrow"><span class="ricon">${ic('layers')}</span><div class="rtext"><b>Scope 3: ${s3set()?'set':'not set'}</b><span>${catA()?'Required for Category A':'Optional for Category B'} · without it, targets cover ${P(cov12*100)} of total emissions</span></div><span class="tag ${s3set()?'t-ok':'t-col'}">${s3set()?'Included':'Not set'}</span></div>`}</section>
+   <section><div class="phead"><div><h2>One source, other frameworks</h2><p>The same base year, targets and progress feed these</p></div></div>
+    ${[['file','BRSR Core','Scope 1 and 2 emissions and intensity, energy and renewable share','Linked','t-ok'],['chart','CDP climate questionnaire','Targets, base year, coverage and annual progress','Linked','t-ok'],['layers','EcoVadis readiness','E1 Energy & GHGs: a dated GHG target supports the policy indicator; progress supports reporting','Linked','t-ok'],['controls','Audit & Assurance','Base year, recalculations and progress for the assurer','Linked','t-ok']]
+     .map(([i,b,s,t,k])=>`<div class="rrow"><span class="ricon">${ic(i)}</span><div class="rtext"><b>${b}</b><span>${s}</span></div><span class="tag ${k}">${t}</span></div>`).join('')}</section></div>
+  ${v2()?(()=>{const F=fields(),n=t=>F.filter(f=>f[0]===t).length,ev=F.filter(f=>f[0]==='evd'),ea=ev.filter(f=>S.evd[f[2]]).length;
+   return `<section class="sec"><header class="shead"><div><h2>Where the numbers come from</h2><p>${F.length} inputs. Locked values change only at their source, so the submission and the platform never disagree.</p></div></header>
+   <div class="ind" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div><b>${n('led')}</b><span>${src('led')} Scope 1 and 2, electricity, this year's actuals</span></div>
+    <div><b>${n('mod')}</b><span>${src('mod','Modules')} Scope 3, category 11 assumptions, FTEs, assurance</span></div>
+    <div><b>${n('ent')}</b><span>${src('ent','','x')} Financials, settings, tool run, events</span></div>
+    <div><b>${ea}<small style="font-size:.5em"> / ${ev.length}</small></b><span><span class="src s-evd${ea===ev.length?' ok':''}">Evidence</span> Documents attached: resolution, policy, contracts</span></div></div>
+   ${S.data==='import'?`<p class="meta-line">Emissions data is imported for this assessment, not built from activity data in TerraCAP. The submission summary says so.</p>`:''}</section>`;})():''}
+  <div class="foot"><span>TerraCAP <span style="color:#9aa7a1">/</span> SBTi target &amp; progress v0.3</span><span>Illustrative data · sample company</span></div>`;}
+function stepPage(){
+  const st=STEPS.find(s=>s.id===S.view),i=STEPS.indexOf(st),n=STEPS.length;
+  const nav=STEPS.map(s=>`<button class="${s.id===S.view?'here':''}" data-go="${s.id}" ${s.id===S.view?'aria-current="step"':''}><small>${s.n}</small> ${s.t}</button>`).join('');
+  return `${ctxLine(st.h)}
+  <header class="chapter"><div class="ccopy" style="--cc:${st.c}"><div class="sup"><span class="kl"></span>Step ${st.n} / 0${n} <i>·</i> ${st.e}</div><h1>${st.h}</h1><p>${st.p}</p></div>
+   <figure class="art" style="background:${ARTBG[st.id]}">${ART[st.id]}<figcaption>${st.t} · illustrative</figcaption></figure></header>
+  <nav class="stage" aria-label="Workflow steps">${nav}</nav>
+  ${BODY[st.id]()}
+  <div class="foot"><span>${i>0?`<button class="line-act" data-go="${STEPS[i-1].id}">Back: ${STEPS[i-1].t}</button>`:''}</span><span>${i<n-1?`<button class="solid" data-go="${STEPS[i+1].id}">Next: ${STEPS[i+1].t} ${ic('chev')}</button>`:''}</span></div>`;}
+const BODY={};
+BODY.n1=()=>{const c=category(),a=avgs(),sf=subFY(),late=sf>BASEY+1,early=v2()&&S.sub<'2027-02-01';
+  const yrow=(k,lab,step)=>`<tr><td>${lab} ${src('ent','','fin')}</td>${S.yrs.map((y,j)=>`<td><input class="inp sm mini-in" type="number" step="${step}" min="0" data-yr="${j}" data-k="${k}" value="${y[k]}" aria-label="${lab}, ${y.fy}"></td>`).join('')}<td><b>${k==='fte'?N(a.fte):k==='turn'?'€'+a.turn.toFixed(1)+'m':k==='bs'?'€'+a.bs.toFixed(1)+'m':''}</b></td></tr>`;
+  return `<h2 class="sl">Company</h2><p>SBTi assesses the group at the ultimate parent.</p>
+  <div class="pform"><div class="fg"><label for="entity">Company (ultimate parent)</label><input class="inp" id="entity" value="${esc(S.entity)}"></div>
+   <div class="fg"><label for="incSel">Parent's country income group ${help('income','the country income group')} ${src('ent','','inc')}</label><select class="inp" id="incSel">${Object.entries(INCOME).map(([k,v])=>`<option value="${k}" ${k===S.income?'selected':''}>${v}${k==='lm'?' (India)':''}</option>`).join('')}</select></div>
+   <div class="fg"><label for="verSel">SBTi standard ${src('ent','','ver')}</label><select class="inp" id="verSel"><option value="v2" ${v2()?'selected':''}>CNZS V2.0</option><option value="v1" ${v2()?'':'selected'}>Version 1 (until end 2027)</option></select></div>
+   <div class="fg"><label for="subDate">Planned submission ${help('sub','the submission date')} ${src('ent','','sub')}</label><input class="inp" id="subDate" type="date" value="${S.sub}"></div></div>
+  ${late?`<div class="warnbox">${ic('info')}<div><b>Submission falls in ${FYL(sf)}.</b> The target year moves to ${TY()}, and the base year should roll forward to ${FYL(sf-1)} once its inventory is complete (C4.1, C9.2).</div></div>`:''}
+  ${early?`<div class="warnbox">${ic('info')}<div><b>V2.0 opens for validation from February 2027.</b> Move the submission date, or use Version 1.</div></div>`:''}
+  <div class="pform"><div class="fg"><label>Board approval ${src('evd','','gov')}</label><label class="chk2"><input type="checkbox" data-tog="gov" ${S.gov?'checked':''}> Board has approved setting SBTi targets</label><div style="margin-top:6px">${att('gov')}</div></div>
+   <div class="fg"><label for="dataSel">Emissions data</label><select class="inp" id="dataSel" data-set="data"><option value="ledger" ${S.data==='ledger'?'selected':''}>Carbon ledger (licensed)</option><option value="import" ${S.data==='import'?'selected':''}>Imported for this assessment</option></select></div></div>
+  <h2 class="sl">Group figures, last two statements ${help('avg','how the figures are averaged')}</h2><p>Rupees crore and FTEs as reported; each year converted at its own euro rate, then averaged.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:22px"><table class="lci"><thead><tr><th></th>${S.yrs.map(y=>`<th>${y.fy}</th>`).join('')}<th>Average</th></tr></thead><tbody>
+   ${yrow('turn','Net turnover, ₹ crore',1)}${yrow('bs','Balance sheet total, ₹ crore',1)}
+   <tr><td>Full-time equivalents ${src('mod','Workforce forms')}</td>${S.yrs.map(y=>`<td>${N(y.fte)}</td>`).join('')}<td><b>${N(a.fte)}</b></td></tr>
+   ${yrow('fx','₹ per € on publication date',0.1)}
+   <tr><td>Publication date</td>${S.yrs.map((y,j)=>`<td><input class="inp sm mini-in" type="date" data-yr="${j}" data-k="pub" value="${y.pub}" aria-label="Publication date, ${y.fy}"></td>`).join('')}<td></td></tr>
+   <tr><td>Scope 1+2, location-based ${src('led')}</td><td colspan="2">${N(S1+S2L)} tCO2e · FY 2025-26</td><td></td></tr></tbody></table></div>
+  ${v2()?`<h3 class="adj-h">Category ${help('cat','the company category')}</h3>
+  <div class="adj words"><div><b>${c.c}</b><span>Category</span><small>${esc(c.why)}</small></div>
+   <div><b>${c.c==='A'?'Required':'Optional'}</b><span>Scope 3 near-term target</span><small>Scope 1 and 2 targets required for all</small></div>
+   <div><b>${c.c==='A'?'Required':'Recommended'}</b><span>Base-year assurance</span><small>Limited assurance minimum</small></div>
+   <div><b>${c.c==='A'?'Required':'Optional'}</b><span>Transition plan</span><small>${c.c==='A'?'Published within 15 months of validation':'May be adopted voluntarily'}</small></div></div>
+  <p class="meta-line">Try a high-income parent country: with ${N(S1+S2L)} tCO2e of scope 1+2 this company becomes Category A.</p>`
+  :`<div class="banner">${ic('info')}<div><b>Version 1 has no company categories.</b> Scope 3 targets are required when scope 3 is 40% or more of total emissions; here it is ${P(S3/TOT*100)}.</div></div>`}`;};
+BODY.n2=()=>{const s3rows=S3SRC.map(([n,name,v,meth])=>{const sh=v/S3,sgf=sh>=0.05;
+   return `<tr${sgf?' class="ovr"':''}><td>${n}</td><td>${esc(name)}${sgf?' <span class="tag t-dark ph">Significant</span>':''}</td><td style="text-align:right">${v?N(v):'–'}</td><td style="text-align:right">${v?P(sh*100):'–'}</td><td class="why">${esc(meth)}</td><td>${src('mod',s3src(n))}</td></tr>`;}).join('');
+  const tk=v=>v==='ok'?'<span class="tag t-ok ph">Pass</span>':v==='no'?'<span class="tag t-col ph">Fail</span>':v==='chk'?'<span class="tag t-part ph">Check</span>':'<span class="tag t-grey ph">n/a</span>';
+  const lo=c11(900,10),hi=c11(1500,15),ce=c11(C11.h,C11.life);
+  return `<div class="ind" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+   <div><b>${N(S1)}</b><span>Scope 1 · tCO2e ${src('led')}</span></div><div><b>${N(S2L)}</b><span>Scope 2 location-based · ambition basis ${src('led')}</span></div><div><b>${N(S2M)}</b><span>Scope 2 market-based · reported ${src('led')}</span></div><div><b>${N(S3)}</b><span>Scope 3 · tCO2e ${src('mod','Scope 3 module')}</span></div></div>
+  <div class="lblrow" style="margin-bottom:20px">Base year FY 2025-26 ${help('base','the base year')}<span style="font:400 .84rem var(--body);color:var(--sub);margin-left:8px">${S.data==='import'?'imported for this assessment':'from the TerraCAP carbon ledger'} · ${N(GRID_MWH)} MWh from the grid, ${N(ROOF_MWH)} MWh rooftop solar</span></div>
+  <h2 class="sl">Scope 1 sources ${src('led')}</h2>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:22px"><table class="lci sumtbl"><thead><tr><th>Source</th><th>tCO2e</th></tr></thead><tbody>${S1SRC.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${N(v)}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="sl">Electricity instruments ${help('inst','the instrument tests')} ${src('mod','Instrument register')}</h2><p>${N(CLAIM_MWH)} MWh claimed as low-carbon; ${N(ELIG_MWH)} MWh (${P(LCE0*100)} of use) passes SBTi's tests and can count toward a scope 2 target.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:10px"><table class="lci crit-t"><thead><tr><th>Instrument</th><th>MWh</th><th>Deliverability</th><th>Commissioned</th><th>Within 12 months</th><th>Counts</th><th>Evidence</th></tr></thead><tbody>
+   ${INST.map(i=>`<tr><td>${esc(i.n)}<span style="display:block;color:var(--muted);font-size:.78rem">${esc(i.gen)} · ${esc(i.reg)}</span></td><td>${N(i.mwh)}</td><td>${tk(i.del)}</td><td>${i.com} ${tk(i.age)}</td><td><span style="font-size:.8rem">${esc(i.per)}</span> ${tk(i.tm)}</td><td>${instOk(i)?'<span class="tag t-ok ph">Yes</span>':'<span class="tag t-col ph">No</span>'}</td><td>${att(i.id)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="meta-line" style="margin-bottom:22px">Hourly matching: ${N(USE_MWH)} MWh in one pool is above the 10 GWh line, so hourly matching must be calculated and reported (C32.1). Recognition for hourly matching is optional.</p>
+  <h2 class="sl">Scope 3 by category ${help('sig','scope 3 significance')}</h2><p>Categories at 5% or more of scope 3 are significant and must be in a scope 3 target. Here categories 1 and 11 together are ${P(sigShare()*100)}.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:16px"><table class="lci crit-t"><thead><tr><th>#</th><th>Category</th><th style="text-align:right">tCO2e</th><th style="text-align:right">Share</th><th>Method</th><th>Source</th></tr></thead><tbody>${s3rows}</tbody></table></div>
+  <h2 class="sl">Category 11 sensitivity ${help('c11','the category 11 assumptions')} ${src('mod','PCF tool')}</h2><p>Use of sold products is ${P(ce/S3*100)} of scope 3, so its assumptions move the total more than every operational action combined.</p>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:22px"><table class="lci sens"><thead><tr><th>Case</th><th>Hours a year</th><th>Life, years</th><th>Category 11, tCO2e</th><th>Total scope 3 change</th></tr></thead><tbody>
+   <tr><td>Low</td><td>900</td><td>10</td><td>${N(lo)}</td><td>${sg((lo-ce)/S3*100)}</td></tr>
+   <tr class="ovr"><td>Central (used)</td><td>${N(C11.h)}</td><td>${C11.life}</td><td>${N(ce)}</td><td>–</td></tr>
+   <tr><td>High</td><td>1,500</td><td>15</td><td>${N(hi)}</td><td>${sg((hi-ce)/S3*100)}</td></tr></tbody></table></div>
+  <h2 class="sl">Evidence and assurance</h2>
+  <div class="pform"><div class="fg"><label for="asrSel">Base-year assurance ${help('assur','base-year assurance')} ${src('mod','Audit & Assurance')}</label><select class="inp" data-set="assured" id="asrSel"><option value="none" ${S.assured==='none'?'selected':''}>Not started</option><option value="booked" ${S.assured==='booked'?'selected':''}>Assurer engaged, in progress</option><option value="done" ${S.assured==='done'?'selected':''}>Limited assurance statement on file</option></select></div>
+   <div class="fg"><label>Recalculation policy ${help('recalc','the recalculation policy')} ${src('evd','','policy')}</label><label class="chk2"><input type="checkbox" data-tog="policy" ${S.policy?'checked':''}> Adopted, 5% threshold</label><div style="margin-top:6px">${att('policy')}</div></div>
+   ${v2()&&catA()?`<div class="fg"><label>Emissions-intensive activities ${help('eia','emissions-intensive activities')} ${src('evd','','eia')}</label><label class="chk2"><input type="checkbox" data-tog="eia" ${S.eia?'checked':''}> Identified</label><div style="margin-top:6px">${att('eia')}</div></div>`:''}</div>`;};
+BODY.n3=()=>{const t=targets();
+  if(t.v1)return `${DISF()}<div class="bench"><div>
+   <article class="crit"><div class="chd"><span class="cid">S1+2</span><h3>Scope 1 and 2, combined</h3><span class="imp">At least 95% coverage</span><span class="cs">−${t.r}%<small> by ${TY()}</small></span></div><div class="tbody"><p>V1 near-term minimum: 4.2% a year, absolute, over five years. ${N(t.s12b)} to ${N(t.s12t)} tCO2e.</p></div></article>
+   <article class="crit"><div class="chd"><span class="cid">S3</span><h3>Scope 3</h3><span class="imp">At least 67% coverage</span><span class="cs">−12.5%<small> by ${TY()}</small></span></div><div class="tbody"><p>Required because scope 3 is ${P(S3/TOT*100)} of total emissions. Categories 1 and 11 cover ${P(sigShare()*100)}. V1 minimum: 2.5% a year.</p></div></article></div>
+   <aside class="side"><div class="eb">${ic('target')} Version 1 summary</div><div class="tot">−${t.r}%<small> scope 1+2</small></div><div class="formula"><div><span>Scope 1+2 base</span><b>${N(t.s12b)}</b></div><div><span>Scope 1+2 target</span><b>${N(t.s12t)}</b></div><div><span>Scope 3 covered</span><b>${P(sigShare()*100)}</b></div><div><span>Scope 3 reduction</span><b>−12.5%</b></div></div><small>Figures are tCO2e. Rates are the published V1 minimums.</small></aside></div>`;
+  const s3o=[['o1','1 · Overarching reduction'],['o2','2 · Supplier or customer alignment'],['o3','3 · Category-specific']];
+  const cov=sigShare(),cov12=(S1+S2L)/TOT;
+  const outIn=(k,lab)=>`<div class="fg"><label for="out-${k}">SBTi tool output, ${lab}</label><input class="inp" id="out-${k}" data-out="${k}" type="number" step="0.1" value="${S.out[k]}" placeholder="From the tool"></div>`;
+  return `${DISF()}
+  <section class="crit" style="margin-bottom:18px"><div class="chd"><span class="cid">${ic('target')}</span><h3>SBTi Target-Setting Tool run ${help('tool','the tool run')} ${src('ent','','tool')}</h3><span class="imp">${runOk()?'Recorded':'Not recorded'}</span><span class="cs"></span></div>
+   <div class="tbody"><div class="refbtns" style="display:flex;gap:10px;flex-wrap:wrap"><button class="mini" id="dlIn">${ic('file')} Export tool-ready input sheet (CSV)</button><button class="mini" id="demoRun">Fill a demo run (illustrative)</button></div>
+    <div class="row2"><div class="fg"><label for="runVer">Tool version</label><input class="inp" id="runVer" data-run="ver" value="${esc(S.run.ver)}" placeholder="e.g. as shown in the tool"></div>
+     <div class="fg"><label for="runDate">Run date</label><input class="inp" id="runDate" data-run="date" type="date" value="${esc(S.run.date)}"></div>
+     <div class="fg"><label for="runFile">Input file used</label><input class="inp" id="runFile" data-run="file" value="${esc(S.run.file)}" placeholder="File name"></div></div></div></section>
+  <div class="bench"><div>
+  <article class="crit"><div class="chd"><span class="cid">S1</span><h3>Scope 1 ${help('s1','scope 1 targets')}</h3><span class="imp">100% coverage · absolute</span><span class="cs">−${P(S.s1r)}<small> ${ttag('s1')}</small></span></div>
+   <div class="tbody"><div class="row2"><div class="fg"><label for="s1r">Reduction by ${TY()}, %</label><input class="inp" id="s1r" type="number" step="0.1" value="${S.s1r}"></div>${outIn('s1','%')}<div><div class="big">${N(t.s1t)}<small>tCO2e target</small></div><span style="font-size:.8rem;color:var(--sub)">from ${N(S1)} in FY 2025-26</span></div></div></div></article>
+  <article class="crit"><div class="chd"><span class="cid">S2</span><h3>Scope 2 ${help('s2','scope 2 targets')}</h3><span class="imp">100% coverage</span><span class="cs">${S.s2opt==='lce'?S.s2share+'%':'−'+P(S.s2r)}<small> ${ttag('s2')}</small></span></div>
+   <div class="tbody"><div class="opt" role="group" aria-label="Scope 2 option"><button data-s2="lce" aria-pressed="${S.s2opt==='lce'}">a · Low-carbon electricity share</button><button data-s2="abs" aria-pressed="${S.s2opt==='abs'}">b · Absolute reduction, location-based</button></div>
+    <div class="row2">${S.s2opt==='lce'?`<div class="fg"><label for="s2share">Low-carbon electricity by ${TY()}, %</label><input class="inp" id="s2share" type="number" step="1" value="${S.s2share}"></div>${outIn('s2','%')}<div><div class="big">${P(LCE0*100)}<small>counts today</small></div><span style="font-size:.8rem;color:var(--sub)">${P(LCEC*100)} claimed; I-RECs fail the tests</span></div>`
+     :`<div class="fg"><label for="s2r">Reduction by ${TY()}, %</label><input class="inp" id="s2r" type="number" step="0.1" value="${S.s2r}"></div>${outIn('s2','%')}<div><div class="big">${N(t.s2t)}<small>tCO2e location-based</small></div><span style="font-size:.8rem;color:var(--sub)">from ${N(S2L)}</span></div>`}</div></div></article>
+  <article class="crit ${s3set()?'':'na'}" style="${s3set()?'':'opacity:1'}"><div class="chd"><span class="cid">S3</span><h3>Scope 3 ${help('s3','scope 3 options')}</h3><span class="imp">${catA()?'Required, Category A':'Optional, Category B'}</span><span class="cs">${s3set()?P(cov*100):'–'}<small>${s3set()?' of scope 3 covered '+ttag('s3'):''}</small></span></div>
+   <div class="tbody">${catA()?'':`<div class="warnbox" style="margin:0">${ic('info')}<div><b>Scope 1 and 2 targets alone cover ${P(cov12*100)} of total emissions.</b> Allowed for Category B, but lenders, EU distributors and EcoVadis assessors will expect a scope 3 target from a pump maker.</div></div>
+    <label class="chk2"><input type="checkbox" id="s3on" ${S.s3on?'checked':''}> Set a scope 3 target</label>`}
+   ${s3set()?`<div class="opt" role="group" aria-label="Scope 3 option">${s3o.map(([k,n])=>`<button data-s3="${k}" aria-pressed="${S.s3opt===k}">${n}</button>`).join('')}</div>
+    ${S.s3opt==='o1'?`<div class="row2"><div class="fg"><label for="s3r">Overarching reduction by ${TY()}, %</label><input class="inp" id="s3r" type="number" step="0.1" value="${S.s3r}"></div>${outIn('s3','%')}<div><div class="big">${N(S3*(1-S.s3r/100))}<small>tCO2e</small></div></div></div>`
+    :S.s3opt==='o2'?`<div class="row2"><div class="fg"><label for="s3align">Share of category 1 and 11 emissions with aligned suppliers and customers, %</label><input class="inp" id="s3align" type="number" step="1" value="${S.s3align}"></div>${outIn('s3','%')}</div>`
+    :`<div class="row2"><div class="fg"><label for="s3int">Category 11: cut in lifetime electricity per pump sold, %</label><input class="inp" id="s3int" type="number" step="1" value="${S.s3int}"></div>${outIn('s3','%')}<div class="fg"><label>Category 1</label><div class="inp" style="background:#eef1ec">Castings and steel: supplier alignment</div></div></div>
+     <p class="meta-line" style="margin:0">Metric to confirm in the SBTi tool. Progress counts product efficiency (IE4 and IE5 motors, variable-speed drives) separately from grid decarbonisation, which the company does not control.</p>`}`:''}</div></article>
+  <article class="crit ${S.nz?'':'na'}"><div class="chd"><span class="cid">NZ</span><h3>Net-zero target ${help('nz','net-zero targets')}</h3><span class="imp">Optional for all</span><span class="cs">${S.nz?S.nzy:'–'}</span></div>
+   <div class="tbody"><label class="chk2"><input type="checkbox" id="nzChk" ${S.nz?'checked':''}> Set a net-zero target</label>${S.nz?`<div class="row2"><div class="fg"><label for="nzy">Net-zero year</label><select class="inp" id="nzy">${[2040,2045,2050].map(y=>`<option ${y==S.nzy?'selected':''}>${y}</option>`).join('')}</select></div>
+     <div><div class="big">${N(S3*0.1)}<small>tCO2e</small></div><span style="font-size:.8rem;color:var(--sub)">Scope 3 residual, about 10% of base year</span></div></div>
+     <ul style="margin:0;padding-left:18px;font-size:.86rem;color:var(--sub)"><li>Long-term targets for scopes 1, 2 and 3 to residual levels by ${S.nzy}</li><li>Neutralisation of residual emissions with removals, tracked in the carbon credits module</li><li>Near-term targets renewed every five years on the way</li></ul>`:''}</div></article></div>
+  <aside class="side"><div class="eb">${ic('target')} Target summary · ${TY()}</div><div class="tot">−${P(S.s1r)}<small> scope 1</small></div>
+   <div class="formula"><div><span>Scope 1: ${N(S1)} →</span><b>${N(t.s1t)}</b></div><div><span>Scope 2: ${S.s2opt==='lce'?'low-carbon share':'location-based'}</span><b>${S.s2opt==='lce'?P(LCE0*100)+' → '+S.s2share+'%':N(S2L)+' → '+N(t.s2t)}</b></div><div><span>Scope 3 coverage</span><b>${s3set()?P(cov*100):'not set'}</b></div><div><span>Share of total emissions targeted</span><b>${P(((S1+S2L)+(s3set()?S3*cov:0))/TOT*100)}</b></div><div><span>Category</span><b>${category().c}</b></div></div>
+   <small>${runOk()?'Tool run recorded. Each target shows whether it matches the recorded output.':'No tool run recorded: all ambition values are placeholders.'}</small></aside></div>`;};
+BODY.n4=()=>{const ch=checks(),f=S.flt||'all';const cnt=k=>ch.filter(c=>k==='all'||(k==='gap'?c.ok===false:k==='ok'?c.ok===true:c.ok===null)).length;
+  const list=ch.filter(c=>f==='all'||(f==='gap'?c.ok===false:f==='ok'?c.ok===true:c.ok===null));
+  return `${DISF()}<div class="ftabs" role="group" aria-label="Filter requirements">${[['all','All'],['gap','Action needed'],['ok','Ready'],['opt','Optional']].map(([k,n])=>`<button aria-pressed="${f===k}" data-flt="${k}">${n}<small>${cnt(k)}</small></button>`).join('')}
+   <button class="line-act" id="copyPack" style="margin-left:auto">Copy submission summary</button></div>
+  <div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px"><table class="lci crit-t"><thead><tr><th>Requirement</th><th>Applies</th><th>Source</th><th>Status</th><th>Where it stands</th><th>Next step · module</th></tr></thead><tbody>
+  ${list.map(c=>{const[s,k]=stOf(c);return `<tr><td>${esc(c.n)}<span style="display:block;color:var(--muted);font-size:.78rem">${esc(c.crit)}</span></td><td class="why">${esc(c.applies)}</td><td>${c.src?src(...c.src):''}</td><td><span class="tag ${k}">${s}</span></td><td class="why">${esc(c.doing)}</td><td class="why">${c.ok===false&&c.act?`<b style="color:var(--ink)">${esc(c.act)}</b><br>`:''}${esc(c.mod)}${c.ctl?'<div style="margin-top:6px">'+ctlHtml(c.ctl)+'</div>':''}</td></tr>`;}).join('')}</tbody></table></div>
+  <p class="meta-line" style="margin-top:10px">Criterion numbers refer to the SBTi Corporate Net-Zero Standard V2.0. Submission goes through SBTi's own process; this list prepares it.</p>`;};
+BODY.n5=()=>{const t=targets(),rc=recalc(),A=catA();
+  const s1b=S1,s1t=t.v1?S1*0.79:t.s1t,tick=EVENTS.filter(e=>S.ev[e.id]);
+  const acqS1=tick.reduce((a,e)=>a+(e.why.startsWith('Structural')?e.s1*e.part:0),0);
+  const act=ACT.s1+acqS1,lfl=ACT.s1+tick.reduce((a,e)=>a+e.s1,0);
+  const rb=S1+rc.d.s1,rt=rb*(s1t/s1b),p1=s1b-(s1b-s1t)/5,rp1=rb-(rb-rt)/5,on=act<=p1,showR=rc.trig&&rc.d.s1!==0,ron=lfl<=rp1;
+  const lce1=ACT.lceMwh/(ACT.gridMwh+ROOF_MWH),lcep=LCE0+(S.s2share/100-LCE0)/5;
+  const W=640,Hh=230,yrs=5,x=k=>50+k*(W-80)/yrs,lo=Math.min(s1t,rt)*0.9,hiV=Math.max(s1b,rb)*1.08,y=v=>16+(1-(v-lo)/(hiV-lo))*(Hh-50);
+  const svg=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Scope 1 target path and actual"><path d="M50 ${Hh-30}H${W-20}" stroke="#cbd3cd"/>
+   ${[0,1,2,3,4,5].map(k=>`<text x="${x(k)}" y="${Hh-10}" font-size="11" fill="#5c6967" text-anchor="middle">${FYL(BASEY+k)}</text>`).join('')}
+   <path d="M${x(0)} ${y(s1b)}L${x(5)} ${y(s1t)}" stroke="#214a40" stroke-width="2.5" stroke-dasharray="8 6"/>
+   ${showR?`<path d="M${x(0)} ${y(rb)}L${x(5)} ${y(rt)}" stroke="#255f8f" stroke-width="2.5" stroke-dasharray="3 5"/><text x="${x(5)}" y="${y(rt)-8}" font-size="12" fill="#255f8f" text-anchor="end">recalculated path ${N(rt)}</text>`:''}
+   <path d="M${x(0)} ${y(s1b)}L${x(1)} ${y(act)}" stroke="${on?'#2c6a33':'#ad3a2a'}" stroke-width="4"/>${showR?`<circle cx="${x(1)}" cy="${y(lfl)}" r="6" fill="#c2d9e6" stroke="#255f8f"/><text x="${x(1)+10}" y="${y(lfl)+4}" font-size="12" fill="#255f8f">${N(lfl)} like-for-like</text>`:''}
+   <circle cx="${x(0)}" cy="${y(s1b)}" r="5" fill="#ecd4af" stroke="#182321"/><circle cx="${x(1)}" cy="${y(act)}" r="6" fill="#def879" stroke="#182321"/><circle cx="${x(5)}" cy="${y(s1t)}" r="5" fill="#fff" stroke="#182321"/>
+   <text x="${x(0)+8}" y="${y(s1b)-8}" font-size="12" fill="#17211f">${N(s1b)}</text><text x="${x(1)+10}" y="${y(act)+4}" font-size="12" font-weight="600" fill="#17211f">${N(act)} actual</text><text x="${x(5)}" y="${y(s1t)+22}" font-size="12" fill="#17211f" text-anchor="end">${N(s1t)} target</text></svg>`;
+  return `<div class="ind" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><b>${N(act)}</b><span>Scope 1, ${FYL(BASEY+1)} to date, annualised${acqS1?', incl. acquisitions':''} ${src('led')}</span></div>
+   <div><b style="color:${on?'#2c6a33':'#ad3a2a'}">${on?'On track':'Behind'}</b><span>Reported: ${sg((act-p1)/p1*100)} against the original path (${N(p1)})</span></div>
+   ${showR?`<div><b style="color:${ron?'#2c6a33':'#ad3a2a'}">${ron?'On track':'Behind'}</b><span>Like-for-like ${N(lfl)}: ${sg((lfl-rp1)/rp1*100)} against the recalculated path (${N(rp1)})</span></div>`:`<div><b>–</b><span>Like-for-like appears after a recalculation</span></div>`}
+   ${!t.v1&&S.s2opt==='lce'?`<div><b style="color:${lce1>=lcep?'#2c6a33':'#ad3a2a'}">${P(lce1*100)}</b><span>Low-carbon electricity vs path ${P(lcep*100)}${lce1>=lcep?'':' · behind'}</span></div>`:`<div><b>${N(ACT.gridMwh*GRID)}</b><span>Scope 2 location-based, ${FYL(BASEY+1)}</span></div>`}</div>
+  <div class="chart">${svg}</div>
+  <p class="meta-line">Scope 1 shown. Reduction claims use the physical inventory (C37.10); market instruments are reported separately. Progress is reported every year (C36) and assessed at the end of the cycle${A?', with third-party assurance for Category A (C37.7)':''}.</p>
+  <h2 class="sl">Changes since the base year ${help('recalc','base-year recalculation')} ${src('ent','','ev')}</h2><p>Tick what has happened. TerraCAP adds up the change in each scope, flags a recalculation at 5% or more, and re-screens scope 3 categories.</p>
+  <div class="evs">${EVENTS.map(e=>`<label class="ev"><input type="checkbox" data-ev="${e.id}" ${S.ev[e.id]?'checked':''} style="width:20px;height:20px;margin-top:2px;accent-color:var(--pine)"><div><b>${esc(e.t)}</b><span class="ds">${esc(e.why)} · scope 1 ${e.s1>=0?'+':''}${N(e.s1)}, scope 2 ${e.s2>=0?'+':''}${N(e.s2)}, scope 3 ${Object.entries(e.s3).map(([k,v])=>`cat ${k} ${v>=0?'+':''}${N(v)}`).join(', ')||'0'} tCO2e</span></div></label>`).join('')}</div>
+  <div class="ind" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['s1','Scope 1'],['s2','Scope 2 location-based'],['s3','Scope 3']].map(([k,n])=>{const r=rc.r[k]*100,h=Math.abs(r)>=5;return `<div><b style="color:${h?'#ad3a2a':'inherit'}">${sg(r)}</b><span>${n} cumulative change</span><i><em style="width:${Math.min(100,Math.abs(r)/5*100)}%;background:${h?'#ad3a2a':'var(--s0)'}"></em></i></div>`;}).join('')}</div>
+  ${rc.trig?`<div class="warnbox">${ic('info')}<div><b>Recalculation needed.</b> ${rc.hit.map(k=>({s1:'Scope 1',s2:'Scope 2',s3:'Scope 3'})[k]).join(' and ')} changed by 5% or more. Recalculate the FY 2025-26 base year, check every target still conforms and revise any that do not (C20).${A?' The recalculated inventory needs limited assurance (C8.6); the submission check has reopened that item.':' Assurance of the recalculated inventory is recommended.'}</div></div>`
+   :`<p class="meta-line">${Object.values(S.ev).some(Boolean)?'Below the 5% threshold in every scope: record the changes, no recalculation needed yet.':'No changes recorded.'}</p>`}
+  ${Object.values(S.ev).some(Boolean)?`<div class="${rc.newly.length||rc.ceased.length?'warnbox':'banner'}" style="margin-top:10px">${ic('layers')}<div><b>Scope 3 re-screen (C8.3).</b> ${rc.newly.length?`Category ${rc.newly.join(', ')} now meets the 5% threshold and must be added to the scope 3 target.`:''}${rc.ceased.length?` Category ${rc.ceased.join(', ')} no longer meets it.`:''}${!rc.newly.length&&!rc.ceased.length?'No category crosses the 5% line; target coverage is unchanged.':''}</div></div>`:''}`;};
+
+/* ---------- export and copy ---------- */
+let DLNS;try{window.claude?.use?.('downloads').then(n=>{DLNS=n;}).catch(()=>{});}catch(e){}
+function dlCsv(name,rows){const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  if(DLNS){DLNS.save({filename:name,data:'\ufeff'+csv}).then(()=>toast('Saved '+name)).catch(()=>toast('Download cancelled'));return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading '+name);}
+const inName=()=>esc(S.entity).replace(/[^A-Za-z0-9]+/g,'_').replace(/_+$/,'')+'_SBTi_input_FY2025-26.csv';
+function inputRows(){const c=category(),a=avgs();const r=[['Field','Value','Unit','Source']];
+  r.push(['Company',S.entity,'','TerraCAP'],['Company category',c.c,'',c.why],['Net turnover, two-year average',a.turn.toFixed(1),'EUR million','Financial statements'],['FTE, two-year average',a.fte,'FTE','Financial statements'],['Base year','FY 2025-26','','Carbon ledger'],['Target year',TY(),'','Planned submission '+S.sub]);
+  S1SRC.forEach(([n,v])=>r.push(['Scope 1: '+n,v,'tCO2e','Carbon ledger']));
+  r.push(['Scope 1 total',S1,'tCO2e','Carbon ledger'],['Scope 2 location-based',Math.round(S2L),'tCO2e','Carbon ledger'],['Scope 2 market-based (reported)',Math.round(S2M),'tCO2e','Carbon ledger'],['Electricity consumed',USE_MWH,'MWh','Carbon ledger'],['Low-carbon electricity passing SBTi tests',ELIG_MWH,'MWh','Instrument register']);
+  S3SRC.forEach(([n,name,v])=>r.push([`Scope 3 category ${n}: ${name}`,v,'tCO2e','Scope 3 · PCF']));
+  r.push(['Scope 3 total',S3,'tCO2e','Scope 3']);return r;}
+function packText(){const c=category(),t=targets();const L=[`SBTi submission summary: ${S.entity}`,`Standard: ${v2()?'Corporate Net-Zero Standard V2.0':'Version 1'}${v2()?` · Category ${c.c} (${c.why})`:''}`,`Emissions data: ${S.data==='import'?'imported for this assessment':'TerraCAP carbon ledger'}`,`Base year FY 2025-26: scope 1 ${N(S1)}, scope 2 ${N(S2L)} location-based (${N(S2M)} market-based, reported), scope 3 ${N(S3)} tCO2e`,`Significant scope 3 categories: ${sig().map(x=>x[0]+' '+x[1]+' ('+P(x[2]/S3*100)+')').join('; ')}`];
+  if(t.v1)L.push(`Targets: scope 1+2 −21% by ${TY()}; scope 3 −12.5% covering ${P(sigShare()*100)}`);
+  else{L.push(`Tool run: ${runOk()?`${S.run.ver}, ${S.run.date}, ${S.run.file}`:'not recorded'}`);L.push(`Targets by ${TY()}: scope 1 −${P(S.s1r)} [${TST[tstat('s1')][0]}]; scope 2 ${S.s2opt==='lce'?S.s2share+'% low-carbon electricity':'−'+P(S.s2r)+' location-based'} [${TST[tstat('s2')][0]}]; scope 3 ${s3set()?'option '+S.s3opt.slice(1)+' ['+TST[tstat('s3')][0]+']':'not set'}`);}
+  L.push('Requirements:');checks().forEach(x=>L.push(`- ${x.n} (${x.crit}): ${stOf(x)[0]}. ${x.doing}`));L.push('Prepared with TerraCAP. Not an SBTi validation.');return L.join('\n');}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;render();window.scrollTo(0,0);return;}
+  if(e.target.closest('[data-guide]')){$('guide').showModal();return;}
+  if(e.target.closest('[data-close]')){$('guide').close();return;}
+  const s2=e.target.closest('[data-s2]');if(s2){S.s2opt=s2.dataset.s2;render();return;}
+  const s3=e.target.closest('[data-s3]');if(s3){S.s3opt=s3.dataset.s3;render();return;}
+  const fl=e.target.closest('[data-flt]');if(fl){S.flt=fl.dataset.flt;render();return;}
+  const at=e.target.closest('[data-att]');if(at){const k=at.dataset.att;if(S.evd[k]){delete S.evd[k];toast('Removed '+EVK[k][0].toLowerCase());}else{S.evd[k]=EVK[k][1];toast('Attached '+EVK[k][1]+' to the evidence folder');}render();return;}
+  if(e.target.closest('#dlIn')){dlCsv(inName(),inputRows());return;}
+  if(e.target.closest('#demoRun')){const d=new Date();S.run={ver:'Demo run (illustrative)',date:d.toISOString().slice(0,10),file:inName()};S.out={s1:String(S.s1r),s2:String(entered('s2')),s3:s3set()?String(entered('s3')):''};render();toast('Demo run filled: not real SBTi output');return;}
+  if(e.target.closest('#copyPack')){const t=packText();(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Submission summary copied')).catch(()=>toast('Copy not available in this view'));return;}
+});
+const NUM={s1r:'s1r',s2share:'s2share',s2r:'s2r',s3r:'s3r',s3align:'s3align',s3int:'s3int'};
+const MK=el=>el.dataset.yr!==undefined?'fin':el.dataset.run||el.dataset.out?'tool':el.dataset.ev?'ev':({incSel:'inc',verSel:'ver',subDate:'sub',s1r:'tgt',s2share:'tgt',s2r:'tgt',s3r:'tgt',s3align:'tgt',s3int:'tgt',nzy:'tgt'})[el.id];
+document.addEventListener('change',e=>{const el=e.target;{const k=MK(el);if(k)S.meta[k]={by:mode()==='consultant'?'Consultant':'Company team',at:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})};}
+  if(NUM[el.id]){const v=parseFloat(el.value);if(!isNaN(v)&&v>=0){S[NUM[el.id]]=v;render();}return;}
+  if(el.dataset.yr!==undefined){const y=S.yrs[+el.dataset.yr],k=el.dataset.k;if(k==='pub')y.pub=el.value;else{const v=parseFloat(el.value);if(!isNaN(v)&&v>0)y[k]=v;}render();return;}
+  if(el.dataset.out){S.out[el.dataset.out]=el.value.trim();render();return;}
+  if(el.dataset.run){S.run[el.dataset.run]=el.value.trim();render();return;}
+  if(el.dataset.tog){S[el.dataset.tog]=el.checked;render();return;}
+  if(el.dataset.set){S[el.dataset.set]=el.value;render();return;}
+  if(el.id==='viewAs'){S.mode=el.value;render();return;}
+  if(el.id==='entity'){S.entity=el.value||S.entity;render();return;}
+  if(el.id==='subDate'){if(el.value)S.sub=el.value;render();return;}
+  if(el.id==='incSel'){S.income=el.value;render();toast('Category '+category().c);return;}
+  if(el.id==='verSel'){S.ver=el.value;render();toast(v2()?'Using CNZS V2.0':'Using Version 1');return;}
+  if(el.id==='s3on'){S.s3on=el.checked;render();return;}
+  if(el.id==='nzChk'){S.nz=el.checked;render();return;}
+  if(el.id==='nzy'){S.nzy=+el.value;render();return;}
+  if(el.dataset.ev){S.ev[el.dataset.ev]=el.checked;render();return;}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.help')||!d.open)return;
+  document.querySelectorAll('details.help[open]').forEach(x=>{if(x!==d)x.open=false;});
+  const b=d.querySelector('.help-b');b.style.left='-12px';const r=b.getBoundingClientRect(),over=r.right-(innerWidth-16);if(over>0)b.style.left=(-12-over)+'px';},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('details.help'))document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>

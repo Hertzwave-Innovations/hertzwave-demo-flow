@@ -1,1578 +1,549 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HWCAP - Targets & Goals Tracking</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --hz-primary: #4A7C59;
-            --hz-primary-700: #355b3f;
-            --hz-primary-50: #E9F1EC;
-            --hz-mint: #A8E6A3;
-            --hz-dark: #2F4F3F;
-            --ink: #22302A;
-            --subtle: #5B6E64;
-            --bg: #F6F7F4;
-            --card: #FFFFFF;
-            --stroke: #E5E9E6;
-            --success: #48BB78;
-            --warning: #F6AD55;
-            --danger: #E53E3E;
-            --info: #4299E1;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            line-height: 1.6;
-        }
-
-        /* Header */
-        .header {
-            background: var(--hz-primary);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            font-size: 1.25rem;
-            letter-spacing: 0.5px;
-        }
-
-        .logo-icon {
-            width: 28px;
-            height: 28px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .nav-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: rgba(255,255,255,0.8);
-            font-size: 0.875rem;
-        }
-
-        .nav-breadcrumb a {
-            color: rgba(255,255,255,0.8);
-            text-decoration: none;
-        }
-
-        .nav-breadcrumb a:hover {
-            color: white;
-        }
-
-        /* Main Container */
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .page-header {
-            margin-bottom: 2rem;
-        }
-
-        .page-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .page-subtitle {
-            color: var(--subtle);
-            font-size: 1rem;
-        }
-
-        /* Tooltips */
-        .tooltip {
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-        }
-
-        .info-icon {
-            width: 22px;
-            height: 22px;
-            background: #D4A017;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            cursor: help;
-            font-weight: 700;
-            font-family: Georgia, serif;
-            font-style: italic;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-            line-height: 22px;
-        }
-
-        .info-icon:hover {
-            background: #C59213;
-            transform: scale(1.15);
-            box-shadow: 0 3px 8px rgba(212, 160, 23, 0.4);
-        }
-
-        .info-icon span:first-child {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-        }
-
-        .tooltip .tooltiptext {
-            visibility: hidden;
-            width: 280px;
-            background-color: #2D3748;
-            color: #fff;
-            text-align: left;
-            border-radius: 10px;
-            padding: 1.25rem;
-            position: absolute;
-            z-index: 1000;
-            top: 0;
-            right: 35px;
-            font-size: 0.875rem;
-            line-height: 1.6;
-            opacity: 0;
-            transition: opacity 0.3s;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-            pointer-events: none;
-        }
-
-        .tooltip .tooltiptext::after {
-            content: "";
-            position: absolute;
-            top: 12px;
-            left: 100%;
-            border-width: 8px;
-            border-style: solid;
-            border-color: transparent transparent transparent #2D3748;
-        }
-
-        .tooltip:hover .tooltiptext {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        .tooltip .tooltiptext strong {
-            color: #D4A017;
-            display: block;
-            margin-bottom: 0.5rem;
-        }
-
-        /* Action Bar */
-        .action-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary {
-            background: var(--hz-primary);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
-        }
-
-        .btn-primary:hover {
-            background: var(--hz-primary-700);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(74, 124, 89, 0.3);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--hz-primary);
-            border: 2px solid var(--hz-primary);
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
-        }
-
-        .btn-secondary:hover {
-            background: var(--hz-primary-50);
-        }
-
-        /* Summary Cards */
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .summary-card {
-            background: white;
-            border: 1px solid var(--stroke);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .summary-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--hz-primary-50);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            margin: 0 auto 1rem;
-        }
-
-        .summary-value {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .summary-value.on-track {
-            color: var(--success);
-        }
-
-        .summary-value.at-risk {
-            color: var(--warning);
-        }
-
-        .summary-value.off-track {
-            color: var(--danger);
-        }
-
-        .summary-label {
-            font-size: 0.875rem;
-            color: var(--subtle);
-            font-weight: 600;
-        }
-
-        /* Goals Grid */
-        .goals-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .goal-card {
-            background: white;
-            border: 1px solid var(--stroke);
-            border-radius: 16px;
-            padding: 2rem;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .goal-card:hover {
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-            border-color: var(--hz-primary);
-        }
-
-        .goal-number {
-            position: absolute;
-            top: 1.5rem;
-            left: 1.5rem;
-            width: 48px;
-            height: 48px;
-            background: var(--hz-primary-50);
-            color: var(--hz-primary);
-            font-weight: 700;
-            font-size: 1.5rem;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .goal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-            padding-left: 64px;
-        }
-
-        .goal-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 0.75rem;
-        }
-
-        .goal-description {
-            color: var(--ink);
-            line-height: 1.6;
-            margin-bottom: 1rem;
-        }
-
-        .goal-context {
-            background: var(--hz-primary-50);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-            border-left: 3px solid var(--hz-primary);
-        }
-
-        .context-title {
-            font-weight: 700;
-            color: var(--hz-primary);
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .context-text {
-            font-size: 0.875rem;
-            color: var(--ink);
-            line-height: 1.5;
-        }
-
-        .goal-status {
-            padding: 0.5rem 1.5rem;
-            border-radius: 20px;
-            font-weight: 700;
-            font-size: 0.875rem;
-            white-space: nowrap;
-        }
-
-        .goal-status.on-track {
-            background: #D4EDDA;
-            color: #155724;
-        }
-
-        .goal-status.at-risk {
-            background: #FFF3CD;
-            color: #856404;
-        }
-
-        .goal-status.off-track {
-            background: #F8D7DA;
-            color: #721C24;
-        }
-
-        /* Metrics */
-        .goal-metrics {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-            padding-left: 64px;
-        }
-
-        .metric {
-            background: var(--bg);
-            padding: 1rem;
-            border-radius: 8px;
-            text-align: center;
-            position: relative;
-        }
-
-        .metric-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .metric-label {
-            font-size: 0.8rem;
-            color: var(--subtle);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Timeline */
-        .timeline-section {
-            padding-left: 64px;
-            margin-bottom: 1.5rem;
-        }
-
-        .timeline-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .timeline-label {
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .timeline-percentage {
-            font-weight: 700;
-            color: var(--hz-primary);
-        }
-
-        .timeline-container {
-            position: relative;
-        }
-
-        .timeline-bar {
-            height: 16px;
-            background: var(--stroke);
-            border-radius: 8px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .timeline-progress {
-            height: 100%;
-            border-radius: 8px;
-            transition: width 0.5s ease;
-            position: relative;
-        }
-
-        .timeline-progress.on-track {
-            background: linear-gradient(90deg, var(--success), #68D391);
-        }
-
-        .timeline-progress.at-risk {
-            background: linear-gradient(90deg, var(--warning), #FBD38D);
-        }
-
-        .timeline-progress.off-track {
-            background: linear-gradient(90deg, var(--danger), #F56565);
-        }
-
-        .timeline-markers {
-            display: flex;
-            justify-content: space-between;
-            position: relative;
-            margin-top: 0.5rem;
-        }
-
-        .timeline-marker {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.25rem;
-            position: relative;
-        }
-
-        .marker-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--subtle);
-            border-radius: 50%;
-            position: absolute;
-            top: -26px;
-        }
-
-        .marker-dot.current {
-            width: 16px;
-            height: 16px;
-            background: var(--hz-primary);
-            border: 3px solid white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-            top: -30px;
-        }
-
-        .marker-dot.target {
-            width: 12px;
-            height: 12px;
-            background: var(--info);
-            border: 2px solid white;
-            top: -28px;
-        }
-
-        .marker-year {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .marker-label {
-            font-size: 0.75rem;
-            color: var(--subtle);
-        }
-
-        .current-position {
-            position: absolute;
-            top: -35px;
-            transform: translateX(-50%);
-            background: var(--hz-primary);
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-
-        .current-position::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 4px solid transparent;
-            border-right: 4px solid transparent;
-            border-top: 4px solid var(--hz-primary);
-        }
-
-        .goal-actions {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            padding-left: 64px;
-        }
-
-        .btn-small {
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-            font-family: 'Outfit', sans-serif;
-            border: 2px solid var(--hz-primary);
-            background: white;
-            color: var(--hz-primary);
-        }
-
-        .btn-small:hover {
-            background: var(--hz-primary-50);
-            transform: translateY(-1px);
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            align-items: center;
-            justify-content: center;
-            overflow-y: auto;
-            padding: 2rem 0;
-        }
-
-        .modal.show {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            max-width: 600px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-            margin: auto;
-        }
-
-        .modal-header {
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--hz-primary);
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        .form-input,
-        .form-textarea,
-        .form-select {
-            width: 100%;
-            padding: 0.75rem;
-            border: 2px solid var(--stroke);
-            border-radius: 8px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
-            transition: all 0.2s;
-        }
-
-        .form-input:focus,
-        .form-textarea:focus,
-        .form-select:focus {
-            outline: none;
-            border-color: var(--hz-primary);
-            box-shadow: 0 0 0 3px var(--hz-primary-50);
-        }
-
-        .form-textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-            margin-top: 2rem;
-        }
-
-        .checkbox-group {
-            background: var(--bg);
-            padding: 1rem;
-            border-radius: 8px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.5rem;
-            cursor: pointer;
-        }
-
-        .checkbox-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            cursor: pointer;
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 1rem;
-            }
-
-            .goal-header,
-            .goal-metrics,
-            .timeline-section,
-            .goal-actions {
-                padding-left: 0;
-            }
-
-            .goal-number {
-                position: static;
-                margin-bottom: 1rem;
-            }
-
-            .tooltip .tooltiptext {
-                width: 200px;
-                right: 30px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182321">
+<title>Goals &amp; targets | TerraCAP</title>
+<meta name="claude:search" content="TerraCAP Goals and targets tracker demo, styled like the TerraCAP SBTi, EcoVadis and PCF tools. One list of sustainability goals: science-based targets pulled read-only from the SBTi tool, plus company goals for renewable electricity, supplier engagement, water and waste. Status is computed against a straight-line path from baseline to target, with initiatives, linked frameworks such as BRSR Core, CDP, EcoVadis and GreenCo, add goal, update latest value, CSV export and a copyable progress summary. Sample Indian pump manufacturer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--display:"Space Grotesk","DM Sans",sans-serif;--body:"DM Sans",Arial,sans-serif;--ink:#17211f;--sub:#465453;--muted:#5c6967;--night:#182321;--acid:#def879;--sky:#c2d9e6;--sand:#ecd4af;--ice:#cde6db;--pine:#214a40;--line:#d6ddd7;--paper:#f7f8f3;--alt:#eff2ec;--s0:#204d48;--s1:#90bbab;--s2:#d99d51;--track:#e3e8df}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #3d6b4f;outline-offset:2px}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:550}
+p{margin:0}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.scroll{overflow-x:auto}
+</style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">
-            <div class="logo-icon">🌱</div>
-            HWCAP
-        </div>
-        <div class="nav-breadcrumb">
-            <a href="#">Dashboard</a> → <span>Goals Tracking</span>
-        </div>
-    </div>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 6h16l2 9v4H2v-4z"/><path d="M2 15h6l2 3h4l2-3h6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.5a7.5 7.5 0 0 1 6.5 6.5H15z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h6l2 2h9v3M3 9h19l-3 11H3z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-plant" viewBox="0 0 24 24"><path d="M3 21V10l6 3V8l6 3 1-8h3l2 18zM6 17h2m3 0h2m3 0h2"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8m-8 3h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M6 8v7q0 3 3 3h6m-2-13h4q2 0 2 2v5"/></symbol>
+<symbol id="i-bldg" viewBox="0 0 24 24"><path d="M5 21V4h11v17M3 21h18m-5-10h4v10M8 7h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="m8 6 2-3h4l4 7m-1-4 1 4 4-1M19 13l2 4-2 3h-8m3 2-3-2 3-3M7 19H4l-2-4 4-7m-4 2 4-2 1 4"/></symbol>
+<symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
 
-    <div class="container">
-        <div class="page-header">
-            <h1 class="page-title">Sustainability Goals & Targets</h1>
-            <p class="page-subtitle">Track progress toward your environmental and ESG commitments</p>
-        </div>
+<style>
+.gh{background:var(--night);color:#fff;position:sticky;top:0;z-index:30}
+.gh-in{max-width:1750px;height:66px;margin:0 auto;display:flex;align-items:center;padding:0 clamp(18px,3.7vw,70px);gap:25px}
+.wordmark{display:inline-flex;align-items:center;gap:8px;font:650 1.65rem/1 var(--display);letter-spacing:-.065em}
+.mark{width:33px;height:33px;color:var(--acid)}
+.gh-div{height:22px;width:1px;background:#53605a}
+.gnav{display:flex;align-self:stretch;gap:22px}
+.gnav button{position:relative;color:#d3dbd4;font-size:.91rem;font-weight:550;white-space:nowrap}
+.gnav button:hover,.gnav .sel{color:#fff}
+.gnav .sel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acid)}
+.site-id{margin-left:auto;display:flex;gap:9px;align-items:center;font-weight:550;font-size:.83rem;white-space:nowrap}
+.stamp{font:550 .7rem/1 var(--display);border:1px solid #6b7b73;background:#36453e;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#eaf3df}
+@media(max-width:700px){.gh-in{height:56px;gap:14px;padding:0 15px}.wordmark{font-size:1.4rem}.mark{width:27px;height:27px}.gh-div,.site-id{display:none}.gnav{margin-left:auto;gap:14px}.gnav button{font-size:.8rem}.gnav .g-guide{display:none}}
+</style>
+<header class="gh"><div class="gh-in">
+  <button class="wordmark" data-go="overview" aria-label="TerraCAP overview"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path fill="currentColor" d="M2 11 22 2l16 7-20 9zM2 20l16 7 20-9v-6l-20 9-16-7zM2 29l16 7 20-9v-6l-20 9-16-7z"/></svg><span>TerraCAP</span></button>
+  <span class="gh-div"></span>
+  <nav class="gnav" aria-label="Main"><button id="gn-overview" data-go="overview">All goals</button><button id="gn-flow" data-go="sbti">Science-based targets</button><button class="g-guide" id="gn-guide" data-guide>How status works</button></nav>
+  <div class="site-id"><span class="stamp">SP</span><span>Sample Pumps &amp; Motors</span></div>
+</div></header>
 
-        <div class="action-bar">
-            <button class="btn-primary" onclick="showAddGoalModal()">➕ Add New Goal</button>
-            <div style="display: flex; gap: 1rem;">
-                <button class="btn-secondary" onclick="showExportReportModal()">📊 Export Report</button>
-                <button class="btn-secondary" onclick="showShareProgressModal()">📧 Share Progress</button>
-            </div>
-        </div>
+<style>
+main{max-width:1750px;margin:auto;padding:0 clamp(18px,3.7vw,70px) 20px}
+.ctx{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;font-size:.79rem;color:#50605b;flex-wrap:wrap}
+.ctx>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctx button{color:var(--muted);padding:3px 0}.ctx button:hover{text-decoration:underline}
+.ctx i{font-style:normal;color:#9aa7a1}.ctx b{font-weight:630}
+.ctx .fy{gap:6px}.ctx .fy .icon{width:14px;height:14px}
+.role{font-size:.72rem;font-weight:650;padding:2px 7px;border-radius:3px;background:#e3e9dc;color:#354c36}
+.sup{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font:650 .735rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.sup .kl{width:24px;height:2px;background:currentColor}.sup i{font-style:normal;opacity:.52}
+.landing,.chapter{display:grid;isolation:isolate;overflow:hidden}
+.landing{grid-template-columns:.96fr 1.23fr;background:var(--acid);min-height:330px}
+.lcopy,.ccopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.lcopy{padding:clamp(26px,3.25vw,60px)}
+.landing h1,.chapter h1{color:var(--ink);font-weight:550;letter-spacing:-.068em;line-height:.97}
+.landing h1{font-size:clamp(3rem,4.75vw,5.9rem);margin:19px 0 16px}
+.lcopy p,.ccopy p{line-height:1.48;color:#334338;font-size:clamp(.94rem,1.08vw,1.12rem);max-width:43ch}
+.acts{display:flex;align-items:center;gap:23px;margin-top:24px;flex-wrap:wrap}
+.solid{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--night);border:1px solid var(--night);border-radius:4px;padding:10px 16px;font-weight:650;font-size:.9rem;min-height:44px}
+.solid:hover{background:#31443c}.solid .icon{width:16px;height:16px}
+.quiet{padding:4px 0;border-bottom:1px solid #6b8148;font-size:.87rem;font-weight:650}
+.quiet:hover{border-color:var(--ink)}
+.art{position:relative;margin:0;min-height:220px;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art figcaption{position:absolute;bottom:12px;left:14px;color:#fff;background:#12251dde;border:1px solid #ffffff3d;padding:4px 8px;font-size:.735rem;font-weight:550}
+.chapter{grid-template-columns:1.15fr 1fr;min-height:223px}
+.ccopy{background:var(--cc);padding:clamp(25px,2.7vw,50px)}
+.chapter h1{font-size:clamp(2.7rem,4.25vw,5.4rem);margin:14px 0}
+.chapter .ccopy p{color:#334547;max-width:52ch}
+@media(max-width:920px){.landing{grid-template-columns:1.05fr 1fr}.landing h1{font-size:clamp(2.8rem,5.6vw,3.6rem)}.chapter{grid-template-columns:1.2fr 1fr}.chapter h1{font-size:2.8rem}}
+@media(max-width:600px){.landing,.chapter{display:flex;flex-direction:column}.lcopy{padding:23px 20px}.landing h1{font-size:clamp(2.6rem,10.7vw,3.6rem);margin:12px 0 9px}.art{min-height:180px}.ccopy{padding:20px}.chapter h1{font-size:2.25rem;margin:12px 0}}
+</style>
 
-        <!-- Summary Cards -->
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="tooltip">
-                    <div class="info-icon">
-                        <span>i</span>
-                    </div>
-                    <span class="tooltiptext">
-                        <strong>Total Goals:</strong> The complete number of sustainability goals and targets you've set across all environmental categories including emissions, energy, water, waste, and supply chain.
-                    </span>
-                </div>
-                <div class="summary-icon">🎯</div>
-                <div class="summary-value" id="total-goals">5</div>
-                <div class="summary-label">Total Goals</div>
-            </div>
+<style>
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0;border-bottom:1px solid #b9c3bb}
+.numbers button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:13px;align-content:center;justify-items:start;padding:0 clamp(12px,2.3vw,40px);text-align:left;border-left:1px solid #c9d0c7;min-height:56px}
+.numbers button:first-child{border:0;padding-left:4px}
+.numbers button:hover{color:#396549}
+.numbers .icon{width:20px;height:20px;grid-row:1/3;align-self:center;color:#53665a}
+.numbers strong{font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.numbers strong small{font-size:.5em;margin-left:2px;letter-spacing:-.02em;color:var(--muted)}
+.numbers button>span{font-size:.81rem;color:var(--sub);margin-top:4px}
+@media(max-width:600px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 0}.numbers button{padding:12px 9px;border-left:0}.numbers button:nth-child(n+3){border-top:1px solid var(--line)}.numbers .icon{display:none}.numbers strong{font-size:1.8rem}}
+.sec{padding:27px 0 23px}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:15px;flex-wrap:wrap}
+.shead h2{font:550 clamp(1.5rem,2.1vw,2.2rem)/1.13 var(--display);letter-spacing:-.055em}
+.shead p{color:var(--muted);margin-top:4px;font-size:.88rem;max-width:80ch}
+.line-act{padding:9px 12px;border:1px solid #aebbb0;border-radius:4px;font-size:.8rem;font-weight:650;min-height:38px}
+.line-act:hover{background:#e9eee4}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.5vw,28px)}
+@media(max-width:1000px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.themes{grid-template-columns:1fr}}
+.tcard{text-align:left;min-width:0}
+.timg{position:relative;height:clamp(120px,10vw,190px);overflow:hidden;background:var(--tc)}
+.timg svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .3s ease}
+.tcard:hover .timg svg{transform:scale(1.035)}
+.tcard:hover h3{text-decoration:underline;text-underline-offset:4px}
+.grain{position:absolute;bottom:10px;left:12px;color:#fff;background:#18241edb;border:1px solid #ffffff3d;padding:4px 7px;font:650 .65rem/1.3 var(--display);letter-spacing:.03em}
+.tdata{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;padding:13px 0 0}
+.tdata h3{font:600 clamp(1.12rem,1.4vw,1.45rem)/1.1 var(--display);letter-spacing:-.04em}
+.tdata .ts{font-size:.8rem;color:var(--sub);display:block;margin-top:4px}
+.tval{display:flex;align-items:baseline;gap:4px}
+.tval b{font:560 clamp(1.6rem,2.1vw,2.4rem)/1 var(--display);letter-spacing:-.07em}
+.tval small{font-size:.72rem;color:var(--muted)}
+.scale{height:6px;background:var(--track);grid-column:1/-1;margin-top:4px;display:flex}
+.scale i{display:block;height:100%}
+.q0{background:var(--s0)}.q1{background:var(--s1)}.q2{background:var(--s2)}
+.legend{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:.755rem;color:var(--sub)}
+.legend i{width:9px;height:9px;display:inline-block}
+.legend i.tk{background:var(--track)}
+</style>
 
-            <div class="summary-card">
-                <div class="tooltip">
-                    <div class="info-icon">
-                        <span>i</span>
-                    </div>
-                    <span class="tooltiptext">
-                        <strong>On Track:</strong> Goals currently meeting or exceeding expected progress based on timeline and milestones. These goals are performing well and likely to be achieved by target date.
-                    </span>
-                </div>
-                <div class="summary-icon">✅</div>
-                <div class="summary-value on-track" id="on-track-goals">3</div>
-                <div class="summary-label">On Track</div>
-            </div>
+<style>
+.lower{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:22px}
+.lower>section{border-top:2px solid var(--ink)}
+@media(max-width:800px){.lower{grid-template-columns:1fr}}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 0 12px}
+.phead h2{font:550 1.45rem/1.13 var(--display);letter-spacing:-.055em}
+.phead p{color:var(--muted);margin-top:4px;font-size:.88rem}
+.phead .icon{color:#637668}
+.rrow{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-top:1px solid var(--line);width:100%;text-align:left}
+.rrow:first-child{border-top:0;padding-top:6px}
+.ricon{background:#f2f4ed;color:#526a55;width:32px;height:34px;display:grid;place-items:center;flex-shrink:0}
+.ricon .icon{width:16px;height:16px}
+.rtext{flex:1}.rtext b{display:block;font-size:.95rem;font-weight:650}
+.rtext span{display:block;font-size:.83rem;color:var(--sub)}
+.rtext small{display:inline-flex;gap:5px;align-items:center;font-size:.76rem;color:var(--muted);margin-top:4px}
+.rtext small .icon{width:13px;height:13px}
+.tag{font-size:.73rem;font-weight:650;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.t-ok{background:#dfecd3;color:#2c6a33}.t-part{background:#fbe8bd;color:#8a5800}.t-col{background:#f8ddd6;color:#ad3a2a}.t-ai{background:#dce8f2;color:#255f8f}.t-grey{background:#e7ebe5;color:#4c5a53}.t-dark{background:var(--night);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);padding-top:16px;font-size:.8rem;color:var(--muted)}
+</style>
 
-            <div class="summary-card">
-                <div class="tooltip">
-                    <div class="info-icon">
-                        <span>i</span>
-                    </div>
-                    <span class="tooltiptext">
-                        <strong>At Risk:</strong> Goals slightly behind schedule or facing challenges that could impact achievement. These require monitoring and may need intervention to get back on track.
-                    </span>
-                </div>
-                <div class="summary-icon">⚠️</div>
-                <div class="summary-value at-risk" id="at-risk-goals">1</div>
-                <div class="summary-label">At Risk</div>
-            </div>
+<style>
+.stage{display:flex;width:100%;margin:0 0 26px;overflow-x:auto;border-bottom:1px solid #c3cdc4}
+.stage button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:0 9px;position:relative;white-space:nowrap;font-size:.83rem;font-weight:525;color:#58655d}
+.stage small{font-family:var(--display);font-variant-numeric:tabular-nums;color:#697a6e;font-size:.72rem}
+.stage .here{color:var(--ink);font-weight:710;background:#eef2e9}
+.stage .here small{font-weight:700;color:var(--ink);background:var(--acid);border-radius:2px;padding:1px 4px}
+.stage .here:after{content:"";position:absolute;bottom:0;left:5px;right:5px;height:3px;background:var(--ink)}
+.stage button:hover{background:#e9eee4}
+@media(max-width:700px){.stage button{flex:1 0 82px;flex-direction:column;gap:1px;line-height:1.18;font-size:.74rem}}
+.meta-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.83rem;color:var(--muted);margin-bottom:14px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid var(--s2);background:#fbf1de;color:#5f4214;font-size:.84rem;line-height:1.55;margin-bottom:20px}
+.banner .icon{width:17px;height:17px;margin-top:1px}
+.banner.ai{border-color:#4f85b3;background:#e7f0f7;color:#1f4d73}
+h2.sl{font:550 clamp(1.3rem,1.7vw,1.75rem)/1.15 var(--display);letter-spacing:-.045em;margin-bottom:4px}
+.sl+p{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+</style>
 
-            <div class="summary-card">
-                <div class="tooltip">
-                    <div class="info-icon">
-                        <span>i</span>
-                    </div>
-                    <span class="tooltiptext">
-                        <strong>Off Track:</strong> Goals significantly behind schedule or unlikely to be achieved without major intervention. These require immediate attention and possible target revision or action plan update.
-                    </span>
-                </div>
-                <div class="summary-icon">🔴</div>
-                <div class="summary-value off-track" id="off-track-goals">1</div>
-                <div class="summary-label">Off Track</div>
-            </div>
-        </div>
+<style>
+.wtabs{display:flex;gap:3px;border-bottom:1px solid #adbcad;overflow-x:auto;margin-bottom:16px}
+.wtabs button{font-size:.91rem;padding:11px 14px;border-radius:4px 4px 0 0;color:#46574e;font-weight:550;white-space:nowrap;min-height:44px}
+.wtabs button[aria-selected=true]{background:var(--night);color:#fff}
+.wtabs small{font-family:var(--display);margin-left:6px;opacity:.75}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,23%);gap:clamp(15px,1.8vw,30px);align-items:start}
+@media(max-width:920px){.bench{grid-template-columns:1fr}}
+.crit{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-bottom:14px}
+.crit.na{opacity:.62}
+.chd{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #e1e6df;flex-wrap:wrap}
+.chd .cid{font:700 .8rem/1 var(--display);background:var(--alt);padding:4px 6px;border-radius:2px}
+.chd h3{flex:1;font:600 1.05rem/1.2 var(--display);letter-spacing:-.03em;min-width:170px}
+.chd .imp{font-size:.75rem;color:var(--muted);font-weight:600}
+.chd .cs{font:560 1.45rem/1 var(--display);letter-spacing:-.05em}
+.chd .cs small{font-size:.7rem;color:var(--muted);letter-spacing:0;margin-left:2px}
+table.lci{width:100%;border-collapse:collapse;min-width:640px}
+.lci th{background:#e4e9e3;color:#37463d;font-weight:700;letter-spacing:.05em;font-size:.68rem;text-transform:uppercase;padding:10px 12px;text-align:left}
+.lci td{font-size:.87rem;padding:11px 12px;border-top:1px solid #e6eae4;vertical-align:top;line-height:1.45}
+.lci tr:nth-child(even) td{background:#f8f9f5}
+.lci td:first-child{font-weight:650;white-space:nowrap}
+.lci .fn{font-weight:600}.lci .ds{display:block;color:var(--muted);font-size:.8rem}
+.mini{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:650;padding:6px 10px;border-radius:3px;border:1px solid #aebbb0;margin:2px 4px 0 0;min-height:32px}
+.mini.go{background:var(--night);border-color:var(--night);color:#fff}
+.mini:hover{filter:brightness(.95)}
+.side{background:#1c3534;color:#f4f7f0;padding:clamp(17px,1.65vw,28px);border-radius:3px}
+.side .eb{display:flex;align-items:center;gap:6px;color:#d1e4d4;font:650 .7rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.095em}
+.side .eb .icon{width:15px;height:15px}
+.side .tot{font:520 clamp(2.4rem,3.45vw,4rem)/1.05 var(--display);letter-spacing:-.075em;margin:18px 0 12px}
+.side .tot small{font-size:.85rem;letter-spacing:0;color:#d6e2d8;margin-left:4px}
+.side .bar{height:14px;background:#2f4a46;display:flex}
+.side .bar i{display:block;height:100%}
+.side dl{margin:14px 0 14px}
+.side dl div{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:5px 0}
+.side dt{display:flex;align-items:center;gap:7px}.side dt i{width:8px;height:8px}
+.side dd{margin:0;font-variant-numeric:tabular-nums}
+.side>small{border-top:1px solid #536c61;display:block;padding-top:12px;font-size:.74rem;color:#cedbd1;line-height:1.5}
+</style>
 
-        <!-- Goals List -->
-        <div class="goals-grid" id="goals-container">
-            <!-- Goals will be rendered here -->
-        </div>
-    </div>
+<style>
+.pform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:22px}
+.fg label{display:block;font-size:.78rem;font-weight:650;color:var(--sub);margin-bottom:5px}
+.fg select{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.wts div{padding:14px clamp(10px,1.6vw,24px) 14px 0}
+.wts div+div{border-left:1px solid #c9d0c7;padding-left:clamp(10px,1.6vw,24px)}
+.wts b{display:block;font:520 clamp(1.9rem,2.6vw,2.9rem)/1 var(--display);letter-spacing:-.065em}
+.wts span{font-size:.82rem;color:var(--sub)}
+.wts i{display:block;height:6px;margin-top:10px}
+@media(max-width:700px){.wts{grid-template-columns:1fr 1fr}.wts div:nth-child(3){border-left:0;padding-left:0}}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 28px}
+.acrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:.88rem}
+.drop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;border:1.5px dashed #9fb0a2;background:#fff;border-radius:3px;margin-bottom:18px}
+.drop p{flex:1;min-width:220px;color:var(--sub);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.76rem;padding:3px 8px;border-radius:3px;background:var(--alt);border:1px solid #d3dbd2;white-space:nowrap}
+.chip b{font-family:var(--display)}.chip em{font-style:normal;color:var(--muted);margin-left:5px}
+.chip.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.gain{font:560 1.25rem/1 var(--display);letter-spacing:-.04em;color:#2a6346;text-align:right}
+.pr{display:grid;place-items:center;width:26px;height:26px;font:700 .78rem/1 var(--display);background:var(--acid);border-radius:2px}
+.packdoc{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:clamp(18px,3vw,40px)}
+.packdoc h2{font:550 clamp(1.6rem,2.4vw,2.4rem)/1.1 var(--display);letter-spacing:-.055em}
+.packdoc h3{font:600 1.1rem/1.2 var(--display);letter-spacing:-.03em;margin:24px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 16px;border-radius:4px;font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
+.toast.show{opacity:1}
+dialog{border:0;border-radius:6px;padding:0;max-width:680px;width:calc(100% - 32px);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#10211d90}
+.dlg-h{background:var(--acid);padding:26px 28px 22px;position:relative}
+.dlg-h h2{font:550 2.3rem/1 var(--display);letter-spacing:-.06em;margin-top:10px}
+.dlg-x{position:absolute;top:14px;right:14px;width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:50%}
+.dlg-b{padding:20px 28px 26px;font-size:.92rem;line-height:1.6}
+.dlg-b h3{font:600 1.05rem/1.2 var(--display);margin:16px 0 4px}
+.dlg-b ul{margin:6px 0 0;padding-left:18px}
+</style>
 
-    <!-- Add Goal Modal -->
-    <div class="modal" id="addGoalModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Add New Sustainability Goal</h2>
-            </div>
-            <form id="addGoalForm">
-                <div class="form-group">
-                    <label class="form-label">Goal Title *</label>
-                    <input type="text" class="form-input" id="goal-title" placeholder="e.g., Reduce electricity consumption by 20%" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Description *</label>
-                    <textarea class="form-textarea" id="goal-description" placeholder="Detailed description of the goal and approach..." required></textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Goal Type *</label>
-                    <select class="form-select" id="goal-type" required>
-                        <option value="">Select type...</option>
-                        <option>Emission Reduction</option>
-                        <option>Energy Efficiency</option>
-                        <option>Renewable Energy</option>
-                        <option>Water Conservation</option>
-                        <option>Waste Reduction</option>
-                        <option>Supply Chain</option>
-                        <option>Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Target Year *</label>
-                    <input type="number" class="form-input" id="goal-target-year" min="2024" max="2050" value="2030" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Target Value *</label>
-                    <input type="text" class="form-input" id="goal-target-value" placeholder="e.g., 20% reduction, 100% renewable" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Baseline Year</label>
-                    <input type="number" class="form-input" id="goal-baseline-year" min="2015" max="2024" value="2020">
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn-secondary" onclick="hideAddGoalModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">Add Goal</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<style>
+.inp{width:100%;min-height:44px;padding:9px 11px;border:1px solid #b9c4bb;border-radius:4px;background:#fff;font-size:16px}
+.inp.sm{min-height:36px;padding:6px 8px;font-size:14px}
+td .inp.sm{min-width:110px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--pine)}
+.adj{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:24px}
+.adj div{padding:14px 18px 14px 0;border-bottom:1px solid var(--line)}
+.adj b{display:block;font:520 clamp(1.7rem,2.3vw,2.5rem)/1 var(--display);letter-spacing:-.06em}
+.adj span{font-size:.8rem;color:var(--sub)}
+.adj small{display:block;font-size:.72rem;color:var(--muted);margin-top:3px}
+.counter{display:inline-flex;align-items:baseline;gap:4px;font:560 1.35rem/1 var(--display);letter-spacing:-.04em}
+.counter small{font:600 .75rem var(--body);color:var(--muted);letter-spacing:0}
+.formula{margin:14px 0 4px}
+.formula div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #3c5650;font-size:.82rem}
+.formula div:first-child{border-top:0}
+.formula b{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.formula .neg{color:#f3b9a8}.formula .pos{color:var(--acid)}
+.ind{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #cbd3cd;background:#fff;border-radius:3px;margin-bottom:16px}
+.ind div{padding:12px 14px;border-left:1px solid #e1e6df}.ind div:first-child{border-left:0}
+.ind b{display:block;font:560 1.6rem/1 var(--display);letter-spacing:-.05em}
+.ind span{font-size:.76rem;color:var(--sub)}
+.ind i{display:block;height:4px;background:var(--track);margin-top:8px}.ind i em{display:block;height:100%;background:var(--s0)}
+@media(max-width:700px){.ind{grid-template-columns:repeat(2,minmax(0,1fr))}.ind div:nth-child(odd){border-left:0}.ind div{border-top:1px solid #e1e6df}}
+.warnbox{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-left:3px solid #ad3a2a;background:#f8ddd6;color:#6e2417;font-size:.86rem;margin-bottom:18px}
+.warnbox .icon{width:17px;height:17px;margin-top:1px}
+.find{background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) 170px 230px;gap:14px;align-items:start}
+.find b{display:block;font-size:.97rem}.find .ds{display:block;color:var(--muted);font-size:.82rem;margin-top:3px}
+.find label{display:block;font-size:.72rem;font-weight:650;color:var(--sub);margin-bottom:4px}
+@media(max-width:760px){.find{grid-template-columns:1fr}}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ftabs button{border:1px solid #aebbb0;border-radius:20px;padding:6px 13px;font-size:.82rem;font-weight:600;min-height:36px}
+.ftabs button[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.ftabs small{opacity:.7;margin-left:4px}
+.ty{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<style>
+details.help{display:inline-block;vertical-align:middle;margin-left:4px;position:relative}
+details.help summary{list-style:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid #7b8a82;color:#46574e;font:700 .7rem/1 var(--display);cursor:pointer;text-transform:none;letter-spacing:0}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary:hover,details.help[open] summary{background:var(--night);border-color:var(--night);color:#fff}
+details.help summary::before{content:"";position:absolute;width:44px;height:44px;margin:-12px}
+.help-b,details.help div.help-b{position:absolute;z-index:40;top:28px;left:-12px;width:min(340px,calc(100vw - 32px));font:400 .82rem/1.5 var(--body);color:var(--ink);background:#fff;border:1px solid #cbd3cd;border-left:3px solid var(--acid);padding:10px 12px;letter-spacing:0;text-transform:none;box-shadow:0 8px 24px #10211d26;white-space:normal}
+details.help div.help-b{padding:10px 12px;border:1px solid #cbd3cd;border-left:3px solid var(--acid)}
+h2 .help-b,h3 .help-b{font-size:.84rem}
+.crit-t td{vertical-align:middle}
+.crit-t tr.grp td{background:#e4e9e3;font:600 .9rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);padding:9px 12px}
+.crit-t td.why{color:var(--sub);font-size:.84rem;max-width:56ch;white-space:normal}
+.crit-t td:first-child{white-space:normal;min-width:180px}
+.crit-t tr.ovr td{background:#fbf8e6}
+.crit-t td .inp.sm{min-width:140px}
+.setby{display:inline-block;margin:6px 0 4px;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--acid);color:var(--ink)}
+.crit-t .note{display:block;margin-top:4px;min-width:200px}
+.isic{display:grid;grid-template-columns:minmax(200px,1fr) minmax(220px,1.3fr) minmax(240px,1.5fr);gap:16px;margin-bottom:10px}
+@media (max-width:820px){.isic{grid-template-columns:1fr}}
+.refline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;font-size:.88rem;color:var(--sub)}
+.refline b{color:var(--ink);font-weight:650}
+dialog.wide{max-width:920px}
+.refsel{max-width:520px;margin:16px 0}.refsel label{display:block;font-weight:650;font-size:.85rem;margin-bottom:6px}
+.divl{columns:2;column-gap:24px;padding-left:18px;font-size:.86rem}.divl li{break-inside:avoid;margin-bottom:4px}
+@media (max-width:640px){.divl{columns:1}}
+.refbtns{display:flex;flex-wrap:wrap;gap:10px}
+.lblrow{display:flex;align-items:center;gap:4px;font:600 .92rem/1.2 var(--display);letter-spacing:-.01em;margin:4px 0 8px}
+.adj-h{font:600 1rem/1.2 var(--display);letter-spacing:-.02em;margin:4px 0 8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.up{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:22px 24px;border:2px dashed #9fb0a2;background:#fff;border-radius:4px;transition:background .15s,border-color .15s}
+.up.over{background:#eef7d8;border-color:var(--pine)}
+.up-ic{width:52px;height:52px;display:grid;place-items:center;background:var(--acid);border-radius:4px}.up-ic .icon{width:24px;height:24px}
+.up-t b{display:block;font:600 1.2rem/1.2 var(--display);letter-spacing:-.03em}.up-t span{display:block;color:var(--sub);font-size:.86rem;margin-top:3px;max-width:60ch}
+.up-a{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.up{grid-template-columns:auto minmax(0,1fr)}.up-a,.up-n{grid-column:1/-1}}
+.queue{background:#fff;border:1px solid #cbd3cd;border-radius:3px;margin-top:12px}
+.qh{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #e1e6df;font-size:.85rem}.qh b{font-family:var(--display)}.qh span{color:var(--muted)}.qh button{margin-left:auto}
+.qrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #eef1ec}
+.qrow:first-of-type{border-top:0}
+.qic{width:34px;height:36px;display:grid;place-items:center;background:#f2f4ed;color:#526a55}.qic .icon{width:16px;height:16px}
+.qtx b{display:block;font-size:.92rem}.qtx>span{display:block;font-size:.8rem;color:var(--sub)}
+.qbar{height:5px;background:var(--track);margin-top:7px}.qbar i{display:block;height:100%;background:var(--pine);transition:width .12s linear}
+.qst{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qst em{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:2px;background:#f0f2ee;color:#8a978f}
+.qst em.on{background:var(--acid);color:var(--ink);font-weight:700}.qst em.ok{background:#dfecd3;color:#2c6a33}
+.evlist{display:grid;gap:8px}
+.evrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto 20px;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid #cbd3cd;border-radius:3px;padding:12px 14px;min-height:64px}
+.evrow:hover{border-color:var(--pine);box-shadow:0 1px 0 var(--pine)}
+.evic{width:40px;height:44px;display:grid;place-items:center;border-radius:3px}.evic .icon{width:18px;height:18px}
+.k-policy{background:var(--ice)}.k-action{background:var(--sky)}.k-cert{background:var(--acid)}.k-kpi{background:var(--sand)}.k-endorse{background:#e6dcf2}
+.evtx>b{display:block;font-size:.94rem}.evtx>span{display:block;font-size:.8rem;color:var(--sub);margin:2px 0 6px}.evtx>span.chips{display:flex;margin:0}
+.evst{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.evch{color:#7b8a82}
+@media(max-width:700px){.evrow{grid-template-columns:36px minmax(0,1fr)}.evst{grid-column:2;flex-direction:row;align-items:center}.evch{display:none}}
+dialog.drawer{margin:0 0 0 auto;height:100%;max-height:100%;max-width:600px;width:100%;border-radius:0;padding:0;display:none;flex-direction:column}
+dialog.drawer[open]{display:flex}
+#drawerBody{display:flex;flex-direction:column;height:100%}
+.dr-h{background:var(--acid);padding:24px 26px 18px;position:relative}
+.dr-h h2{font:550 1.7rem/1.1 var(--display);letter-spacing:-.05em;margin:10px 44px 10px 0;overflow-wrap:anywhere}
+.row-tags{display:flex;gap:6px;flex-wrap:wrap}
+.dr-b{padding:18px 26px 24px;overflow:auto;flex:1}
+.dr-b h3{font:600 1.02rem/1.2 var(--display);letter-spacing:-.02em;margin:22px 0 8px}.dr-b h3 small{font:500 .74rem var(--body);color:var(--muted);margin-left:6px}
+.pv{border:1px solid #cbd3cd;background:#fff;border-radius:3px;overflow:hidden}
+.pv img{display:block;width:100%;max-height:300px;object-fit:contain;background:#f2f4ed}
+.pv-doc{padding:20px 24px;display:grid;gap:8px}.pv-doc b{font-family:var(--display);font-size:1rem;margin-bottom:4px}.pv-doc i{display:block;height:7px;background:#e3e8df;border-radius:2px}.pv-doc span{font-size:.75rem;color:var(--muted);margin-top:6px}
+.exc{font-size:.88rem;line-height:1.55;background:#f5f7f1;border-left:3px solid var(--acid);padding:10px 12px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ro{min-height:36px;display:flex;align-items:center;gap:4px;font-size:.9rem}.ro small{color:var(--muted)}
+.sites{display:flex;gap:14px;flex-wrap:wrap}
+.tagl{display:flex;flex-direction:column;gap:6px}
+.tagi{display:flex;align-items:center;gap:6px;font-size:.84rem;padding:6px 6px 6px 10px;background:var(--alt);border:1px solid #d3dbd2;border-radius:3px}
+.tagi.lo{border-style:dashed;border-color:var(--s2);background:#fdf6ea}
+.tagi b{font-family:var(--display)}.tagi em{font-style:normal;color:var(--muted);margin-left:auto;font-size:.76rem}
+.tagi button{width:30px;height:30px;display:grid;place-items:center;border-radius:3px}.tagi button:hover{background:#e3e8df}.tagi button .icon{width:14px;height:14px}
+.addtag{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:center}
+.dr-f{display:flex;gap:12px;align-items:center;padding:14px 26px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+@media(max-width:600px){.dgrid,.addtag{grid-template-columns:1fr}.dr-h,.dr-b,.dr-f{padding-left:18px;padding-right:18px}}
+</style>
 
-    <!-- View Details Modal -->
-    <div class="modal" id="viewDetailsModal">
-        <div class="modal-content" style="max-width: 900px;">
-            <div class="modal-header">
-                <h2 class="modal-title" id="details-title">Goal Details</h2>
-            </div>
-            <div style="padding: 1rem 0;">
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 0.5rem;">Description</h3>
-                    <p id="details-description" style="color: var(--ink); line-height: 1.6;"></p>
-                </div>
-                
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 0.5rem;">Current Status</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-                        <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                            <div style="font-size: 0.8rem; color: var(--subtle); margin-bottom: 0.25rem;">Progress</div>
-                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--hz-primary);" id="details-progress">62%</div>
-                        </div>
-                        <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                            <div style="font-size: 0.8rem; color: var(--subtle); margin-bottom: 0.25rem;">Status</div>
-                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);" id="details-status">On Track</div>
-                        </div>
-                        <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                            <div style="font-size: 0.8rem; color: var(--subtle); margin-bottom: 0.25rem;">Target Year</div>
-                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--info);" id="details-year">2030</div>
-                        </div>
-                    </div>
-                </div>
+<style>
+.gbar{position:relative;height:12px;background:var(--track);border-radius:2px;margin:22px 0 6px}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.gbar .mk{position:absolute;top:-7px;width:2px;height:26px;background:var(--night)}
+.gbar .mk span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font:600 .7rem/1 var(--display);white-space:nowrap;color:var(--ink)}
+.gmeta{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:.72rem;font-weight:650;padding:3px 8px;border-radius:3px;background:#eef1ec;color:var(--sub)}
+.gbody{padding:14px 16px 16px;display:grid;gap:12px}
+.gfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+details.init summary{cursor:pointer;font-weight:650;font-size:.86rem;list-style:none;display:inline-flex;gap:6px;align-items:center}
+details.init summary::-webkit-details-marker{display:none}
+details.init[open] summary{margin-bottom:8px}
+.upd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.upd .inp{width:130px;min-height:36px;padding:5px 8px}
+.lock{font-size:.8rem;color:var(--sub);display:inline-flex;gap:6px;align-items:center}
+.gform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gform .full{grid-column:1/-1}
+.gform label{display:block;font-size:.8rem;font-weight:650;margin-bottom:4px;color:var(--sub)}
+@media (max-width:640px){.gform{grid-template-columns:1fr}}
+.crit .chd .cs small{font-size:.72rem}
+a.quiet,a.line-act{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+a.line-act{padding:9px 14px;border:1px solid #9aa79f;border-radius:3px;font-size:.86rem;font-weight:650}
+</style>
+<main id="main" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="guide" aria-labelledby="gTitle"><div class="dlg-h"><div class="sup"><span class="kl"></span>Reference</div><h2 id="gTitle">How status is worked out</h2><button class="dlg-x" data-close aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+<div class="dlg-b">
+<p>Every goal has a baseline, a target and a straight-line path between them. TerraCAP compares the latest value with where the path says it should be by now.</p>
+<ul><li><b>Progress</b> is the share of the required change already achieved: (latest − baseline) ÷ (target − baseline).</li>
+<li><b>Expected</b> is the share of the time from baseline to target that will have passed by the end of the year the latest value covers. Latest values for FY 2026-27 are annualised from April to December, so they are compared with the path at the end of FY 2026-27, the same basis as the SBTi tool.</li>
+<li><b>On track</b>: progress is at or ahead of expected. <b>At risk</b>: behind by up to 10 points of the required change. <b>Off track</b>: behind by more than 10 points, or the target year has passed without the target being met.</li></ul>
+<p>Status is calculated, not chosen, so two people looking at the same data see the same answer. The 10-point band is a TerraCAP default you can change per organisation.</p>
+<h3>Where each goal is managed</h3>
+<ul><li><b>Science-based targets</b> are set and changed only in the SBTi target &amp; progress tool. Here they are read-only, so the two never disagree.</li>
+<li><b>Company goals</b> are set here. Latest values come from the module named on each goal (water forms, waste module, supplier engagement) or are entered by the goal owner.</li></ul>
+<p style="margin-top:12px;color:var(--muted);font-size:.82rem">Sample company and figures are illustrative.</p></div></dialog>
+<dialog id="addDlg" aria-labelledby="aTitle"><div class="dlg-h"><div class="sup"><span class="kl"></span>New goal</div><h2 id="aTitle">Add a company goal</h2><button class="dlg-x" data-aclose aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+<div class="dlg-b"><p style="margin-bottom:14px">Science-based targets are added from the SBTi target &amp; progress tool, not here.</p>
+<form id="addForm" class="gform">
+ <div class="full"><label for="fTitle">Goal</label><input class="inp" id="fTitle" required placeholder="e.g. Cut water withdrawal per pump by 20%"></div>
+ <div><label for="fMetric">Metric</label><input class="inp" id="fMetric" required placeholder="e.g. Water per pump"></div>
+ <div><label for="fUnit">Unit</label><input class="inp" id="fUnit" required placeholder="e.g. kL per pump, %"></div>
+ <div><label for="fDir">Direction</label><select class="inp" id="fDir"><option value="down">Reduce</option><option value="up">Increase</option></select></div>
+ <div><label for="fSrc">Data comes from</label><select class="inp" id="fSrc"><option>Carbon ledger</option><option>Water forms</option><option>Waste module</option><option>Supplier engagement</option><option>Workforce forms</option><option>Entered by owner</option></select></div>
+ <div><label for="fBase">Baseline value</label><input class="inp" id="fBase" type="number" step="any" required></div>
+ <div><label for="fBy">Baseline year (FY starting)</label><input class="inp" id="fBy" type="number" min="2015" max="2030" value="2025" required></div>
+ <div><label for="fTgt">Target value</label><input class="inp" id="fTgt" type="number" step="any" required></div>
+ <div><label for="fTy">Target year (FY starting)</label><input class="inp" id="fTy" type="number" min="2026" max="2050" value="2030" required></div>
+ <div class="full"><label for="fOwn">Owner</label><input class="inp" id="fOwn" placeholder="e.g. Plant head, Chakan"></div>
+ <div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="line-act" data-aclose>Cancel</button><button type="submit" class="solid">Add goal</button></div>
+</form></div></dialog>
+<script>
+{
+/* ---------- sample goals (fictional company). Years are financial years by starting year: 2025 = FY 2025-26 ---------- */
+const NOWY=2027; /* latest values estimate FY 2026-27 (April-December, annualised), so compare with the path at the end of FY 2026-27 */
+const G0=[
+ {id:'g1',kind:'sbti',t:'Cut scope 1 emissions 21% by FY 2030-31',metric:'Scope 1 emissions',unit:'tCO2e',dir:'down',base:2850,by:2025,tgt:2251.5,ty:2030,lat:2720,lp:'FY 2026-27 to date, annualised',src:'SBTi target & progress',own:'Head of operations',fw:['SBTi','BRSR Core','CDP','EcoVadis E1'],ph:true,
+  init:[['Switch heat treatment from furnace oil to piped natural gas','Plant engineering','Jun 2027','−160 tCO2e'],['Refrigerant leak checks and low-GWP retrofit','Facilities','Sep 2027','−220 tCO2e'],['Electric forklifts at Chakan','Logistics','Mar 2028','−90 tCO2e']]},
+ {id:'g2',kind:'sbti',t:'Raise low-carbon electricity to 60% by FY 2030-31',metric:'Low-carbon electricity, SBTi-eligible',unit:'%',dir:'up',base:13.3,by:2025,tgt:60,ty:2030,lat:22.3,lp:'FY 2026-27 to date',src:'SBTi target & progress',own:'Energy manager',fw:['SBTi','BRSR Core','CDP','EcoVadis E1','GreenCo'],ph:true,
+  init:[['Second open-access solar PPA, 3 MW','Energy manager','Dec 2027','+22 points'],['Rooftop solar at Bhosari, 400 kWp','Facilities','Sep 2027','+4 points'],['Replace the hydro I-RECs with contracts that pass SBTi tests','Sustainability','Mar 2027','Counts toward target']]},
+ {id:'g3',kind:'co',t:'Half of category 1 spend with suppliers that have climate targets',metric:'Category 1 spend with supplier climate targets',unit:'%',dir:'up',base:8,by:2025,tgt:50,ty:2027,lat:21,lp:'FY 2026-27 to date',src:'Supplier engagement',own:'Head of procurement',fw:['EcoVadis S1','CDP','SBTi option 2 candidate'],
+  init:[['Climate survey to the top 40 suppliers','Procurement','Mar 2027','Data for 70% of spend'],['Supplier target-setting workshop for castings and steel','Sustainability','Jun 2027','+15 points']]},
+ {id:'g4',kind:'co',t:'Cut water withdrawal per pump 20% by FY 2027-28',metric:'Water withdrawal per pump',unit:'kL per pump',dir:'down',base:2.9,by:2023,tgt:2.32,ty:2027,lat:2.45,lp:'FY 2026-27 to date',src:'Water forms',own:'Plant head, Chakan',fw:['BRSR Core','GreenCo','EcoVadis E2'],
+  init:[['STP upgrade and test-bench water recycling','Facilities','Mar 2027','−0.12 kL per pump']]},
+ {id:'g5',kind:'co',t:'Divert 90% of waste from landfill by FY 2026-27',metric:'Waste diverted from landfill',unit:'%',dir:'up',base:58,by:2023,tgt:90,ty:2026,lat:74,lp:'FY 2026-27 to date',src:'Waste module',own:'EHS manager',fw:['BRSR Core','PCB returns','GreenCo','EcoVadis E5'],
+  init:[['Foundry sand to a cement co-processor','EHS','Feb 2027','+9 points'],['Segregation at source in all shops','EHS','Jan 2027','+4 points']]}];
+const HELP={
+ total:'All goals in one place: science-based targets from the SBTi tool, and company goals set here.',
+ on:'Progress is at or ahead of where the straight-line path from baseline to target says it should be by now.',
+ risk:'Behind the path by up to 10 points of the required change. Still recoverable with the planned initiatives.',
+ off:'Behind the path by more than 10 points, or the target year has passed without the target being met.',
+ path:'The bar shows how much of the required change is done. The black marker shows where the straight-line path from baseline to target says it should be at the end of FY 2026-27. On track: at or ahead of the marker. At risk: behind by up to 10 points. Off track: behind by more than 10 points, or the target year has passed unmet.'};
+const help=(k,l)=>`<details class="help"><summary aria-label="What is ${l}?">i</summary><div class="help-b">${HELP[k]}</div></details>`;
 
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 0.5rem;">Key Milestones</h3>
-                    <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                        <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--stroke);">
-                            <span style="font-size: 1.5rem;">✅</span>
-                            <div style="flex: 1;">
-                                <div style="font-weight: 600;">Baseline Assessment Completed</div>
-                                <div style="font-size: 0.875rem; color: var(--subtle);">Completed Q1 2020</div>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--stroke);">
-                            <span style="font-size: 1.5rem;">✅</span>
-                            <div style="flex: 1;">
-                                <div style="font-weight: 600;">Initial Progress Milestone</div>
-                                <div style="font-size: 0.875rem; color: var(--subtle);">Completed Q2 2023</div>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0;">
-                            <span style="font-size: 1.5rem;">🔄</span>
-                            <div style="flex: 1;">
-                                <div style="font-weight: 600;">Major Milestone Ahead</div>
-                                <div style="font-size: 0.875rem; color: var(--subtle);">Target: Q4 2026</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+/* ---------- state ---------- */
+const H=window.claude?.hot;
+let S;
+function fresh(){return {v:1,view:'overview',flt:'all',goals:JSON.parse(JSON.stringify(G0))};}
+function start(d){S=(d&&d.v===1)?d:fresh();H?.snapshot(()=>S);render();}
 
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 0.5rem;">Historical Progress</h3>
-                    <div style="background: var(--bg); padding: 1.5rem; border-radius: 8px; text-align: center;">
-                        <div style="font-size: 2rem; margin-bottom: 0.5rem;">📈</div>
-                        <div style="color: var(--subtle);">Progress chart would display here showing historical data trends, quarterly achievements, and trajectory toward target</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="hideViewDetailsModal()">Close</button>
-                <button type="button" class="btn-primary" onclick="hideViewDetailsModal(); showUpdateProgressModal();">Update Progress</button>
-            </div>
-        </div>
-    </div>
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const FYL=y=>`FY ${y}-${String(y+1).slice(2)}`;
+const fmtV=(v,u)=>{const n=Math.abs(v)>=100?Math.round(v).toLocaleString('en-IN'):u==='%'?(Math.round(v*10)/10).toString():(Math.round(v*100)/100).toString();return u==='%'?n+'%':n;};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800);}
 
-    <!-- Update Progress Modal -->
-    <div class="modal" id="updateProgressModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Update Goal Progress</h2>
-            </div>
-            <form id="updateProgressForm">
-                <div class="form-group">
-                    <label class="form-label">Current Progress (%)</label>
-                    <input type="number" class="form-input" min="0" max="100" placeholder="e.g., 65" required>
-                    <div style="font-size: 0.875rem; color: var(--subtle); margin-top: 0.25rem;">Enter the current percentage of goal completion</div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Progress Date</label>
-                    <input type="date" class="form-input" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Progress Notes *</label>
-                    <textarea class="form-textarea" placeholder="Describe recent achievements, initiatives completed, or challenges encountered..." required></textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Status</label>
-                    <select class="form-select" required>
-                        <option value="on-track">✓ On Track</option>
-                        <option value="at-risk">⚠️ At Risk</option>
-                        <option value="off-track">🔴 Off Track</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Supporting Documents (Optional)</label>
-                    <input type="file" class="form-input" multiple>
-                    <div style="font-size: 0.875rem; color: var(--subtle); margin-top: 0.25rem;">Upload reports, data files, or other documentation</div>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn-secondary" onclick="hideUpdateProgressModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">Save Progress Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
+/* ---------- status ---------- */
+function calc(g){
+  const need=g.tgt-g.base,done=need?(g.lat-g.base)/need:0;
+  const exp=Math.max(0,Math.min(1,(NOWY-(g.by+1))/((g.ty+1)-(g.by+1)))); /* path runs from end of baseline year to end of target year */
+  const expV=g.base+need*exp,dev=done-exp,past=NOWY>=g.ty+1;
+  let st=dev>=0?'on':dev>=-0.10?'risk':'off';if(past&&done<1)st='off';if(done>=1)st='on';
+  return {done,exp,expV,dev,st};}
+const ST={on:['On track','t-ok','#2c6a33'],risk:['At risk','t-part','#c27a1a'],off:['Off track','t-col','#ad3a2a']};
+const visible=()=>S.goals.filter(g=>S.view==='sbti'?g.kind==='sbti':S.flt==='all'||(S.flt==='sbti'?g.kind==='sbti':S.flt==='co'?g.kind==='co':calc(g).st===S.flt));
 
-    <!-- Action Plan Modal -->
-    <div class="modal" id="actionPlanModal">
-        <div class="modal-content" style="max-width: 800px;">
-            <div class="modal-header">
-                <h2 class="modal-title">Goal Action Plan</h2>
-                <p style="color: var(--subtle); font-size: 0.9rem; margin-top: 0.5rem;">Manage initiatives and resources to achieve this goal</p>
-            </div>
-            <div style="padding: 1rem 0;">
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 1rem;">Active Initiatives</h3>
-                    
-                    <div style="background: white; border: 2px solid var(--stroke); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
-                            <div style="font-weight: 700; color: var(--ink);">Energy Efficiency Upgrades</div>
-                            <span style="background: #D4EDDA; color: #155724; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">In Progress</span>
-                        </div>
-                        <div style="color: var(--subtle); font-size: 0.875rem; margin-bottom: 0.5rem;">LED lighting retrofit across all facilities</div>
-                        <div style="display: flex; gap: 1rem; font-size: 0.875rem; flex-wrap: wrap;">
-                            <div><strong>Owner:</strong> Facilities Team</div>
-                            <div><strong>Due:</strong> Q1 2025</div>
-                            <div><strong>Impact:</strong> 5% reduction</div>
-                        </div>
-                    </div>
+/* ---------- page ---------- */
+function render(){
+  $('gn-overview').classList.toggle('sel',S.view==='overview');$('gn-flow').classList.toggle('sel',S.view==='sbti');
+  const all=S.goals,cnt=k=>all.filter(g=>calc(g).st===k).length;
+  const list=visible();
+  $('main').innerHTML=`<div class="ctx"><div><button data-go="overview">Goals &amp; targets</button><i>/</i><b>${S.view==='sbti'?'Science-based targets':'All goals'}</b></div><span class="fy" style="display:flex;align-items:center;gap:8px">${ic('calendar')} <b>Sample Pumps &amp; Motors Pvt. Ltd.</b> <span>Latest data: FY 2026-27, April to December</span></span></div>
+  <header class="landing"><div class="lcopy"><div class="sup"><span class="kl"></span>Sample Pumps &amp; Motors <i>/</i> Draft v0.2</div>
+   <h1>Goals <br>&amp; targets</h1>
+   <p>Every sustainability goal in one list, each measured against its path from baseline to target, with the initiatives that move it.</p>
+   <div class="acts"><button class="solid" id="addBtn">${ic('target')} Add a company goal</button><a class="quiet" href="terracap_SBTi_target.html">Open SBTi target &amp; progress</a></div></div>
+   <figure class="art" style="background:#214a40">${ART}<figcaption>Goals against their paths · illustrative</figcaption></figure></header>
+  <div class="numbers">
+   <button data-flt="all">${ic('target')}<strong>${all.length}</strong><span>Goals · ${all.filter(g=>g.kind==='sbti').length} science-based</span></button>
+   <button data-flt="on">${ic('check')}<strong style="color:#2c6a33">${cnt('on')}</strong><span>On track</span></button>
+   <button data-flt="risk">${ic('info')}<strong style="color:#c27a1a">${cnt('risk')}</strong><span>At risk</span></button>
+   <button data-flt="off">${ic('info')}<strong style="color:#ad3a2a">${cnt('off')}</strong><span>Off track</span></button></div>
+  ${S.view==='overview'?`<div class="ftabs" role="group" aria-label="Filter goals" style="margin-top:22px">${[['all','All'],['sbti','Science-based targets'],['co','Company goals'],['on','On track'],['risk','At risk'],['off','Off track']].map(([k,n])=>`<button aria-pressed="${S.flt===k}" data-flt="${k}">${n}<small>${k==='all'?all.length:k==='sbti'?all.filter(g=>g.kind==='sbti').length:k==='co'?all.filter(g=>g.kind==='co').length:cnt(k)}</small></button>`).join('')}
+   <span style="margin-left:auto;display:flex;gap:10px"><button class="line-act" id="dlGoals">Export CSV</button><button class="line-act" id="copySum">Copy progress summary</button></span></div>`
+   :`<div class="banner" style="margin-top:22px">${ic('info')}<div><b>Read-only here.</b> Science-based targets are set, changed and checked in the SBTi target &amp; progress tool, so the two always agree. <a class="quiet" href="terracap_SBTi_target.html">Open the SBTi tool</a></div></div>`}
+  <div class="lblrow" style="margin-top:16px">Status is calculated against each goal's path ${help('path','how status is calculated')}</div>
+  <div style="margin-top:8px">${list.length?list.map(card).join(''):'<p style="color:var(--muted)">No goals match this filter.</p>'}</div>
+  <div class="foot"><span>TerraCAP <span style="color:#9aa7a1">/</span> Goals &amp; targets v0.2</span><span>Illustrative data · sample company</span></div>`;}
+function card(g){const c=calc(g),[sn,sk,sc]=ST[c.st],pct=Math.max(0,Math.min(100,c.done*100)),ex=c.exp*100;
+  return `<article class="crit"><div class="chd"><span class="cid">${g.kind==='sbti'?'SBT':'CO'}</span><h3>${esc(g.t)}</h3><span class="imp">${esc(g.src)}${g.ph?' · <span class="tag t-part ph">Ambition placeholder</span>':''}</span><span class="cs"><span class="tag ${sk}">${sn}</span></span></div>
+   <div class="gbody">
+    <div class="ind" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0"><div><b>${fmtV(g.base,g.unit)}</b><span>Baseline · ${FYL(g.by)}</span></div><div><b style="color:${sc}">${fmtV(g.lat,g.unit)}</b><span>Latest · ${esc(g.lp)}</span></div><div><b>${fmtV(c.expV,g.unit)}</b><span>Path · end of FY 2026-27</span></div><div><b>${fmtV(g.tgt,g.unit)}</b><span>Target · ${FYL(g.ty)}</span></div></div>
+    <div><div class="lblrow" style="font-size:.84rem">${esc(g.metric)}${g.unit!=='%'?', '+esc(g.unit):''} · ${Math.round(pct)}% of the change done ${help('path','the progress bar')}</div>
+     <div class="gbar"><i style="width:${pct}%;background:${sc}"></i><span class="mk" style="left:${ex}%"><span>Path ${Math.round(ex)}%</span></span></div>
+     <div class="gmeta"><span>${FYL(g.by)} baseline</span><span>${FYL(g.ty)} target</span></div></div>
+    <div class="chips">${g.fw.map(f=>`<span>${esc(f)}</span>`).join('')}</div>
+    <details class="init"><summary>${ic('list')} ${g.init.length} initiative${g.init.length>1?'s':''} · owner ${esc(g.own||'not set')}</summary>
+     ${g.init.length?`<div class="scroll" style="background:#fff;border:1px solid #cbd3cd;border-radius:3px"><table class="lci"><thead><tr><th>Initiative</th><th>Owner</th><th>Due</th><th>Expected effect</th></tr></thead><tbody>${g.init.map(([a,o,d,e])=>`<tr><td>${esc(a)}</td><td>${esc(o)}</td><td>${esc(d)}</td><td>${esc(e)}</td></tr>`).join('')}</tbody></table></div>`:'<p style="font-size:.86rem;color:var(--muted)">No initiatives yet. Plan them in the Net Zero Modeller or the action plan.</p>'}</details>
+    <div class="gfoot">${g.kind==='sbti'?`<span class="lock">${ic('controls')} Set in the SBTi tool; latest value from the carbon ledger</span><a class="line-act" href="terracap_SBTi_target.html">Open in SBTi tool</a>`
+     :`<span class="upd"><label for="lat-${g.id}" style="font-size:.8rem;font-weight:650;color:var(--sub)">Latest value</label><input class="inp" id="lat-${g.id}" type="number" step="any" value="${g.lat}"><button class="mini" data-save="${g.id}">Save</button></span><span style="font-size:.78rem;color:var(--muted)">Usually filled from ${esc(g.src)}</span>`}</div>
+   </div></article>`;}
+const ART=`<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#214a40"/>
+ ${[['#def879',.72,.62],['#cde6db',.55,.6],['#ecd4af',.3,.62],['#c2d9e6',.82,.75],['#cde6db',.5,1]].map(([c,d,e],i)=>`<g transform="translate(70 ${70+i*54})"><rect width="520" height="16" fill="#2f5f53"/><rect width="${520*d}" height="16" fill="${c}"/><rect x="${520*e-1}" y="-8" width="3" height="32" fill="#fff"/></g>`).join('')}
+ <text x="630" y="52" font-family="Space Grotesk, sans-serif" font-size="30" font-weight="600" fill="#def879" text-anchor="end">One list</text><text x="630" y="72" font-family="Space Grotesk, sans-serif" font-size="13" fill="#e8f1df" text-anchor="end">every goal against its path</text></svg>`;
 
-                    <div style="background: white; border: 2px solid var(--stroke); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
-                            <div style="font-weight: 700; color: var(--ink);">Renewable Energy Procurement</div>
-                            <span style="background: #FFF3CD; color: #856404; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">Planning</span>
-                        </div>
-                        <div style="color: var(--subtle); font-size: 0.875rem; margin-bottom: 0.5rem;">Secure PPAs for 50% of electricity consumption</div>
-                        <div style="display: flex; gap: 1rem; font-size: 0.875rem; flex-wrap: wrap;">
-                            <div><strong>Owner:</strong> Sustainability Team</div>
-                            <div><strong>Due:</strong> Q3 2025</div>
-                            <div><strong>Impact:</strong> 15% reduction</div>
-                        </div>
-                    </div>
+/* ---------- export ---------- */
+let DLNS;try{window.claude?.use?.('downloads').then(n=>{DLNS=n;}).catch(()=>{});}catch(e){}
+function dlCsv(name,rows){const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  if(DLNS){DLNS.save({filename:name,data:'\ufeff'+csv}).then(()=>toast('Saved '+name)).catch(()=>toast('Download cancelled'));return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloading '+name);}
+function rows(){const r=[['Goal','Type','Metric','Unit','Baseline','Baseline year','Latest','Latest period','Path by now','Target','Target year','Progress %','Status','Data from','Owner','Linked frameworks']];
+  S.goals.forEach(g=>{const c=calc(g);r.push([g.t,g.kind==='sbti'?'Science-based target':'Company goal',g.metric,g.unit,g.base,FYL(g.by),g.lat,g.lp,Math.round(c.expV*100)/100,g.tgt,FYL(g.ty),Math.round(c.done*100),ST[c.st][0],g.src,g.own||'',g.fw.join('; ')]);});return r;}
+function summary(){const L=['Sustainability goals: progress summary','Sample Pumps & Motors Pvt. Ltd. · latest data FY 2026-27, April to December',''];
+  ['off','risk','on'].forEach(k=>{const gs=S.goals.filter(g=>calc(g).st===k);if(!gs.length)return;L.push(ST[k][0]+':');gs.forEach(g=>{const c=calc(g);L.push(`- ${g.t}: ${fmtV(g.lat,g.unit)} vs path ${fmtV(c.expV,g.unit)} (${Math.round(c.done*100)}% of the change done)${g.ph?' [ambition placeholder until the SBTi tool is run]':''}`);});L.push('');});
+  L.push('Prepared with TerraCAP.');return L.join('\n');}
 
-                    <div style="background: white; border: 2px solid var(--stroke); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
-                            <div style="font-weight: 700; color: var(--ink);">Process Optimization Program</div>
-                            <span style="background: #D4EDDA; color: #155724; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">In Progress</span>
-                        </div>
-                        <div style="color: var(--subtle); font-size: 0.875rem; margin-bottom: 0.5rem;">Implement lean manufacturing and waste reduction</div>
-                        <div style="display: flex; gap: 1rem; font-size: 0.875rem; flex-wrap: wrap;">
-                            <div><strong>Owner:</strong> Operations Team</div>
-                            <div><strong>Due:</strong> Q2 2025</div>
-                            <div><strong>Impact:</strong> 8% reduction</div>
-                        </div>
-                    </div>
-
-                    <button class="btn-primary" style="width: 100%; margin-top: 1rem;" onclick="alert('➕ Add Initiative\n\nForm would open to add a new initiative with:\n• Initiative name and description\n• Owner/responsible team\n• Timeline and milestones\n• Expected impact on goal\n• Budget requirements\n• Success metrics')">➕ Add New Initiative</button>
-                </div>
-
-                <div style="margin-bottom: 1.5rem;">
-                    <h3 style="color: var(--hz-primary); margin-bottom: 1rem;">Resource Allocation</h3>
-                    <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
-                            <div>
-                                <div style="font-size: 0.8rem; color: var(--subtle);">Budget Allocated</div>
-                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--hz-primary);">₹2.5 Cr</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 0.8rem; color: var(--subtle);">Budget Spent</div>
-                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">₹1.8 Cr</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 0.8rem; color: var(--subtle);">Budget Remaining</div>
-                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--info);">₹0.7 Cr</div>
-                            </div>
-                            <div>
-                                <div style="font-size: 0.8rem; color: var(--subtle);">Team Members</div>
-                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--ink);">12</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div>
-                    <h3 style="color: var(--hz-primary); margin-bottom: 1rem;">Timeline & Next Steps</h3>
-                    <div style="background: var(--bg); padding: 1rem; border-radius: 8px;">
-                        <div style="margin-bottom: 0.75rem;">
-                            <div style="font-weight: 600; margin-bottom: 0.25rem;">Q4 2024</div>
-                            <div style="font-size: 0.875rem; color: var(--subtle);">• Complete LED retrofit phase 1<br>• Finalize renewable energy RFPs<br>• Launch process optimization pilots</div>
-                        </div>
-                        <div style="margin-bottom: 0.75rem;">
-                            <div style="font-weight: 600; margin-bottom: 0.25rem;">Q1 2025</div>
-                            <div style="font-size: 0.875rem; color: var(--subtle);">• Sign renewable energy PPAs<br>• Scale process optimization<br>• Review progress and adjust targets</div>
-                        </div>
-                        <div>
-                            <div style="font-weight: 600; margin-bottom: 0.25rem;">Q2 2025</div>
-                            <div style="font-size: 0.875rem; color: var(--subtle);">• Complete all facility upgrades<br>• Transition to 50% renewable energy<br>• Mid-year progress review</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="hideActionPlanModal()">Close</button>
-                <button type="button" class="btn-primary" onclick="alert('📥 Exporting Action Plan\n\nGenerating PDF with:\n• All initiatives and status\n• Resource allocation details\n• Timeline and milestones\n• Team assignments\n• Budget tracking')">📥 Export Plan</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Export Report Modal -->
-    <div class="modal" id="exportReportModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Export Goals Report</h2>
-            </div>
-            <form id="exportReportForm">
-                <div class="form-group">
-                    <label class="form-label">Report Title</label>
-                    <input type="text" class="form-input" value="Sustainability Goals Progress Report" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Report Period</label>
-                    <select class="form-select" required>
-                        <option>Current Status (As of Today)</option>
-                        <option>Q4 2024</option>
-                        <option>Year 2024</option>
-                        <option>Year-to-Date 2024</option>
-                        <option>Custom Date Range</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Include Goals</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked onchange="toggleAllGoals(this)"> <strong>All Goals</strong>
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked class="goal-checkbox"> Goal 1: Carbon Neutrality
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked class="goal-checkbox"> Goal 2: Renewable Energy
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked class="goal-checkbox"> Goal 3: Supply Chain Engagement
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked class="goal-checkbox"> Goal 4: Water Reduction
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked class="goal-checkbox"> Goal 5: Zero Waste
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Report Sections</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Executive Summary
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Progress Charts & Timelines
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Detailed Metrics
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Action Plans & Initiatives
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox"> Historical Data (All Years)
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox"> Budget & Resource Allocation
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Export Format</label>
-                    <select class="form-select" id="export-format" required>
-                        <option>PDF Document</option>
-                        <option>Excel Spreadsheet</option>
-                        <option>PowerPoint Presentation</option>
-                        <option>Word Document</option>
-                    </select>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn-secondary" onclick="hideExportReportModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">📥 Generate Report</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Share Progress Modal -->
-    <div class="modal" id="shareProgressModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Share Progress Update</h2>
-            </div>
-            <form id="shareProgressForm">
-                <div class="form-group">
-                    <label class="form-label">Share With *</label>
-                    <select class="form-select" required>
-                        <option value="">Select recipient group...</option>
-                        <option>Executive Leadership Team</option>
-                        <option>Board of Directors</option>
-                        <option>Sustainability Committee</option>
-                        <option>All Employees</option>
-                        <option>External Stakeholders</option>
-                        <option>Investors & Shareholders</option>
-                        <option>Custom Recipients</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Additional Recipients (Email)</label>
-                    <input type="text" class="form-input" placeholder="name@company.com (separate multiple with commas)">
-                    <div style="font-size: 0.875rem; color: var(--subtle); margin-top: 0.25rem;">Add individual email addresses not in recipient groups</div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Subject Line *</label>
-                    <input type="text" class="form-input" value="Q4 2024 Sustainability Goals Progress Update" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Message *</label>
-                    <textarea class="form-textarea" required>Dear Team,
-
-I'm pleased to share our latest progress on our sustainability goals. We continue to make strong headway on our climate commitments with 3 of 5 goals on track.
-
-Key highlights this quarter include achieving 78% renewable energy and 31% emissions reduction toward our 2030 targets.
-
-Please review the detailed progress report attached.
-
-Best regards,
-Sustainability Team</textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Include in Update</label>
-                    <div class="checkbox-group">
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Progress Summary Dashboard
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Individual Goal Details
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox" checked> Timeline Charts
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox"> Action Plans & Next Steps
-                        </label>
-                        <label class="checkbox-item">
-                            <input type="checkbox"> Budget Information
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Delivery Method</label>
-                    <select class="form-select" required>
-                        <option>Email with PDF Attachment</option>
-                        <option>Email with Link to Web Dashboard</option>
-                        <option>Schedule for Future Delivery</option>
-                        <option>Send Now via Email & Portal</option>
-                    </select>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn-secondary" onclick="hideShareProgressModal()">Cancel</button>
-                    <button type="submit" class="btn-primary">📧 Send Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        // Sample goals data
-        const goalsData = [
-            {
-                id: 1,
-                title: "Achieve Carbon Neutrality by 2030",
-                description: "Reduce total greenhouse gas emissions by 50% from 2020 baseline levels and offset remaining emissions through verified carbon credits and sequestration projects to achieve net-zero status.",
-                context: "Carbon neutrality demonstrates leadership on climate action, meets growing stakeholder expectations, and positions your organization ahead of regulatory requirements. Many customers and investors now require carbon neutrality commitments.",
-                status: "on-track",
-                currentValue: 31,
-                targetValue: 50,
-                remaining: 19,
-                targetYear: 2030,
-                baselineYear: 2020,
-                progress: 62,
-                metrics: [
-                    { label: "Current Reduction", value: "31%", color: "var(--hz-primary)" },
-                    { label: "Target Reduction", value: "50%", color: "var(--success)" },
-                    { label: "Remaining", value: "19%", color: "var(--info)" },
-                    { label: "Target Year", value: "2030", color: "var(--info)" }
-                ]
-            },
-            {
-                id: 2,
-                title: "100% Renewable Energy by 2025",
-                description: "Transition all electricity consumption across global operations to renewable energy sources through on-site generation, power purchase agreements, and renewable energy certificates.",
-                context: "Renewable energy is often the most impactful single action for Scope 2 emissions reduction. It demonstrates climate leadership, reduces carbon footprint significantly, and increasingly makes financial sense with declining renewable costs.",
-                status: "on-track",
-                currentValue: 78,
-                targetValue: 100,
-                remaining: 22,
-                targetYear: 2025,
-                baselineYear: 2020,
-                progress: 78,
-                metrics: [
-                    { label: "Renewable Share", value: "78%", color: "var(--hz-primary)" },
-                    { label: "Target", value: "100%", color: "var(--success)" },
-                    { label: "Gap", value: "22%", color: "var(--info)" },
-                    { label: "Target Year", value: "2025", color: "var(--info)" }
-                ]
-            },
-            {
-                id: 3,
-                title: "Engage 80% of Suppliers on Climate Action",
-                description: "Work with suppliers representing 80% of procurement spend to set science-based targets, measure Scope 3 emissions, and implement climate action plans through training, incentives, and collaboration programs.",
-                context: "Scope 3 emissions typically represent the largest portion of total footprint. Supplier engagement drives value chain decarbonization, reduces business risk from climate impacts, and meets growing reporting requirements for Scope 3 data.",
-                status: "at-risk",
-                currentValue: 52,
-                targetValue: 80,
-                remaining: 28,
-                targetYear: 2027,
-                baselineYear: 2022,
-                progress: 52,
-                metrics: [
-                    { label: "Engaged Suppliers", value: "52%", color: "var(--hz-primary)" },
-                    { label: "Target", value: "80%", color: "var(--success)" },
-                    { label: "Gap", value: "28%", color: "var(--warning)" },
-                    { label: "Target Year", value: "2027", color: "var(--info)" }
-                ]
-            },
-            {
-                id: 4,
-                title: "25% Water Consumption Reduction",
-                description: "Reduce total water consumption by 25% per unit of production through efficiency improvements, recycling systems, and conservation practices at all manufacturing facilities.",
-                context: "Water scarcity is an increasing business risk. Improving water efficiency reduces operational costs, ensures business continuity in water-stressed regions, and addresses growing regulatory requirements around water use and discharge.",
-                status: "on-track",
-                currentValue: 18,
-                targetValue: 25,
-                remaining: 7,
-                targetYear: 2025,
-                baselineYear: 2021,
-                progress: 72,
-                metrics: [
-                    { label: "Current Reduction", value: "18%", color: "var(--hz-primary)" },
-                    { label: "Target Reduction", value: "25%", color: "var(--success)" },
-                    { label: "Remaining", value: "7%", color: "var(--info)" },
-                    { label: "Target Year", value: "2025", color: "var(--info)" }
-                ]
-            },
-            {
-                id: 5,
-                title: "Zero Waste to Landfill",
-                description: "Achieve zero waste to landfill through waste reduction at source, comprehensive reuse and recycling programs, and waste-to-energy recovery across all facilities.",
-                context: "Zero waste reduces environmental impact, lowers disposal costs, and demonstrates circular economy principles. Many customers and investors now expect robust waste management as part of comprehensive sustainability programs.",
-                status: "off-track",
-                currentValue: 45,
-                targetValue: 100,
-                remaining: 55,
-                targetYear: 2024,
-                baselineYear: 2020,
-                progress: 45,
-                metrics: [
-                    { label: "Waste Diverted", value: "45%", color: "var(--hz-primary)" },
-                    { label: "Target", value: "100%", color: "var(--success)" },
-                    { label: "Gap", value: "55%", color: "var(--danger)" },
-                    { label: "Target Year", value: "2024", color: "var(--info)" }
-                ]
-            }
-        ];
-
-        let goalCounter = 6;
-        let currentGoalForDetails = null;
-
-        // Render initial goals
-        function renderGoals() {
-            const container = document.getElementById('goals-container');
-            container.innerHTML = '';
-            
-            goalsData.forEach(goal => {
-                container.appendChild(createGoalCard(goal));
-            });
-        }
-
-        // Create goal card HTML
-        function createGoalCard(goal) {
-            const card = document.createElement('div');
-            card.className = 'goal-card';
-            card.dataset.goalId = goal.id;
-            
-            const statusClass = goal.status;
-            const statusText = statusClass === 'on-track' ? '✓ On Track' : 
-                             statusClass === 'at-risk' ? '⚠️ At Risk' : '🔴 Off Track';
-            
-            const metricsHTML = goal.metrics.map(metric => `
-                <div class="metric">
-                    <div class="metric-value" style="color: ${metric.color};">${metric.value}</div>
-                    <div class="metric-label">${metric.label}</div>
-                </div>
-            `).join('');
-            
-            const currentYear = 2024;
-            const timelineStart = goal.baselineYear;
-            const timelineEnd = goal.targetYear;
-            
-            card.innerHTML = `
-                <div class="goal-number">${goal.id}</div>
-                <div class="goal-header">
-                    <div>
-                        <div class="goal-title">${goal.title}</div>
-                        <div class="goal-description">${goal.description}</div>
-                        <div class="goal-context">
-                            <div class="context-title">💡 Why This Matters</div>
-                            <div class="context-text">${goal.context}</div>
-                        </div>
-                    </div>
-                    <div class="goal-status ${statusClass}">${statusText}</div>
-                </div>
-                <div class="goal-metrics">${metricsHTML}</div>
-                <div class="timeline-section">
-                    <div class="timeline-header">
-                        <span class="timeline-label">Progress Timeline</span>
-                        <span class="timeline-percentage">${goal.progress}% Complete</span>
-                    </div>
-                    <div class="timeline-container">
-                        <div class="timeline-bar">
-                            <div class="timeline-progress ${statusClass}" style="width: ${goal.progress}%;">
-                                <div class="current-position" style="left: 100%;">${currentYear} (${goal.progress}%)</div>
-                            </div>
-                        </div>
-                        <div class="timeline-markers">
-                            <div class="timeline-marker">
-                                <div class="marker-dot"></div>
-                                <div class="marker-year">${timelineStart}</div>
-                                <div class="marker-label">${goal.id === 3 ? 'Launch' : 'Baseline'}</div>
-                            </div>
-                            <div class="timeline-marker">
-                                <div class="marker-dot current"></div>
-                                <div class="marker-year">${currentYear}</div>
-                                <div class="marker-label">Current</div>
-                            </div>
-                            <div class="timeline-marker">
-                                <div class="marker-dot target"></div>
-                                <div class="marker-year">${timelineEnd}</div>
-                                <div class="marker-label">${statusClass === 'off-track' && timelineEnd <= currentYear ? 'Target (Missed)' : 'Target'}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="goal-actions">
-                    <button class="btn-small" onclick="viewGoalDetails(${goal.id})">📊 View Details</button>
-                    <button class="btn-small" onclick="showUpdateProgressModal()">📝 Update Progress</button>
-                    <button class="btn-small" onclick="showActionPlanModal()">📈 Action Plan</button>
-                </div>
-            `;
-            
-            return card;
-        }
-
-        // Modal functions
-        function showAddGoalModal() {
-            document.getElementById('addGoalModal').classList.add('show');
-        }
-
-        function hideAddGoalModal() {
-            document.getElementById('addGoalModal').classList.remove('show');
-        }
-
-        function showViewDetailsModal() {
-            document.getElementById('viewDetailsModal').classList.add('show');
-        }
-
-        function hideViewDetailsModal() {
-            document.getElementById('viewDetailsModal').classList.remove('show');
-        }
-
-        function showUpdateProgressModal() {
-            document.getElementById('updateProgressModal').classList.add('show');
-        }
-
-        function hideUpdateProgressModal() {
-            document.getElementById('updateProgressModal').classList.remove('show');
-        }
-
-        function showActionPlanModal() {
-            document.getElementById('actionPlanModal').classList.add('show');
-        }
-
-        function hideActionPlanModal() {
-            document.getElementById('actionPlanModal').classList.remove('show');
-        }
-
-        function showExportReportModal() {
-            document.getElementById('exportReportModal').classList.add('show');
-        }
-
-        function hideExportReportModal() {
-            document.getElementById('exportReportModal').classList.remove('show');
-        }
-
-        function showShareProgressModal() {
-            document.getElementById('shareProgressModal').classList.add('show');
-        }
-
-        function hideShareProgressModal() {
-            document.getElementById('shareProgressModal').classList.remove('show');
-        }
-
-        // View goal details
-        function viewGoalDetails(goalId) {
-            const goal = goalsData.find(g => g.id === goalId);
-            if (goal) {
-                currentGoalForDetails = goal;
-                document.getElementById('details-title').textContent = goal.title;
-                document.getElementById('details-description').textContent = goal.description;
-                document.getElementById('details-progress').textContent = goal.progress + '%';
-                document.getElementById('details-status').textContent = 
-                    goal.status === 'on-track' ? 'On Track' : 
-                    goal.status === 'at-risk' ? 'At Risk' : 'Off Track';
-                document.getElementById('details-year').textContent = goal.targetYear;
-                showViewDetailsModal();
-            }
-        }
-
-        // Close modals when clicking outside
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    this.classList.remove('show');
-                }
-            });
-        });
-
-        // Toggle all goals checkbox
-        function toggleAllGoals(checkbox) {
-            const goalCheckboxes = document.querySelectorAll('.goal-checkbox');
-            goalCheckboxes.forEach(cb => cb.checked = checkbox.checked);
-        }
-
-        // Handle Add Goal form submission
-        document.getElementById('addGoalForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const newGoal = {
-                id: goalCounter,
-                title: document.getElementById('goal-title').value,
-                description: document.getElementById('goal-description').value,
-                context: `This goal supports your overall sustainability strategy and demonstrates commitment to ${document.getElementById('goal-type').value.toLowerCase()} initiatives.`,
-                status: "on-track",
-                currentValue: 0,
-                targetValue: 100,
-                remaining: 100,
-                targetYear: parseInt(document.getElementById('goal-target-year').value),
-                baselineYear: parseInt(document.getElementById('goal-baseline-year').value),
-                progress: 0,
-                metrics: [
-                    { label: "Current Progress", value: "0%", color: "var(--hz-primary)" },
-                    { label: "Target", value: document.getElementById('goal-target-value').value, color: "var(--success)" },
-                    { label: "Remaining", value: "100%", color: "var(--info)" },
-                    { label: "Target Year", value: document.getElementById('goal-target-year').value, color: "var(--info)" }
-                ]
-            };
-            
-            goalsData.push(newGoal);
-            
-            // Add new goal card to DOM
-            const container = document.getElementById('goals-container');
-            container.appendChild(createGoalCard(newGoal));
-            
-            // Update summary counts
-            document.getElementById('total-goals').textContent = goalsData.length;
-            document.getElementById('on-track-goals').textContent = goalsData.filter(g => g.status === 'on-track').length;
-            
-            goalCounter++;
-            
-            alert('✅ Goal Added Successfully!\n\nYour new sustainability goal "' + newGoal.title + '" has been added to the tracking system. You can now monitor progress, update milestones, and share updates with stakeholders.');
-            
-            hideAddGoalModal();
-            this.reset();
-        });
-
-        // Handle Update Progress form submission
-        document.getElementById('updateProgressForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            alert('✅ Progress Updated!\n\nYour progress update has been saved successfully. The goal timeline and metrics have been updated to reflect the latest status.');
-            hideUpdateProgressModal();
-            this.reset();
-        });
-
-        // Handle Export Report form submission
-        document.getElementById('exportReportForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const format = document.getElementById('export-format').value;
-            alert('📥 Report Generated!\n\nYour sustainability goals report is being generated in ' + format + ' format.\n\nThe report will be downloaded shortly and includes all selected goals, metrics, and progress visualizations.');
-            hideExportReportModal();
-        });
-
-        // Handle Share Progress form submission
-        document.getElementById('shareProgressForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const recipients = this.querySelector('select').value;
-            alert('📧 Progress Update Sent!\n\nYour sustainability goals progress update has been sent to: ' + recipients + '\n\nRecipients will receive the update via email with the progress dashboard and detailed metrics.');
-            hideShareProgressModal();
-            this.reset();
-        });
-
-        // Initialize goals on page load
-        renderGoals();
-    </script>
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){S.view=g.dataset.go;if(S.view==='overview')S.flt='all';render();window.scrollTo(0,0);return;}
+  if(e.target.closest('details.help'))return;
+  const f=e.target.closest('[data-flt]');if(f){S.view='overview';S.flt=f.dataset.flt;render();return;}
+  if(e.target.closest('[data-guide]')){$('guide').showModal();return;}
+  if(e.target.closest('[data-close]')){$('guide').close();return;}
+  if(e.target.closest('#addBtn')){$('addDlg').showModal();return;}
+  if(e.target.closest('[data-aclose]')){$('addDlg').close();return;}
+  const sv=e.target.closest('[data-save]');if(sv){const go=S.goals.find(x=>x.id===sv.dataset.save),v=parseFloat($('lat-'+go.id).value);if(isNaN(v)){toast('Enter a number');return;}go.lat=v;go.lp='Entered '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});render();toast('Latest value saved: '+ST[calc(go).st][0]);return;}
+  if(e.target.closest('#dlGoals')){dlCsv('TerraCAP_goals_progress.csv',rows());return;}
+  if(e.target.closest('#copySum')){(navigator.clipboard?.writeText(summary())||Promise.reject()).then(()=>toast('Progress summary copied')).catch(()=>toast('Copy not available in this view'));return;}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='addForm')return;e.preventDefault();
+  const v=id=>$(id).value.trim(),n=id=>parseFloat($(id).value);
+  const by=parseInt(v('fBy')),ty=parseInt(v('fTy'));if(ty<=by){toast('Target year must be after the baseline year');return;}
+  S.goals.push({id:'g'+Date.now(),kind:'co',t:v('fTitle'),metric:v('fMetric'),unit:v('fUnit'),dir:v('fDir'),base:n('fBase'),by,tgt:n('fTgt'),ty,lat:n('fBase'),lp:'Baseline, no update yet',src:v('fSrc'),own:v('fOwn'),fw:[],init:[]});
+  $('addDlg').close();e.target.reset();S.flt='all';render();toast('Goal added');});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.help')||!d.open)return;
+  document.querySelectorAll('details.help[open]').forEach(x=>{if(x!==d)x.open=false;});
+  const b=d.querySelector('.help-b');b.style.left='-12px';const r=b.getBoundingClientRect(),over=r.right-(innerWidth-16);if(over>0)b.style.left=(-12-over)+'px';},true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('details.help'))document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.help[open]').forEach(x=>x.open=false);});
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
 </body>
 </html>
