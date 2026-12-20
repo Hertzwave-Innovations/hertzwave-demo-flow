@@ -6012,8 +6012,216 @@ sOverview = (function(orig){ return function(){
 }; })(sOverview);
 SCREENS.overview = sOverview;
 RULESET.items && RULESET.items.push({k:'profile', name:'Installation & obligations', ver:'v4.16', status:'Moves to the Organisation profile module; read-only input to CMC', use:'Schemes, sector and country for every CMC screen'});
+
+/* ════════════════════════════════════════════════════════════════════════
+   v5 · Landing dashboard in the new TerraCAP UI (design system v1.0).
+   The module screens keep their v4 UI. The dashboard reads the same
+   snapshot as the Overview (computeSnapshot), so the numbers always agree.
+   The customer's plan decides which modules are active (demo: S.lic).
+   ════════════════════════════════════════════════════════════════════════ */
+S.lic = S.lic || {pat:true, ccts:true, cbam:true};
+const _flagsApplies = flags;                       /* what applies to the installation (profile + obligations) */
+flags = function(){                                /* what is active: applies AND in the plan */
+  const f=_flagsApplies(), L=S.lic||{};
+  const pat=f.pat&&L.pat!==false, ccts=f.ccts&&L.ccts!==false;
+  return Object.assign({}, f, {pat, ccts, hasDom:pat||ccts, eu:f.eu&&L.cbam!==false, uk:f.uk&&L.cbam!==false});
+};
+navModel = (function(orig){ return function(){
+  const g=orig(), st=g.find(x=>x.title==='Start');
+  if(st && !st.items.some(i=>i.k==='dash')) st.items.unshift({k:'dash', t:'Dashboard'});
+  return g;
+}; })(navModel);
+document.head.insertAdjacentHTML('beforeend',`<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body.nd-on{background:#f7f8f3}
+body.nd-on #top,body.nd-on #nav{display:none}
+body.nd-on #app{display:block;min-height:100vh}
+body.nd-on #main{max-width:none;padding:0}
+.nd{--n-ink:#17211f;--n-sub:#465453;--n-mute:#5c6967;--n-night:#182321;--n-acid:#def879;--n-sky:#c2d9e6;--n-sand:#ecd4af;--n-ice:#cde6db;--n-pine:#214a40;--n-line:#cfd8d1;--n-paper:#f7f8f3;
+  --n-disp:"Space Grotesk","DM Sans",sans-serif;font:400 15px/1.5 "DM Sans",system-ui,sans-serif;color:var(--n-ink);background:var(--n-paper);min-height:100vh}
+.nd *{box-sizing:border-box}
+.nd button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.nd h1,.nd h2,.nd h3{font-family:var(--n-disp);font-weight:550;margin:0}
+.nd-gh{position:sticky;top:0;z-index:30;background:var(--n-night);color:#fff}
+.nd-gh-in{max-width:1240px;margin:0 auto;height:64px;display:flex;align-items:center;gap:20px;padding:0 clamp(16px,3vw,40px)}
+.nd-mark{display:flex;align-items:center;gap:9px;font:600 22px/1 var(--n-disp);letter-spacing:-.04em;color:#fff}
+.nd-mark svg{width:28px;height:28px;color:var(--n-acid)}
+.nd-div{width:1px;height:24px;background:#3b4a46}
+.nd-nav{display:flex;gap:4px;height:100%}
+.nd-nav button{height:100%;padding:0 12px;font-size:.9rem;font-weight:550;color:#cfdad4;border-bottom:3px solid transparent}
+.nd-nav button:hover{color:#fff}
+.nd-nav button.sel{color:#fff;border-bottom-color:var(--n-acid)}
+.nd-flag{margin-left:auto;font-size:.74rem;color:#e8d49a;border:1px solid #6b5a2a;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.nd-wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
+.nd-ctx{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0 12px;font-size:.82rem;color:var(--n-sub)}
+.nd-ctx b{color:var(--n-ink);font-weight:600}
+.nd-land{display:grid;grid-template-columns:1fr 1.1fr;background:var(--n-acid);min-height:320px;overflow:hidden}
+.nd-lcopy{padding:clamp(24px,4vw,52px) clamp(20px,3.6vw,48px);display:flex;flex-direction:column;justify-content:center}
+.nd-sup{font:600 .72rem/1.2 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.nd-sup i{display:inline-block;width:22px;height:1.5px;background:var(--n-ink)}
+.nd-land h1{font-size:clamp(2.6rem,4.8vw,4.9rem);letter-spacing:-.065em;line-height:.97;margin:16px 0 14px}
+.nd-land p{max-width:46ch;color:#2c3b36}
+.nd-acts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.nd-solid{display:inline-flex;align-items:center;gap:8px;background:var(--n-night)!important;color:#fff!important;padding:12px 18px!important;border-radius:3px;font-weight:600}
+.nd-solid:hover{background:var(--n-pine)!important}
+.nd-quiet{border-bottom:1.5px solid var(--n-ink)!important;padding:4px 0!important;font-weight:600;font-size:.9rem}
+.nd-art{position:relative;margin:0;background:var(--n-pine);min-height:220px}
+.nd-art svg{position:absolute;inset:0;width:100%;height:100%}
+.nd-art figcaption{position:absolute;left:14px;bottom:12px;color:#fff;background:#12251dde;border:1px solid #ffffff3d;padding:4px 8px;font-size:.74rem;font-weight:550}
+.nd-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:18px 0;border-bottom:1px solid #b9c3bb}
+.nd-nums>div{padding:0 clamp(12px,2vw,32px);border-left:1px solid #c9d0c7}
+.nd-nums>div:first-child{border-left:0;padding-left:4px}
+.nd-nums strong{display:block;font:520 clamp(1.8rem,2.6vw,2.7rem)/1 var(--n-disp);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.nd-nums strong small{font-size:.45em;letter-spacing:-.01em;color:var(--n-mute);margin-left:3px}
+.nd-nums span{display:block;font-size:.8rem;color:var(--n-sub);margin-top:5px}
+.nd-sec{margin-top:34px}
+.nd-sh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:2px solid var(--n-ink);padding-top:14px;margin-bottom:16px}
+.nd-sh h2{font-size:clamp(1.4rem,2vw,1.85rem);letter-spacing:-.045em}
+.nd-sh p{color:var(--n-sub);font-size:.88rem;margin-top:3px}
+.nd-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.nd-card{background:#fff;border:1px solid var(--n-line);border-radius:4px;display:flex;flex-direction:column;min-width:0}
+.nd-card.off{background:#f1f3ee}
+.nd-band{padding:16px 18px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nd-band h3{font-size:1.6rem;letter-spacing:-.05em;line-height:1}
+.nd-band small{display:block;font-size:.78rem;color:#2f3d39;margin-top:6px}
+.nd-cbody{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.nd-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.nd-kv div{min-width:0}
+.nd-kv b{display:block;font:550 1.35rem/1.1 var(--n-disp);letter-spacing:-.04em;overflow-wrap:anywhere}
+.nd-kv span{font-size:.76rem;color:var(--n-sub)}
+.nd-prog{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--n-sub)}
+.nd-prog i{flex:1;height:6px;background:#e3e8df;border-radius:2px;overflow:hidden}
+.nd-prog i em{display:block;height:100%;background:var(--n-pine)}
+.nd-row{display:flex;gap:9px;align-items:flex-start;font-size:.84rem;color:var(--n-sub);border-top:1px solid #e4e9e3;padding-top:10px}
+.nd-row b{color:var(--n-ink);font-weight:600}
+.nd-row .lbl{flex:none;width:86px;font-size:.72rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--n-mute);padding-top:2px}
+.nd-cfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.nd-tag{display:inline-flex;align-items:center;gap:4px;font:650 .72rem/1.3 "DM Sans",sans-serif;padding:3px 8px;border-radius:3px;white-space:nowrap}
+.nd-ok{background:#dfecd3;color:#2c6a33}.nd-warn{background:#fbe8bd;color:#8a5800}.nd-bad{background:#f8ddd6;color:#ad3a2a}.nd-grey{background:#e7ebe5;color:#4c5a53}.nd-dark{background:var(--n-night);color:#fff}
+.nd-link{font-size:.86rem;font-weight:600;border-bottom:1.5px solid #6b8148!important;padding:2px 0!important}
+.nd-note{display:flex;gap:10px;padding:13px 16px;border-left:3px solid #d99d51;background:#fbf1de;color:#5f4214;font-size:.84rem;line-height:1.55;margin-top:18px}
+.nd-tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--n-line);font-size:.88rem}
+.nd-tbl th{background:#e4e9e3;text-align:left;font:650 .72rem/1.2 "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--n-ink);padding:10px 12px}
+.nd-tbl td{padding:11px 12px;border-top:1px solid #e4e9e3;vertical-align:middle}
+.nd-tbl td small{display:block;color:var(--n-mute);font-size:.76rem}
+.nd-scroll{overflow-x:auto;border-radius:3px}
+.nd-plan{display:flex;gap:10px;flex-wrap:wrap}
+.nd-plan label{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--n-line);border-radius:3px;padding:9px 13px;font-weight:600;font-size:.88rem;cursor:pointer}
+.nd-plan input{width:18px;height:18px;accent-color:var(--n-pine)}
+.nd-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--n-line);margin-top:34px;padding-top:14px;font-size:.78rem;color:var(--n-mute)}
+@media(max-width:900px){.nd-land{grid-template-columns:1fr}.nd-art{min-height:200px}.nd-nav button{padding:0 8px;font-size:.84rem}.nd-flag{display:none}}
+@media(max-width:640px){.nd-nums{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.nd-nums>div{border-left:0;padding:0 8px}.nd-gh-in{gap:10px}.nd-div{display:none}.nd-mark span{display:none}.nd-kv b{font-size:1.15rem}}
+</style>`);
+
+const DASH_SCH = [
+  {k:'pat',  name:'PAT',     who:'BEE · Perform, Achieve and Trade', period:'Current cycle',       color:'#ecd4af', rail:'India — domestic', lic:'pat',  applies:f=>f.pat},
+  {k:'ccts', name:'CCTS',    who:'BEE / MoEFCC · Carbon Credit Trading Scheme', period:'FY2026-27', color:'#cde6db', rail:'India — domestic', lic:'ccts', applies:f=>f.ccts},
+  {k:'cbam', name:'EU CBAM', who:'European Commission · operator data', period:'CY2026',            color:'#c2d9e6', rail:'EU CBAM',          lic:'cbam', applies:f=>f.eu}
+];
+function dashEntry(rail){ const G=navModel().find(g=>g.title===rail); if(!G) return null; const open=G.items.find(i=>STEP_RULES[i.k]&&!i.done&&!i.na); return (open||G.items[0]).k; }
+function dashState(s){
+  const ob=ovObligation(s.deadlines), r=s.rail||{blockers:[]};
+  if(ob&&ob.overdue) return ['Overdue','nd-bad'];
+  if(r.blockers.length) return ['Action needed','nd-warn'];
+  return ['On track','nd-ok'];
+}
+function dashCard(def, snap, fa){
+  const applies=def.applies(fa), inPlan=S.lic[def.lic]!==false;
+  const band=(tag)=>`<div class="nd-band" style="background:${def.color}"><div><h3>${def.name}</h3><small>${esc(def.who)} · ${esc(def.period)}</small></div>${tag}</div>`;
+  if(!applies) return `<article class="nd-card off" data-dash="${def.k}">${band('<span class="nd-tag nd-grey">Not applicable</span>')}
+    <div class="nd-cbody"><p style="font-size:.88rem;color:var(--n-sub)">The installation profile says ${def.name} does not apply to ${esc(PLATFORM.installation)}.</p>
+    <div class="nd-cfoot"><button class="nd-link" onclick="go('setup')">Check Installation &amp; obligations</button></div></div></article>`;
+  if(!inPlan) return `<article class="nd-card off" data-dash="${def.k}">${band('<span class="nd-tag nd-grey">Not in your plan</span>')}
+    <div class="nd-cbody"><p style="font-size:.88rem;color:var(--n-sub)">${def.name} applies to this installation but is not part of your TerraCAP plan, so its workflow is hidden.</p>
+    <div class="nd-cfoot"><span style="font-size:.8rem;color:var(--n-mute)">Ask your TerraCAP contact to add it.</span></div></div></article>`;
+  const s=snap.schemes.find(x=>x.key===def.k); if(!s) return '';
+  const [st,sc]=dashState(s), r=s.rail||{done:0,total:0,blockers:[]}, ob=ovObligation(s.deadlines), v=s.result.values, bl=r.blockers[0];
+  let kv='';
+  if((def.k==='ccts'||def.k==='pat')){
+    if(v.state==='ok'){ const p=s.plan||{}, short=v.position>0;
+      kv=`<div class="nd-kv"><div><b>${fmt(p.proj??v.intensity,v.dp)}</b><span>Projected ${def.k==='ccts'?'GEI':'SEC'}, ${esc(v.unit)}</span></div><div><b>${fmt(v.target,v.dp)}</b><span>Target${v.ref==='draft'?' (draft, not notified)':''}</span></div>
+        <div><b style="color:${short?'#ad3a2a':'#2c6a33'}">${fmt(Math.abs(v.position))}</b><span>${short?'Projected shortfall':'Projected surplus'} · ${esc(v.cert)} (${esc(v.certUnit)})</span></div><div><b>${fmt(p.ytd,v.dp)}</b><span>Year to date, ${PLATFORM.monthsFY} of 12 months</span></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${v.basis==='projected'||v.basis==='scenario'?'<span class="nd-tag nd-warn">Projection, not filed</span>':''}${v.preNorm?'<span class="nd-tag nd-grey">Before normalisation</span>':''}</div>`; }
+    else kv=`<p style="font-size:.86rem;color:var(--n-sub)">${esc(v.why||'No position for this period yet.')}</p>`;
+  } else if(def.k==='cbam'){
+    if(v.state==='ok'){ const withData=v.rows.filter(x=>x.see!=null), better=v.rows.filter(x=>x.diffT!=null&&x.see<x.dflt).length;
+      kv=`<div class="nd-kv"><div><b>${v.rows.length}</b><span>CN codes reported to EU customers</span></div><div><b>${withData.length?better+' of '+withData.length:'—'}</b><span>Goods below the EU default</span></div>
+        <div><b>${s.diffT!=null?fmt(Math.abs(s.diffT)):'—'}</b><span>tCO₂e ${s.diffT>=0?'less':'more'} than on defaults (gross)</span></div><div><b>${v.rows.filter(x=>x.method==='actual').length}</b><span>Goods on actual data</span></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="nd-tag nd-grey">Default values illustrative</span></div>`; }
+    else kv=`<p style="font-size:.86rem;color:var(--n-sub)">${esc(v.why||'Pick the goods first.')}</p>`;
+  }
+  const entry=dashEntry(def.rail);
+  return `<article class="nd-card" data-dash="${def.k}">${band(`<span class="nd-tag ${sc}">${st}</span>`)}
+   <div class="nd-cbody">${kv}
+    <div class="nd-prog"><span>${r.done} of ${r.total} steps</span><i><em style="width:${r.total?r.done/r.total*100:0}%"></em></i></div>
+    <div class="nd-row"><span class="lbl">Next due</span><div>${ob?`${ob.overdue?'<span class="nd-tag nd-bad">Overdue</span> ':''}<b>${esc(ob.d.what)}</b><br>${ovDate(ob.d.due)} · ${ob.overdue?dueLabel(-ob.days):dueLabel(ob.days)} · ${DL_CLASS[ob.d.cls]}`:'No open obligations'}</div></div>
+    <div class="nd-row"><span class="lbl">First blocker</span><div>${bl?`<b>${esc(bl.step)}:</b> ${esc(bl.text)}`:'None'}</div></div>
+    <div class="nd-cfoot"><button class="nd-solid" onclick="go('${entry}')">Open ${def.name} →</button>${bl&&bl.k!==entry?`<button class="nd-link" onclick="go('${bl.k}')">${esc(actionFor(bl.k))}</button>`:''}</div>
+   </div></article>`;
+}
+function dashArt(n){
+  const T=(x,y,s,w,f,t,a)=>`<text x="${x}" y="${y}" font-family="Space Grotesk, sans-serif" font-size="${s}" font-weight="${w}" fill="${f}"${a?` text-anchor="${a}"`:''}>${t}</text>`;
+  return `<svg viewBox="0 0 700 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="700" height="380" fill="#214a40"/>
+   ${[['#ecd4af','PAT','Energy · SEC'],['#cde6db','CCTS','GHG intensity'],['#c2d9e6','EU CBAM','Embedded emissions']].map(([c,t,s],i)=>`<g transform="translate(${80+i*52} ${70+i*70})"><path d="M14 0h320l-14 200H0z" fill="${c}" stroke="#182321" stroke-width="2"/>${T(26,40,24,600,'#17211f',t)}${T(26,64,13,500,'#465453',s)}<rect x="26" y="${150-i*0}" width="${180-i*40}" height="10" fill="#214a40"/></g>`).join('')}
+   ${T(640,64,44,600,'#def879',String(n),'end')}${T(640,86,13,400,'#e8f1df',n===1?'scheme active':'schemes active','end')}</svg>`;
+}
+function sDash(){
+  const snap=computeSnapshot(); window.TC_SNAPSHOT=snap;
+  const fa=_flagsApplies();
+  const act=snap.schemes.filter(s=>['pat','ccts','cbam'].includes(s.key));
+  const own=act.flatMap(s=>s.deadlines.filter(d=>OWN_DUTY(d.cls)&&!(d.done&&d.done())).map(d=>({...d, scheme:s.name, days:ovDays(d.due,d.tz)}))).sort((a,b)=>a.due.localeCompare(b.due));
+  const stat=own.filter(d=>d.cls==='statutory'), od=stat.filter(d=>d.days<0), nx=stat.find(d=>d.days>=0);
+  const blockers=act.reduce((a,s)=>a+((s.rail&&s.rail.blockers.length)||0),0);
+  const rails={}; act.forEach(s=>{ if(s.rail) rails[RAIL_OF[s.key]]=s.rail; });
+  const dn=Object.values(rails).reduce((a,r)=>a+r.done,0), tt=Object.values(rails).reduce((a,r)=>a+r.total,0);
+  const c=ovContinue(snap);
+  const firstWork=act.length?dashEntry(RAIL_OF[act[0].key]):'setup';
+  const allDl=act.flatMap(s=>s.deadlines.filter(d=>!(d.done&&d.done())).map(d=>({...d, scheme:s.name, days:ovDays(d.due,d.tz)}))).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,7);
+  const extra=[]; if(fa.uk) extra.push('UK CBAM'); if(fa.ets) extra.push(SCHEME_NAME[fa.ets]);
+  return `<div class="nd">
+  <header class="nd-gh"><div class="nd-gh-in"><span class="nd-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M2 11 22 2l16 7-20 9zM2 20l16 7 20-9v-6l-20 9-16-7zM2 29l16 7 20-9v-6l-20 9-16-7z"/></svg><span>TerraCAP</span></span><span class="nd-div"></span>
+   <nav class="nd-nav" aria-label="Carbon market compliance"><button class="sel" aria-current="page">Dashboard</button><button onclick="go('overview')">Detailed overview</button><button onclick="go('${firstWork}')">Workflows</button></nav>
+   <span class="nd-flag">Demo data · fictional installation</span></div></header>
+  <div class="nd-wrap">
+   <div class="nd-ctx"><div>Carbon market compliance <span style="color:#9aa7a1">/</span> <b>Dashboard</b></div><div><b>${esc(PLATFORM.installation)}</b> · ${esc(PLATFORM.entity)} · data through ${esc(PLATFORM.dataThrough.replace('2026-09','Sep 2026'))}</div></div>
+   <header class="nd-land"><div class="nd-lcopy"><div class="nd-sup"><i></i>${esc(PLATFORM.installation)} <span style="opacity:.5">/</span> FY2026-27 · CY2026</div>
+    <h1>Carbon market <br>compliance</h1>
+    <p>PAT, CCTS and EU CBAM in one place: where each stands, what is due next, and the step to open.</p>
+    <div class="nd-acts">${c?`<button class="nd-solid" onclick="go('${c.k}')">Continue: ${esc(c.label)} →</button>`:''}<button class="nd-quiet" onclick="go('overview')">Detailed overview</button></div>
+    ${c?`<p style="font-size:.8rem;color:#3f4f49;margin-top:10px">${esc(c.why)}</p>`:''}</div>
+    <figure class="nd-art">${dashArt(act.length)}<figcaption>Your schemes · illustrative</figcaption></figure></header>
+   <div class="nd-nums">
+    <div><strong>${act.length}<small>/ ${DASH_SCH.filter(d=>d.applies(fa)).length}</small></strong><span>Schemes active · in your plan and applicable</span></div>
+    <div><strong style="color:${od.length?'#ad3a2a':'inherit'}">${od.length?od.length:nx?nx.days:'—'}<small>${od.length?' overdue':nx?' days':''}</small></strong><span>${od.length?`${esc(od[0].scheme)}: ${esc(od[0].what)}`:nx?`Next statutory: ${esc(nx.scheme)} · ${esc(nx.what)}`:'No statutory filing open'}</span></div>
+    <div><strong>${blockers}</strong><span>Open blockers across workflows</span></div>
+    <div><strong>${dn}<small>/ ${tt}</small></strong><span>Workflow steps done</span></div></div>
+   <section class="nd-sec"><div class="nd-sh"><div><h2>Your schemes</h2><p>Each card reads the same results as the scheme's own screens. Open a scheme to work in it.</p></div></div>
+    <div class="nd-cards">${DASH_SCH.map(d=>dashCard(d,snap,fa)).join('')}</div>
+    ${extra.length?`<div class="nd-note"><div><b>Also applies: ${esc(extra.join(', '))}.</b> These run in their own workflows and are listed in the left menu of the scheme screens.</div></div>`:''}</section>
+   <section class="nd-sec"><div class="nd-sh"><div><h2>Coming up</h2><p>Open dates for active schemes, in each scheme's own time zone. Importer duties are shown for context only.</p></div></div>
+    ${allDl.length?`<div class="nd-scroll"><table class="nd-tbl"><thead><tr><th>Date</th><th>Scheme</th><th>What</th><th>Type</th><th>Owner</th><th></th></tr></thead><tbody>
+     ${allDl.map(d=>`<tr><td><b>${ovDate(d.due)}</b><small>${d.days<0?`<span class="nd-tag nd-bad">${dueLabel(d.days)}</span>`:dueLabel(d.days)}</small></td><td>${esc(d.scheme)}</td><td>${esc(d.what)}</td><td><span class="nd-tag ${d.cls==='statutory'?'nd-dark':d.cls==='importer'?'nd-grey':'nd-ok'}">${DL_CLASS[d.cls]}</span></td><td>${OWN_DUTY(d.cls)?esc(OWNER[d.s]||''):'<span style="color:var(--n-mute)">Importer</span>'}</td><td>${d.step&&navModel().some(g=>g.items.some(i=>i.k===d.step))?`<button class="nd-link" onclick="go('${d.step}')">Open step</button>`:''}</td></tr>`).join('')}</tbody></table></div>`
+     :'<p style="color:var(--n-mute)">No open dates for the active schemes.</p>'}</section>
+   <section class="nd-sec"><div class="nd-sh"><div><h2>Your plan</h2><p>Demo control. In production this comes from the customer's TerraCAP subscription; a module not in the plan is hidden from the workflows.</p></div></div>
+    <div class="nd-plan">${DASH_SCH.map(d=>`<label><input type="checkbox" ${S.lic[d.lic]!==false?'checked':''} onchange="dashPlan('${d.lic}',this.checked)"> ${d.name}</label>`).join('')}</div></section>
+   <div class="nd-foot"><span>TerraCAP <span style="color:#9aa7a1">/</span> Carbon market compliance · dashboard v5</span><span>Rule set ${esc(snap.ruleset)} · snapshot v${snap.version}</span></div>
+  </div></div>`;
+}
+function dashPlan(k,on){ S.lic[k]=on; render(); }
+SCREENS.dash = sDash;
+renderNav = (function(orig){ return function(){ orig(); const b=[...document.querySelectorAll('#nav .ni')].find(x=>x.getAttribute('onclick')==="go('dash')"); const st=b&&b.querySelector('.st'); if(st){ st.textContent='⌂'; st.style.cssText='background:#182321;border-color:#182321;color:#def879'; } b&&(b.title='Dashboard: where every scheme stands'); }; })(renderNav);
+/* outermost render: switch chrome for the dashboard; point the old "Back to Overview" links at the dashboard */
+render = (function(orig){ return function(){
+  orig();
+  const on=S.screen==='dash'; document.body.classList.toggle('nd-on', on);
+  if(on) return;
+  document.querySelectorAll('#main .ov-back').forEach(a=>{ a.setAttribute('onclick',"go('dash');return false"); a.textContent=a.tagName==='A'?'← Back to dashboard':'Back to dashboard'; });
+  document.querySelectorAll('#main .ov-go').forEach(b=>{ b.setAttribute('onclick',"go('dash')"); b.textContent='Open the dashboard →'; });
+}; })(render);
+RULESET.items && RULESET.items.push({k:'dash', name:'Landing dashboard (new TerraCAP UI)', ver:'v5', status:'Demo', use:'Plan-aware landing page; reads the Overview snapshot'});
+
 render();
-go(setupDone() ? 'overview' : 'setup');
+go(setupDone() ? 'dash' : 'setup');
 
 </script>
 </body></html>
