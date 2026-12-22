@@ -1198,8 +1198,9 @@ function flags(){
   const hasDom = india && (s.regime==='pat'||s.regime==='ccts'||s.regime==='both');
   const pat = india && (s.regime==='pat'||s.regime==='both');
   const ccts = india && (s.regime==='ccts'||s.regime==='both');
-  const eu = !exemptCountry && s.eu===true && s.cns.length>0;
-  const uk = c!=='GB' && s.uk===true && s.cns.length>0;
+  const noCbam = !cbamSector(s.sector);   /* FIX 2 */
+  const eu = !noCbam && !exemptCountry && s.eu===true && s.cns.length>0;
+  const uk = !noCbam && c!=='GB' && s.uk===true && s.cns.length>0;
   return {india, exemptCountry, hasDom, pat, ccts, eu, uk};
 }
 
@@ -1213,6 +1214,8 @@ function selectedCats(){
    DOMESTIC ENGINE — CCTS GEI and PAT SEC
    ════════════════════════════════════════════════════════════════════════ */
 function domCalc(){
+  /* FIX 1: structure-only industries carry no calculation dataset, so return no figures rather than the steel plant's */
+  if(!((typeof SECTOR_ARCH!=='undefined'&&SECTOR_ARCH[S.setup.sector])||{}).demo){ const N=NaN; return {scope1:N, scope2:N, cctsEF:0.727, eqProd:N, gei:N, fuelToe:N, gridToe:N, toe:N, sec:N, cctsGap:N, patGap:N, crude:N, structureOnly:true}; }
   const P = PLATFORM, d = S.dom;
   const scope1 = P.streams.reduce((a,s)=>a+s.tco2,0);
   const cctsEF = 0.727;                                   /* latest CEA average grid emission factor — CCTS Procedure v1.0 §4(4)(vii); placeholder value */
@@ -1492,7 +1495,7 @@ function sSetup(){
     </div>
   </div>
 
-  <div class="q ${q3Lock||f.exemptCountry?'locked':''}">
+  ${cbamSector(s.sector)?`  <div class="q ${q3Lock||f.exemptCountry?'locked':''}">
     <div class="qn">4</div>
     <div>
       <div class="qt">Do you sell CBAM goods into the EU or the UK?</div>
@@ -1522,7 +1525,14 @@ function sSetup(){
     </div>
   </div>
   </div>
-
+`:`<div class="q">
+    <div class="qn">4</div>
+    <div>
+      <div class="qt">EU and UK CBAM</div>
+      <div class="note n-info mt"><span class="i">i</span><div><b>Not applicable.</b> ${esc((SECTOR_ARCH[s.sector]||{}).name||'This industry')} is not covered by CBAM today, so there are no goods to report to EU or UK customers.</div></div>
+    </div>
+  </div>
+`}
   ${setupDone()?`<h2 style="margin-top:8px">Your obligations</h2><p class="sub">Each card is a separate obligation with its own period, verifier and deadline. They share one set of plant data.</p>${obligationsHTML()}`:''}
   `;
 }
@@ -3289,6 +3299,8 @@ function setSector(k){
   PLATFORM.assets = k==='steel' ? STEEL_ASSETS : (A.units||[]);
   if(!A.ccts && (S.setup.regime==='ccts'||S.setup.regime==='both')) S.setup.regime='pat';
   S.dom.assetDec={}; S.dom.ans={}; S.dom.help=null; S.dom.boundaryLocked=false;
+  if(S.ov) S.ov.pinned={};   /* FIX 1: drop results pinned for the previous industry or company */
+  if(!A.cbam){ S.setup.eu=false; S.setup.uk=false; S.setup.cns=[]; }   /* FIX 2: no CBAM goods in this industry */
   render();
 }
 function cbamSector(k){ return (SECTOR_ARCH[k]||{}).cbam || null; }
@@ -4492,7 +4504,8 @@ const DEMO_COS = [
   {k:'tnpl',  sector:'pulp',        ccts:'PNPOE014TN',  pat:'PNP0003TN', label:'Tamil Nadu Newsprint — Kagithapuram (pulp & paper)'},
   {k:'bpclk', sector:'refinery',    ccts:'REFOE002KL',  pat:'REF0012KL', label:'BPCL — Kochi Refinery (petroleum refinery)'},
   {k:'rilhz', sector:'petchem',     ccts:'PCOE004GJ',   pat:'PC0004GJ',  label:'Reliance — Hazira (petrochemical)'},
-  {k:'madura',sector:'textiles',    ccts:'TXTOE002TN',  pat:'TXT0118TN', label:'Madura Coats — Papanasam (textile)'}
+  {k:'madura',sector:'textiles',    ccts:'TXTOE002TN',  pat:'TXT0118TN', label:'Madura Coats — Papanasam (textile)'},
+  {k:'sudiva',sector:'textiles',    ccts:'TXTOE019RJ',  pat:'TXT0168RJ', label:'Sudiva Spinners — Bhilwara (textile · spinning)'}
 ];
 const STATE_NAMES={AP:'Andhra Pradesh',AS:'Assam',BR:'Bihar',CG:'Chhattisgarh',DL:'Delhi',GA:'Goa',GJ:'Gujarat',HR:'Haryana',HP:'Himachal Pradesh',JH:'Jharkhand',KA:'Karnataka',KL:'Kerala',MP:'Madhya Pradesh',MH:'Maharashtra',ML:'Meghalaya',OD:'Odisha',PB:'Punjab',PY:'Puducherry',RJ:'Rajasthan',TN:'Tamil Nadu',TS:'Telangana',TG:'Telangana',UP:'Uttar Pradesh',UK:'Uttarakhand',WB:'West Bengal',JK:'Jammu and Kashmir',DN:'Dadra and Nagar Haveli and Daman and Diu'};
 PLATFORM.state = PLATFORM.state || 'Odisha';
@@ -5130,6 +5143,9 @@ function etsPosition(){
 /* ---------- layer 1: compliance results from the scheme engines ---------- */
 function domEngine(k){
   const c=(typeof demoCo==='function')?demoCo():null;
+  /* FIX 1: no projected position for structure-only industries, including Gazette demo companies */
+  if(!((typeof SECTOR_ARCH!=='undefined'&&SECTOR_ARCH[S.setup.sector])||{}).demo){ const A=SECTOR_ARCH[S.setup.sector]||{};
+    return {state:'nodata', why: c ? `The Gazette baseline and target are loaded. This year’s position appears once the plant’s ledger is connected: the demo carries a calculation dataset for iron & steel only.` : `The demo carries a calculation dataset for iron & steel only. For ${A.name||S.setup.sector}, the position appears once the plant’s ledger is connected.`}; }
   if(c){
     if(k==='pat'){ const P=REGLOOK.pat[c.pat], L=P[P.length-1];
       return {state:'ended', why:`PAT Cycle ${L[0]} ended in ${L[6]} (target ${fmt(L[7],4)} ${L[5]}). No later cycle is in the loaded notifications, so there is no PAT position for FY2026-27.`}; }
@@ -7767,6 +7783,11 @@ function sourceHead(title, glyph) {
 }
 function records(k) {
   const D=domCalc(), P=PLATFORM;
+  if(D.structureOnly && (k==='pat'||k==='ccts')) return [   /* FIX 1 */
+    ['Fuel and process records','Read from the plant’s ledger once it is connected.'],
+    ['Purchased electricity','Read from grid bills and meters once the ledger is connected.'],
+    ['Production and asset register',`${P.assets.length} boundary units to check. The demo carries a calculation dataset for iron & steel only.`]
+  ];
   if(k==='pat') return [
     ['Fuel and electricity',`${fmt(D.fuelToe)} tonnes of oil equivalent from fuels and ${fmt(P.elec.gridMWh)} MWh of grid power.`],
     ['Production',`${fmt(D.crude)} tonnes of crude steel before adjustments.`],
@@ -7849,6 +7870,7 @@ function domesticResult(k) {
   const isEnergy=k==='pat', D=domCalc(), eq=S.dom.eq;
   const {actual,target,gap,cards}=calcValues(k);
   const valid=Number.isFinite(actual)&&D.eqProd>0;
+  if(D.structureOnly) return `<section class="tc-panel">No result yet for ${esc((SECTOR_ARCH[S.setup.sector]||{}).name||'this industry')}. The demo carries a calculation dataset for iron &amp; steel only; the result appears once the plant’s ledger is connected.</section>`;   /* FIX 1 */
   if(!valid) return `<section class="tc-panel">Check the output and energy records before calculating. ${action('Review plant data','detail/d_data')}</section>`;
   const comparison=target>0;
   const pct=comparison?(actual/target-1)*100:0;
